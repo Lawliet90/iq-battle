@@ -584,7 +584,7 @@ button:disabled{cursor:default}
 .fighter-label{position:absolute;left:2px;bottom:-4px;z-index:4;font-family:var(--display);font-size:clamp(1.25rem,6vw,1.8rem);letter-spacing:.03em;color:#fff;text-shadow:3px 3px 0 var(--red-dark),-1px -1px 0 var(--ink);transform:rotate(-4deg);pointer-events:none;white-space:nowrap}
 #fighter-1 .fighter-label{left:auto;right:2px;text-shadow:3px 3px 0 #155fc4,-1px -1px 0 var(--ink)}
 .battle-page .vs-badge{top:46%}
-.battle-page .turn-banner{color:#fff;text-shadow:2px 2px 0 var(--ink);margin:8px 0 7px}
+.battle-page .turn-banner{flex:none;min-height:1.5em;color:#fff;text-shadow:2px 2px 0 var(--ink);margin:6px 0 5px}
 .battle-page .turn-banner .who{color:var(--yellow)}
 .battle-page .q-card{border:none;border-radius:0;box-shadow:none;background:transparent;padding:0}
 .q-bubble{position:relative;background:#fff;border:3.5px solid var(--ink);clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);filter:drop-shadow(5px 5px 0 rgba(20,20,20,.5));padding:24px 22px 13px;text-align:center}
@@ -751,8 +751,8 @@ button:disabled{cursor:default}
 .score-card .hp-name{font-size:.92rem}
 .fighter-label{font-size:clamp(1.35rem,6.6vw,1.9rem);letter-spacing:.01em}
 #fighter-1 .fighter-label{right:8px}
-.battle-page .arena{height:min(32dvh,300px)}
-.battle-page .ans{min-height:64px}
+.battle-page .arena{height:min(28dvh,262px)}
+.battle-page .ans{min-height:60px}
 @media(max-height:700px){
   .battle-page .arena{height:24dvh}
   .battle-page .ans{min-height:48px}
@@ -1461,6 +1461,8 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
   font-family:var(--hand);font-size:1.05rem;background:#fff;color:var(--ink)}
 .acct-form .btn-alt{flex:none;padding:9px 18px;font-size:1rem}
 .acct-form .btn-alt:disabled{opacity:.5;cursor:default}
+.acct-form.pw{flex-direction:column}
+.acct-form.pw .btn-alt{align-self:flex-start}
 /* UID permanen akun + catatan biaya ganti nama di sheet Akun */
 .acct-uid{display:flex;align-items:center;gap:8px;margin:12px 0 2px;flex-wrap:wrap}
 .acct-uid-label{font-family:var(--display);letter-spacing:.05em;font-size:1.05rem}
@@ -2973,6 +2975,16 @@ id:{
   renameSameName:"Itu nama kamu yang sekarang.",
   renameSavedPaid:"Nama tersimpan! Berlian berkurang 25.",
   renameNeedRelogin:"Sesi kamu perlu login ulang dulu untuk ganti nama. Logout lalu login lagi ya.",
+  changePasswordTitle:"Ganti Password",
+  oldPasswordLabel:"Password lama",newPasswordLabel:"Password baru",confirmPasswordLabel:"Ketik ulang password baru",
+  savePassword:"Simpan Password",
+  passwordChanged:"Password berhasil diganti!",
+  passwordWrongOld:"Password lama salah. Coba lagi ya.",
+  passwordTooShort:"Password baru 4-30 karakter ya.",
+  passwordSameAsOld:"Password baru harus beda dari password lama.",
+  passwordMismatch:"Password baru dan ketik ulangnya beda. Coba lagi ya.",
+  passwordNeedRelogin:"Sesi kamu perlu login ulang dulu untuk ganti password. Logout lalu login lagi ya.",
+  passwordFailed:"Ganti password gagal. Coba lagi sebentar lagi ya.",
   uploadPhoto:"Upload Foto Profil",changePhoto:"Ganti Foto",revertAvatar:"Kembali ke Avatar Default",
   photoSaved:"Foto profil tersimpan!",photoReverted:"Kembali ke avatar default!",
   photoError:"Foto tidak bisa dibaca. Coba foto lain ya.",
@@ -3210,6 +3222,16 @@ en:{
   renameSameName:"That's already your current name.",
   renameSavedPaid:"Name saved! 25 Gems deducted.",
   renameNeedRelogin:"You need to log in again before changing your name. Log out, then log back in.",
+  changePasswordTitle:"Change Password",
+  oldPasswordLabel:"Old password",newPasswordLabel:"New password",confirmPasswordLabel:"Retype new password",
+  savePassword:"Save Password",
+  passwordChanged:"Password changed!",
+  passwordWrongOld:"Old password is wrong. Try again.",
+  passwordTooShort:"New password must be 4-30 characters.",
+  passwordSameAsOld:"New password must be different from the old one.",
+  passwordMismatch:"New password and retype don't match. Try again.",
+  passwordNeedRelogin:"You need to log in again before changing your password. Log out, then log back in.",
+  passwordFailed:"Password change failed. Please try again in a moment.",
   uploadPhoto:"Upload Profile Photo",changePhoto:"Change Photo",revertAvatar:"Back to Default Avatar",
   photoSaved:"Profile photo saved!",photoReverted:"Back to default avatar!",
   photoError:"That photo could not be read. Try another one.",
@@ -4005,9 +4027,12 @@ function apiCall(payload,keepalive,url){
   var fnName=payload&&(payload.api||payload.fn);
   /* gantiNama tidak di-retry: percobaan pertama bisa sudah
      berhasil + terpotong Berlian di server walau responsnya
-     hilang; retry akan mengganti nama (dan memotong) lagi. */
+     hilang; retry akan mengganti nama (dan memotong) lagi.
+     gantiPassword juga tidak di-retry: percobaan pertama bisa
+     sudah mengganti password walau responsnya hilang; retry
+     dengan password lama akan gagal membingungkan. */
   var maxAttempts=(keepalive||fnName==="mintaConvertGame"
-    ||fnName==="gantiNama")?1:3;
+    ||fnName==="gantiNama"||fnName==="gantiPassword")?1:3;
   function attempt(n){
     var useXhr=(n===2&&typeof XMLHttpRequest!=="undefined");
     var call=useXhr?apiCallXhr(payload,target,20000)
@@ -4845,6 +4870,50 @@ function requestRenamePublic(newName){
     });
   }).catch(function(err){
     renameBusy=false;
+    return {error:serverDownKey(err,"errPublicServerDown"),vars:{}};
+  });
+}
+/* Ganti password akun publik (v7): pemain yang sudah login ganti
+   sendiri di menu Akun. Password lama dicek server (hash SHA-256),
+   password baru 4-30 karakter dan harus beda dari yang lama.
+   Server memutar token sesi — token baru disimpan supaya tetap
+   login tanpa login ulang. Akun siswa tidak pernah sampai sini
+   (form-nya tidak ada). */
+var changePasswordBusy=false;
+function changePasswordErrorResult(res){
+  var msg=serverMsg(res);
+  if(/password lama salah|old password/i.test(msg))
+    return {error:"passwordWrongOld",vars:{}};
+  if(/4-30/i.test(msg))
+    return {error:"passwordTooShort",vars:{}};
+  if(/beda dari password lama|different from/i.test(msg))
+    return {error:"passwordSameAsOld",vars:{}};
+  if(msg)return {errorRaw:msg};
+  return {error:"passwordFailed",vars:{}};
+}
+function requestChangePasswordPublic(oldPw,newPw,confirmPw){
+  oldPw=String(oldPw||"");newPw=String(newPw||"");confirmPw=String(confirmPw||"");
+  if(!session||session.type!=="public")
+    return Promise.resolve({error:"passwordFailed",vars:{}});
+  if(!oldPw)return Promise.resolve({error:"passwordWrongOld",vars:{}});
+  if(newPw.length<4||newPw.length>30)
+    return Promise.resolve({error:"passwordTooShort",vars:{}});
+  if(newPw!==confirmPw)
+    return Promise.resolve({error:"passwordMismatch",vars:{}});
+  if(newPw===oldPw)
+    return Promise.resolve({error:"passwordSameAsOld",vars:{}});
+  if(changePasswordBusy)return Promise.resolve({error:"passwordFailed",vars:{}});
+  if(!publicSyncReady())
+    return Promise.resolve({error:"passwordNeedRelogin",vars:{}});
+  changePasswordBusy=true;
+  return publicApiCall({fn:"gantiPassword",token:session.token,
+    passwordLama:oldPw,passwordBaru:newPw}).then(function(res){
+    changePasswordBusy=false;
+    if(!res||res.ok!==true)return changePasswordErrorResult(res);
+    if(res.token){session.token=res.token;saveSession();}
+    return {key:"passwordChanged",vars:{}};
+  }).catch(function(err){
+    changePasswordBusy=false;
     return {error:serverDownKey(err,"errPublicServerDown"),vars:{}};
   });
 }
@@ -5766,6 +5835,13 @@ function accountHtml(){
         +'<div class="acct-form"><input id="acct-name" maxlength="16" value="'+esc(account.name)+'">'
         +'<button type="button" class="btn-alt" data-act="save-name"'
         +(renameBlocked?" disabled":"")+'>'+t("saveName")+'</button></div>')
+    +(isStudent()?""
+      :'<label><strong>'+t("changePasswordTitle")+'</strong></label>'
+        +'<div class="acct-form pw"><input id="acct-pw-old" type="password" maxlength="30" autocomplete="current-password" placeholder="'+esc(t("oldPasswordLabel"))+'">'
+        +'<input id="acct-pw-new" type="password" maxlength="30" autocomplete="new-password" placeholder="'+esc(t("newPasswordLabel"))+'">'
+        +'<input id="acct-pw-confirm" type="password" maxlength="30" autocomplete="new-password" placeholder="'+esc(t("confirmPasswordLabel"))+'">'
+        +'<button type="button" class="btn-alt" data-act="save-password">'
+        +t("savePassword")+'</button></div>')
     +'<button type="button" class="claim-btn logout-btn" data-act="logout">'+t("logoutBtn")+'</button>'
     +sheetNavHtml(["inventory","convert"]);
 }
@@ -6070,6 +6146,22 @@ function bindSheetActions(){
         });
         return;
       }
+      if(act==="save-password"){
+        if(changePasswordBusy)return;
+        var oldPw=$("acct-pw-old")?$("acct-pw-old").value:"";
+        var newPw=$("acct-pw-new")?$("acct-pw-new").value:"";
+        var confirmPw=$("acct-pw-confirm")?$("acct-pw-confirm").value:"";
+        btn.disabled=true;
+        requestChangePasswordPublic(oldPw,newPw,confirmPw).then(function(res){
+          if(res&&res.errorRaw){sheetMsg={raw:res.errorRaw};playSfx("error",{volMul:.9});}
+          else if(res&&res.error){sheetMsg={key:res.error,vars:res.vars||{}};playSfx("error",{volMul:.9});}
+          else if(res){sheetMsg=res;playSfx("rewardCoin");}
+          renderProfile();
+          if(currentSheet&&!$("home-sheet").classList.contains("hidden"))
+            openSheet(currentSheet,true);
+        });
+        return;
+      }
       if(act==="lb-tab"){
         var nextTab=btn.getAttribute("data-tab");
         if(nextTab==="sp"&&!isStudent())return;
@@ -6118,6 +6210,16 @@ function bindSheetActions(){
       var saveBtn=$("sheet-body").querySelector('[data-act="save-name"]');
       if(saveBtn&&!saveBtn.disabled)saveBtn.click();
     }
+  });
+  ["acct-pw-old","acct-pw-new","acct-pw-confirm"].forEach(function(id){
+    var inp=$(id);
+    if(inp)inp.addEventListener("keydown",function(ev){
+      if(ev.key==="Enter"){
+        ev.preventDefault();
+        var savePwBtn=$("sheet-body").querySelector('[data-act="save-password"]');
+        if(savePwBtn&&!savePwBtn.disabled)savePwBtn.click();
+      }
+    });
   });
   var photoInput=$("acct-photo-input");
   if(photoInput)photoInput.addEventListener("change",function(){
