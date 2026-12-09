@@ -8184,7 +8184,10 @@ function claimAccount(){
       fb.claimed=true;fb.claimBlocked=false;fb.error=false;
       ref.onDisconnect().remove();
       attachAccountListeners(key);
-      onlinePublish();
+      /* Pulihkan foto profil dari thumbnail direktori dulu (kalau
+         foto lokal hilang karena pindah domain), baru publish —
+         supaya publish tidak sempat menghapus cadangannya. */
+      tryRestoreAvatarFromDirectory(function(){onlinePublish();});
     }else{
       fb.claimed=false;fb.claimBlocked=true;
       detachAccountListeners();
@@ -8300,6 +8303,42 @@ function ensureAvatarThumb(){
   img.onerror=function(){avatarThumb.pendingSrc="";};
   img.src=src;
 }
+/* ===== Pulihkan foto profil saat pindah domain/hosting =====
+   Foto profil tersimpan di localStorage perangkat, dan localStorage
+   itu terikat origin (domain) — pindah dari Netlify ke GitHub Pages
+   bikin foto lokal hilang walau akun/progres di server tetap ada.
+   Cadangannya ada di Firebase: direktori menyimpan thumbnail foto
+   (128px JPEG) tiap login. Saat klaim online berhasil dan foto lokal
+   kosong, tarik thumbnail itu kembali jadi foto profil, SEBELUM
+   publish pertama — supaya publish tidak sempat menghapusnya
+   (publish menulis avatar:null kalau foto lokal kosong). Sekali
+   per halaman dimuat; kalau foto lokal sudah ada, tidak diapa-apakan. */
+var avatarRestoreState=0; /* 0=belum dicoba, 1=berjalan, 2=selesai */
+function tryRestoreAvatarFromDirectory(done){
+  if(avatarRestoreState!==0){if(typeof done==="function")done();return;}
+  avatarRestoreState=1;
+  var finished=false;
+  var finish=function(){
+    if(finished)return;finished=true;
+    avatarRestoreState=2;
+    if(typeof done==="function")done();
+  };
+  if(account.customAvatar){finish();return;}
+  if(!fb.db||!fb.accountKey){finish();return;}
+  var to=setTimeout(finish,4000);
+  try{
+    fb.db.ref("directory/"+fb.accountKey+"/avatar").once("value").then(function(snap){
+      clearTimeout(to);
+      var v=validAvatarSrc(snap&&snap.val());
+      if(v&&!account.customAvatar){
+        account.customAvatar=v;
+        saveAccount();
+        if(typeof renderProfile==="function")renderProfile();
+      }
+      finish();
+    }).catch(function(){clearTimeout(to);finish();});
+  }catch(e){clearTimeout(to);finish();}
+}
 function publishProfileExtras(){
   if(!fb.db||!fb.uid||!session||!fb.claimed||!fb.accountKey)return;
   var thumbReady=!!(account.customAvatar&&avatarThumb.src===account.customAvatar
@@ -8321,7 +8360,10 @@ function publishProfileExtras(){
     ref.update({lbXp:totalXp(),lbCoin:account.totalCoins})
       .catch(function(){});
   if(!account.customAvatar){
-    ref.update({avatar:null}).catch(function(){});
+    /* Jangan hapus thumbnail cadangan sebelum percobaan pulihkan
+       selesai — kalau tidak, login pertama di domain/hosting baru
+       justru menghapus satu-satunya salinan foto yang tersisa. */
+    if(avatarRestoreState===2)ref.update({avatar:null}).catch(function(){});
   }else if(thumbReady){
     ref.update({avatar:avatarThumb.data}).catch(function(){});
   }else ensureAvatarThumb();
