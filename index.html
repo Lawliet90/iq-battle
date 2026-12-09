@@ -1634,6 +1634,9 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
 .auth-field input{width:100%;min-height:50px;border:3px solid var(--ink);border-radius:10px;padding:9px 12px;
   font-family:var(--hand);font-size:16px;background:#fff;color:var(--ink)}
 .auth-submit{width:100%;font-size:1.35rem;padding:12px}
+#auth-send-code{width:100%;margin:2px 0 10px;padding:10px;font-size:1.1rem}
+.auth-forgot{display:block;margin:10px auto 0;background:none;border:0;color:var(--ink);
+  font-family:var(--hand);font-size:1.05rem;text-decoration:underline;cursor:pointer}
 .auth-msg{margin-top:12px;background:#ffe1e4;border:3px solid var(--ink);border-radius:12px;
   padding:10px 12px;font-family:var(--hand);font-size:1.02rem;line-height:1.3}
 .auth-msg .claim-btn{width:100%;margin-top:9px}
@@ -2007,11 +2010,25 @@ button.lb-row{width:100%;text-align:left;cursor:pointer;font-family:var(--displa
       <label for="auth-name" id="auth-name-label">Nama</label>
       <input id="auth-name" maxlength="32" autocomplete="username">
     </div>
+    <div class="auth-field" id="auth-email-field">
+      <label for="auth-email" id="auth-email-label">Email</label>
+      <input id="auth-email" type="email" maxlength="64" autocomplete="email" placeholder="nama@email.com">
+    </div>
     <div class="auth-field">
       <label for="auth-secret" id="auth-secret-label">Password</label>
       <input id="auth-secret" type="password" maxlength="64" autocomplete="current-password">
     </div>
+    <div class="auth-field" id="auth-secret2-field">
+      <label for="auth-secret2" id="auth-secret2-label">Ulangi Password Baru</label>
+      <input id="auth-secret2" type="password" maxlength="64" autocomplete="new-password">
+    </div>
+    <div class="auth-field" id="auth-code-field">
+      <label for="auth-code" id="auth-code-label">Kode Verifikasi</label>
+      <input id="auth-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456">
+    </div>
+    <button type="button" class="claim-btn secondary" id="auth-send-code">Kirim Kode</button>
     <button type="button" class="claim-btn auth-submit" id="auth-submit">Buat Akun &amp; Main</button>
+    <button type="button" class="auth-forgot" id="auth-forgot">Lupa Password?</button>
     <div class="auth-candidates" id="auth-candidates"></div>
     <div id="auth-msg"></div>
   </div>
@@ -3048,13 +3065,35 @@ id:{
   authAria:"Masuk IQ Battle",authTitle:"Masuk Dulu!",
   authSub:"Publik wajib buat akun dulu sebelum main. Sudah punya akun? Login publik, atau login siswa pakai akun S-Points / Cek Nilai.",
   tabCreate:"BUAT AKUN",tabLogin:"LOGIN",tabStudent:"LOGIN SISWA",
-  createDesc:"Untuk umum: buat nama + password baru. Coin & Berlian untuk beli skin di Shop. Nama tidak boleh mengandung kata jorok, kasar, atau rasis.",
+  createDesc:"Untuk umum: buat nama + password baru, pakai email aktif (kode verifikasi dikirim ke email). Coin & Berlian untuk beli skin di Shop. Nama tidak boleh mengandung kata jorok, kasar, atau rasis.",
   loginDesc:"Sudah punya akun publik? Masuk pakai nama + password kamu, progresmu dimuat lagi.",
+  resetDesc:"Lupa password? Isi nama akun, minta kode reset ke email terdaftar, lalu buat password baru.",
   studentDesc:"Untuk siswa: nama + PIN yang sama seperti di Cek Nilai. Terhubung ke S-Points, bisa Convert Berlian.",
+  authEmail:"Email",authEmailPh:"nama@email.com",
+  authCode:"Kode Verifikasi",authCodePh:"123456",
+  sendCodeBtn:"Kirim Kode",sendResetCodeBtn:"Kirim Kode Reset",
+  forgotPasswordBtn:"Lupa Password?",resetPasswordBtn:"Reset Password",
+  newPasswordPh:"Password baru (4-30 karakter)",
+  codeSent:"Kode verifikasi dikirim ke {email}. Cek inbox/spam ya.",
+  resetCodeSent:"Kode reset dikirim ke {email}. Cek inbox/spam ya.",
+  resetSuccess:"Password berhasil direset! Login dengan password baru ya.",
+  resetDeepLinkHint:"Masukkan password baru kamu, lalu tekan Reset Password.",
+  accountEmailTitle:"Email (untuk reset password)",
+  emailCurrent:"Email: {email}",
+  emailNotSet:"Belum ada email. Tambah email supaya bisa reset password sendiri.",
+  saveEmailBtn:"Simpan Email",
+  emailCodeSent:"Kode verifikasi dikirim ke {email}. Cek inbox/spam ya.",
+  emailSaved:"Email tersimpan! Sekarang kamu bisa reset password sendiri.",
+  emailFailed:"Simpan email gagal. Coba lagi sebentar lagi ya.",
+  emailNeedRelogin:"Sesi kamu perlu login ulang dulu untuk tambah email. Logout lalu login lagi ya.",
   authName:"Nama",authPassword:"Password",authPin:"PIN Cek Nilai",
   authNamePh:"Nama kamu",authPasswordPh:"Password baru",authPasswordLoginPh:"Password kamu",authPinPh:"PIN kamu",
   createAccountBtn:"Buat Akun & Main",loginPublicBtn:"Login & Main",loginStudentBtn:"Login Siswa",contacting:"Menghubungi server…",
   errNameShort:"Nama minimal 2 huruf ya.",errPasswordShort:"Password minimal 4 karakter ya.",
+  errEmailInvalid:"Email tidak valid. Cek lagi ya.",errCodeShort:"Kode 6 digit ya.",
+  errPasswordMismatch:"Password baru dan ketik ulangnya beda. Coba lagi ya.",
+  errCodeSendFailed:"Gagal kirim kode. Coba lagi sebentar lagi ya.",
+  errResetFailed:"Reset password gagal. Coba lagi sebentar lagi ya.",
   errNameBlocked:"Nama itu mengandung kata jorok, kasar, atau rasis. Pakai nama lain yang sopan ya.",
   errPinEmpty:"PIN-nya diisi dulu ya.",
   errPublicExists:"Nama itu sudah ada di perangkat ini dan password-nya beda. Coba password yang benar atau nama lain.",
@@ -3295,13 +3334,36 @@ en:{
   authAria:"Sign in to IQ Battle",authTitle:"Sign In First!",
   authSub:"Public players must create an account before playing. Already have one? Log in, or sign in as a student with your S-Points / Cek Nilai account.",
   tabCreate:"CREATE ACCOUNT",tabLogin:"LOGIN",tabStudent:"STUDENT LOGIN",
-  createDesc:"For everyone: create a new name + password. Coins & Gems buy skins in the Shop. Names must not contain vulgar, rude, or racist words.",
+  createDesc:"For everyone: create a new name + password with an active email (a verification code is sent to it). Coins & Gems buy skins in the Shop. Names must not contain vulgar, rude, or racist words.",
   loginDesc:"Already have a public account? Log in with your name + password and your progress loads back.",
+  resetDesc:"Forgot your password? Enter your account name, get a reset code at your registered email, then set a new password.",
   studentDesc:"For students: the same name + PIN as Cek Nilai. Connected to S-Points, can Convert Gems.",
+  authEmail:"Email",authEmailPh:"name@email.com",
+  authCode:"Verification Code",authCodePh:"123456",
+  sendCodeBtn:"Send Code",sendResetCodeBtn:"Send Reset Code",
+  forgotPasswordBtn:"Forgot Password?",resetPasswordBtn:"Reset Password",
+  newPasswordPh:"New password (4-30 characters)",
+  codeSent:"Verification code sent to {email}. Check your inbox/spam.",
+  resetCodeSent:"Reset code sent to {email}. Check your inbox/spam.",
+  resetSuccess:"Password reset! Log in with your new password.",
+  resetDeepLinkHint:"Enter your new password, then tap Reset Password.",
+  accountEmailTitle:"Email (for password reset)",
+  emailCurrent:"Email: {email}",
+  emailNotSet:"No email yet. Add one so you can reset your password yourself.",
+  saveEmailBtn:"Save Email",
+  emailCodeSent:"Verification code sent to {email}. Check your inbox/spam.",
+  emailSaved:"Email saved! You can now reset your password yourself.",
+  emailFailed:"Saving email failed. Please try again in a moment.",
+  emailNeedRelogin:"You need to log in again before adding an email. Log out, then log back in.",
   authName:"Name",authPassword:"Password",authPin:"Cek Nilai PIN",
   authNamePh:"Your name",authPasswordPh:"New password",authPasswordLoginPh:"Your password",authPinPh:"Your PIN",
   createAccountBtn:"Create Account & Play",loginPublicBtn:"Log In & Play",loginStudentBtn:"Student Login",contacting:"Contacting server…",
   errNameShort:"Name needs at least 2 characters.",errPasswordShort:"Password needs at least 4 characters.",
+  errEmailInvalid:"That email doesn't look valid. Check it again.",
+  errCodeShort:"The code is 6 digits.",
+  errPasswordMismatch:"New password and retype don't match. Try again.",
+  errCodeSendFailed:"Failed to send the code. Please try again in a moment.",
+  errResetFailed:"Password reset failed. Please try again in a moment.",
   errNameBlocked:"That name contains vulgar, rude, or racist words. Please pick a polite name instead.",
   errPinEmpty:"Please enter your PIN first.",
   errPublicExists:"That name already exists on this device with a different password. Try the right password or another name.",
@@ -3596,6 +3658,9 @@ function defaultAccount(){
     /* Hukuman keluar battle: offenses = jumlah pelanggaran keluar
        battle online, until = akhir masa tahan (epoch ms, 0 = tidak ditahan). */
     penalty:{offenses:0,until:0},
+    /* Email terverifikasi akun publik (v7): dipakai reset password.
+       Siswa tidak punya email di sini. */
+    email:"",
     shownLevel:1,shownXp:0};
 }
 function cleanNum(v,fallback){v=Math.floor(Number(v));return isFinite(v)&&v>=0?v:fallback;}
@@ -3641,6 +3706,7 @@ function normalizeAccount(saved){
     if(saved.penalty&&typeof saved.penalty==="object"){
       acc.penalty={offenses:Math.min(100,cleanNum(saved.penalty.offenses,0)),
         until:Math.max(0,cleanNum(saved.penalty.until,0))};}
+    if(typeof saved.email==="string")acc.email=saved.email.trim().slice(0,64);
     if(saved.missions&&typeof saved.missions==="object"){
       acc.missions.date=typeof saved.missions.date==="string"?saved.missions.date:todayKey();
       acc.missions.wins=cleanNum(saved.missions.wins,0);
@@ -4030,9 +4096,14 @@ function apiCall(payload,keepalive,url){
      hilang; retry akan mengganti nama (dan memotong) lagi.
      gantiPassword juga tidak di-retry: percobaan pertama bisa
      sudah mengganti password walau responsnya hilang; retry
-     dengan password lama akan gagal membingungkan. */
+     dengan password lama akan gagal membingungkan.
+     Endpoint email/kode/reset juga tidak di-retry: retry bisa
+     mengirim email ganda atau memakai kode yang sudah terpakai. */
   var maxAttempts=(keepalive||fnName==="mintaConvertGame"
-    ||fnName==="gantiNama"||fnName==="gantiPassword")?1:3;
+    ||fnName==="gantiNama"||fnName==="gantiPassword"
+    ||fnName==="kirimKodeDaftar"||fnName==="mintaReset"
+    ||fnName==="resetPasswordPublik"||fnName==="kirimKodeTambah"
+    ||fnName==="tambahEmail")?1:3;
   function attempt(n){
     var useXhr=(n===2&&typeof XMLHttpRequest!=="undefined");
     var call=useXhr?apiCallXhr(payload,target,20000)
@@ -4157,6 +4228,9 @@ function applyServerProfil(profil){
      claim belum sampai) tidak menghapus catatan lokal/ledger. */
   if(profil.checkin&&typeof profil.checkin==="object")
     mergeCheckinIntoAccount(profil.checkin);
+  /* Email terverifikasi (v7): server hanya mengembalikan email yang
+     sudah terverifikasi, jadi ada = terverifikasi. */
+  if(typeof profil.email==="string")account.email=profil.email.trim().slice(0,64);
   if(typeof profil.checkinLastDate==="string")
     mergeCheckinIntoAccount({lastDate:profil.checkinLastDate,
       streak:profil.checkinStreak});
@@ -4390,22 +4464,45 @@ function renderAuth(){
     tabStudent=$("auth-tab-student");
   if(!tabCreate||!tabLogin||!tabStudent)return;
   warmPublicServer();
-  var student=authTab==="student",login=authTab==="login";
+  var student=authTab==="student",login=authTab==="login",reset=authTab==="reset";
   tabCreate.setAttribute("aria-pressed",authTab==="create"?"true":"false");
-  tabLogin.setAttribute("aria-pressed",login?"true":"false");
+  tabLogin.setAttribute("aria-pressed",login||reset?"true":"false");
   tabStudent.setAttribute("aria-pressed",student?"true":"false");
   tabCreate.disabled=authBusy;tabLogin.disabled=authBusy;tabStudent.disabled=authBusy;
-  $("auth-desc").textContent=t(student?"studentDesc":login?"loginDesc":"createDesc");
+  $("auth-desc").textContent=t(student?"studentDesc":login?"loginDesc":reset?"resetDesc":"createDesc");
   $("auth-name-label").textContent=t("authName");
-  $("auth-secret-label").textContent=t(student?"authPin":"authPassword");
+  $("auth-secret-label").textContent=t(student?"authPin":reset?"newPasswordLabel":"authPassword");
+  $("auth-email-label").textContent=t("authEmail");
+  $("auth-code-label").textContent=t("authCode");
+  $("auth-secret2-label").textContent=t("confirmPasswordLabel");
   $("auth-name").placeholder=t("authNamePh");
-  $("auth-secret").placeholder=t(student?"authPinPh":login?"authPasswordLoginPh":"authPasswordPh");
+  $("auth-email").placeholder=t("authEmailPh");
+  $("auth-code").placeholder=t("authCodePh");
+  $("auth-secret").placeholder=t(student?"authPinPh":login?"authPasswordLoginPh":reset?"newPasswordPh":"authPasswordPh");
   $("auth-secret").setAttribute("autocomplete",
-    authTab==="create"?"new-password":"current-password");
+    authTab==="create"||reset?"new-password":"current-password");
+  /* Email + kode hanya relevan kalau server publik aktif (mode lokal
+     tidak punya email). Reset pakai kode + password baru + ulangi. */
+  var serverOn=publicServerOn();
+  var emailField=$("auth-email-field"),codeField=$("auth-code-field"),
+    secret2Field=$("auth-secret2-field"),sendCodeBtn=$("auth-send-code"),
+    forgotBtn=$("auth-forgot");
+  if(emailField)emailField.style.display=(serverOn&&authTab==="create")?"":"none";
+  if(codeField)codeField.style.display=(serverOn&&(authTab==="create"||reset))?"":"none";
+  if(secret2Field)secret2Field.style.display=reset?"":"none";
+  if(sendCodeBtn){
+    sendCodeBtn.style.display=(serverOn&&(authTab==="create"||reset))?"":"none";
+    sendCodeBtn.disabled=authBusy||authCodeBusy;
+    sendCodeBtn.textContent=t(reset?"sendResetCodeBtn":"sendCodeBtn");
+  }
+  if(forgotBtn){
+    forgotBtn.style.display=login?"":"none";
+    forgotBtn.textContent=t("forgotPasswordBtn");
+  }
   var submit=$("auth-submit");
   submit.disabled=authBusy;
   submit.textContent=authBusy?t("contacting")
-    :t(student?"loginStudentBtn":login?"loginPublicBtn":"createAccountBtn");
+    :t(student?"loginStudentBtn":login?"loginPublicBtn":reset?"resetPasswordBtn":"createAccountBtn");
   var candBox=$("auth-candidates");
   if(authCandidates&&authCandidates.list.length){
     candBox.innerHTML=authCandidates.list.map(function(kelas){
@@ -4435,7 +4532,7 @@ function renderAuth(){
   }else msgBox.innerHTML="";
 }
 function setAuthTab(tab){
-  authTab=(tab==="student"||tab==="login")?tab:"create";
+  authTab=(tab==="student"||tab==="login"||tab==="reset")?tab:"create";
   authMsg=null;authCandidates=null;
   renderAuth();
 }
@@ -4519,10 +4616,13 @@ function doPublicLoginLocal(name,secret){
    bisa dihubungi = error jujur, tidak diam-diam jatuh ke akun
    lokal (progresnya bisa beda). Nama/password salah memakai
    pesan server kalau ada. */
-function doPublicServerAuth(mode,name,secret){
+function doPublicServerAuth(mode,name,secret,extra){
   authBusy=true;authMsg=null;authCandidates=null;renderAuth();
-  publicApiCall({fn:mode==="create"?"daftarPublik":"loginPublik",
-    nama:name,password:secret}).then(function(res){
+  var payload={fn:mode==="create"?"daftarPublik":"loginPublik",
+    nama:name,password:secret};
+  /* Buat akun v7: email + kode verifikasi ikut dikirim. */
+  if(mode==="create"&&extra){payload.email=extra.email;payload.kode=extra.kode;}
+  publicApiCall(payload).then(function(res){
     authBusy=false;
     if(res.ok!==true){
       var msg=serverMsg(res);
@@ -4554,6 +4654,15 @@ function doPublicServerAuth(mode,name,secret){
     }
     enterPublicSession(serverName,String(res.token||""),
       mode==="create"?null:(res.profil||null),inherit,identity);
+    /* Email terverifikasi (v7): daftar berhasil berarti email sudah
+       diverifikasi lewat kode — simpan ke akun supaya menu Akun
+       menampilkannya dan reset password bisa dipakai. (Profil server
+       sengaja tidak diterapkan saat daftar: progres lokal lama atas
+       nama yang sama tetap dipertahankan.) */
+    if(mode==="create"&&extra&&extra.email){
+      account.email=String(extra.email).trim().slice(0,64);
+      saveAccount();
+    }
   }).catch(function(err){
     authBusy=false;
     authError(serverDownKey(err,"errPublicServerDown"));
@@ -4675,15 +4784,102 @@ function submitAuth(){
     doStudentLogin(name,secret,"");
     return;
   }
+  /* Reset password (v7): nama + kode 6 digit dari email + password baru. */
+  if(authTab==="reset"){
+    var kode=$("auth-code").value.trim();
+    var confirm=$("auth-secret2").value;
+    if(kode.length!==6){authError("errCodeShort");return;}
+    if(secret.length<4){authError("errPasswordShort");return;}
+    if(secret!==confirm){authError("errPasswordMismatch");return;}
+    doResetPassword(name,kode,secret);
+    return;
+  }
   /* Publik wajib buat akun dulu sebelum main apa pun, dan nama
      akun barunya difilter. Tab LOGIN tidak difilter supaya akun
      lama tetap bisa masuk lalu ganti nama. */
   if(authTab==="create"&&isBlockedName(name)){
     authError("errNameBlocked");return;}
   if(secret.length<4){authError("errPasswordShort");return;}
-  if(publicServerOn()){doPublicServerAuth(authTab,name,secret);return;}
+  if(publicServerOn()){
+    /* Buat akun (v7): wajib email aktif + kode verifikasi. */
+    if(authTab==="create"){
+      var email=$("auth-email").value.trim();
+      var code=$("auth-code").value.trim();
+      if(!isValidEmail(email)){authError("errEmailInvalid");return;}
+      if(code.length!==6){authError("errCodeShort");return;}
+      doPublicServerAuth(authTab,name,secret,{email:email,kode:code});
+      return;
+    }
+    doPublicServerAuth(authTab,name,secret);
+    return;
+  }
   if(authTab==="create")doPublicCreateLocal(name,secret);
   else doPublicLoginLocal(name,secret);
+}
+function isValidEmail(email){
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email||"").trim());
+}
+/* Kirim kode verifikasi dari panel auth: daftar (ke email yang diketik)
+   atau reset (ke email terdaftar atas nama itu). */
+var authCodeBusy=false;
+function sendAuthCode(){
+  if(authBusy||authCodeBusy)return;
+  var name=$("auth-name").value.trim().slice(0,32);
+  if(authTab==="reset"){
+    if(name.length<2){authError("errNameShort");return;}
+    authCodeBusy=true;authMsg=null;renderAuth();
+    publicApiCall({fn:"mintaReset",nama:name}).then(function(res){
+      authCodeBusy=false;
+      if(!res||res.ok!==true){
+        var msg=serverMsg(res);
+        if(msg){authMsg={raw:msg};}
+        else authError("errCodeSendFailed");
+        renderAuth();return;
+      }
+      authMsg={raw:t("resetCodeSent",{email:res.email||""})};
+      renderAuth();
+    }).catch(function(err){
+      authCodeBusy=false;
+      authError(serverDownKey(err,"errPublicServerDown"));
+    });
+    return;
+  }
+  var email=$("auth-email").value.trim();
+  if(!isValidEmail(email)){authError("errEmailInvalid");return;}
+  authCodeBusy=true;authMsg=null;renderAuth();
+  publicApiCall({fn:"kirimKodeDaftar",email:email}).then(function(res){
+    authCodeBusy=false;
+    if(!res||res.ok!==true){
+      var msg=serverMsg(res);
+      if(msg){authMsg={raw:msg};}
+      else authError("errCodeSendFailed");
+      renderAuth();return;
+    }
+    authMsg={raw:t("codeSent",{email:email})};
+    renderAuth();
+  }).catch(function(err){
+    authCodeBusy=false;
+    authError(serverDownKey(err,"errPublicServerDown"));
+  });
+}
+/* Reset password (v7): selesai -> kembali ke tab LOGIN dengan pesan sukses. */
+function doResetPassword(name,kode,newPw){
+  authBusy=true;authMsg=null;authCandidates=null;renderAuth();
+  publicApiCall({fn:"resetPasswordPublik",nama:name,kode:kode,passwordBaru:newPw}).then(function(res){
+    authBusy=false;
+    if(!res||res.ok!==true){
+      var msg=serverMsg(res);
+      if(msg){authMsg={raw:msg};renderAuth();}
+      else authError("errResetFailed");
+      return;
+    }
+    setAuthTab("login");
+    authMsg={raw:t("resetSuccess")};
+    renderAuth();
+  }).catch(function(err){
+    authBusy=false;
+    authError(serverDownKey(err,"errPublicServerDown"));
+  });
 }
 function doStudentLogin(name,pin,kelas){
   authBusy=true;authMsg=null;
@@ -4917,12 +5113,72 @@ function requestChangePasswordPublic(oldPw,newPw,confirmPw){
     return {error:serverDownKey(err,"errPublicServerDown"),vars:{}};
   });
 }
+/* Tambah/verifikasi email akun publik (v7): kirim kode ke email baru,
+   lalu simpan email itu setelah kode benar. Akun siswa tidak pernah
+   sampai sini (form-nya tidak ada). */
+var emailCodeBusy=false,emailSaveBusy=false;
+function emailErrorResult(res){
+  var msg=serverMsg(res);
+  if(msg)return {errorRaw:msg};
+  return {error:"emailFailed",vars:{}};
+}
+function requestSendEmailCode(email){
+  email=String(email||"").trim();
+  if(!session||session.type!=="public")
+    return Promise.resolve({error:"emailFailed",vars:{}});
+  if(!isValidEmail(email))
+    return Promise.resolve({error:"errEmailInvalid",vars:{}});
+  if(emailCodeBusy)return Promise.resolve({error:"emailFailed",vars:{}});
+  if(!publicSyncReady())
+    return Promise.resolve({error:"emailNeedRelogin",vars:{}});
+  emailCodeBusy=true;
+  return publicApiCall({fn:"kirimKodeTambah",token:session.token,
+    email:email}).then(function(res){
+    emailCodeBusy=false;
+    if(!res||res.ok!==true)return emailErrorResult(res);
+    return {key:"emailCodeSent",vars:{email:email}};
+  }).catch(function(err){
+    emailCodeBusy=false;
+    return {error:serverDownKey(err,"errPublicServerDown"),vars:{}};
+  });
+}
+function requestSaveEmail(email,kode){
+  email=String(email||"").trim();
+  kode=String(kode||"").trim();
+  if(!session||session.type!=="public")
+    return Promise.resolve({error:"emailFailed",vars:{}});
+  if(!isValidEmail(email))
+    return Promise.resolve({error:"errEmailInvalid",vars:{}});
+  if(kode.length!==6)
+    return Promise.resolve({error:"errCodeShort",vars:{}});
+  if(emailSaveBusy)return Promise.resolve({error:"emailFailed",vars:{}});
+  if(!publicSyncReady())
+    return Promise.resolve({error:"emailNeedRelogin",vars:{}});
+  emailSaveBusy=true;
+  return publicApiCall({fn:"tambahEmail",token:session.token,
+    email:email,kode:kode}).then(function(res){
+    emailSaveBusy=false;
+    if(!res||res.ok!==true)return emailErrorResult(res);
+    account.email=email;saveAccount();
+    return {key:"emailSaved",vars:{email:email}};
+  }).catch(function(err){
+    emailSaveBusy=false;
+    return {error:serverDownKey(err,"errPublicServerDown"),vars:{}};
+  });
+}
 function bindAuth(){
   $("auth-tab-create").addEventListener("click",function(){setAuthTab("create");});
   $("auth-tab-login").addEventListener("click",function(){setAuthTab("login");});
   $("auth-tab-student").addEventListener("click",function(){setAuthTab("student");});
   $("auth-submit").addEventListener("click",submitAuth);
+  $("auth-send-code").addEventListener("click",sendAuthCode);
+  $("auth-forgot").addEventListener("click",function(){setAuthTab("reset");});
   ["auth-name","auth-secret"].forEach(function(id){
+    $(id).addEventListener("keydown",function(ev){
+      if(ev.key==="Enter"){ev.preventDefault();submitAuth();}
+    });
+  });
+  ["auth-email","auth-code","auth-secret2"].forEach(function(id){
     $(id).addEventListener("keydown",function(ev){
       if(ev.key==="Enter"){ev.preventDefault();submitAuth();}
     });
@@ -4934,6 +5190,24 @@ function bindAuth(){
     if((isStudent()||publicSyncReady())&&syncDirty)syncProfilNow().catch(function(){});
   },60000);
   renderAuth();
+  checkResetDeepLink();
+}
+/* Link reset dari email: ?reset=1&nama=...&kode=... -> buka form reset
+   dengan nama + kode sudah terisi, pemain tinggal isi password baru. */
+function checkResetDeepLink(){
+  try{
+    var q=new URLSearchParams(window.location.search||"");
+    if(q.get("reset")!=="1")return;
+    var nm=(q.get("nama")||"").trim().slice(0,32);
+    var kd=(q.get("kode")||"").trim().slice(0,6);
+    if(!nm&&!kd)return;
+    setAuthTab("reset");
+    if(nm)$("auth-name").value=nm;
+    if(kd)$("auth-code").value=kd;
+    authMsg={raw:t("resetDeepLinkHint")};
+    renderAuth();
+    var pw=$("auth-secret");if(pw)pw.focus();
+  }catch(e){}
 }
 
 function fmtNum(n){return n.toLocaleString("en-US");}
@@ -5842,6 +6116,19 @@ function accountHtml(){
         +'<input id="acct-pw-confirm" type="password" maxlength="30" autocomplete="new-password" placeholder="'+esc(t("confirmPasswordLabel"))+'">'
         +'<button type="button" class="btn-alt" data-act="save-password">'
         +t("savePassword")+'</button></div>')
+    +(isStudent()?""
+      :'<label><strong>'+t("accountEmailTitle")+'</strong></label>'
+        +'<div class="acct-email-current">'
+        +(account.email
+          ?esc(t("emailCurrent",{email:account.email}))
+          :esc(t("emailNotSet")))
+        +'</div>'
+        +'<div class="acct-form"><input id="acct-email" type="email" maxlength="64" autocomplete="email" placeholder="'+esc(t("authEmailPh"))+'" value="'+esc(account.email)+'">'
+        +'<button type="button" class="btn-alt" data-act="send-email-code">'
+        +t("sendCodeBtn")+'</button></div>'
+        +'<div class="acct-form"><input id="acct-email-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="'+esc(t("authCodePh"))+'">'
+        +'<button type="button" class="btn-alt" data-act="save-email">'
+        +t("saveEmailBtn")+'</button></div>')
     +'<button type="button" class="claim-btn logout-btn" data-act="logout">'+t("logoutBtn")+'</button>'
     +sheetNavHtml(["inventory","convert"]);
 }
@@ -6162,6 +6449,35 @@ function bindSheetActions(){
         });
         return;
       }
+      if(act==="send-email-code"){
+        if(emailCodeBusy)return;
+        var emailNew=$("acct-email")?$("acct-email").value.trim():"";
+        btn.disabled=true;
+        requestSendEmailCode(emailNew).then(function(res){
+          if(res&&res.errorRaw){sheetMsg={raw:res.errorRaw};playSfx("error",{volMul:.9});}
+          else if(res&&res.error){sheetMsg={key:res.error,vars:res.vars||{}};playSfx("error",{volMul:.9});}
+          else if(res){sheetMsg=res;playSfx("rewardCoin");}
+          renderProfile();
+          if(currentSheet&&!$("home-sheet").classList.contains("hidden"))
+            openSheet(currentSheet,true);
+        });
+        return;
+      }
+      if(act==="save-email"){
+        if(emailSaveBusy)return;
+        var emailSave=$("acct-email")?$("acct-email").value.trim():"";
+        var codeSave=$("acct-email-code")?$("acct-email-code").value.trim():"";
+        btn.disabled=true;
+        requestSaveEmail(emailSave,codeSave).then(function(res){
+          if(res&&res.errorRaw){sheetMsg={raw:res.errorRaw};playSfx("error",{volMul:.9});}
+          else if(res&&res.error){sheetMsg={key:res.error,vars:res.vars||{}};playSfx("error",{volMul:.9});}
+          else if(res){sheetMsg=res;playSfx("rewardCoin");}
+          renderProfile();
+          if(currentSheet&&!$("home-sheet").classList.contains("hidden"))
+            openSheet(currentSheet,true);
+        });
+        return;
+      }
       if(act==="lb-tab"){
         var nextTab=btn.getAttribute("data-tab");
         if(nextTab==="sp"&&!isStudent())return;
@@ -6218,6 +6534,16 @@ function bindSheetActions(){
         ev.preventDefault();
         var savePwBtn=$("sheet-body").querySelector('[data-act="save-password"]');
         if(savePwBtn&&!savePwBtn.disabled)savePwBtn.click();
+      }
+    });
+  });
+  ["acct-email","acct-email-code"].forEach(function(id){
+    var inp2=$(id);
+    if(inp2)inp2.addEventListener("keydown",function(ev){
+      if(ev.key==="Enter"){
+        ev.preventDefault();
+        var saveEmailBtn=$("sheet-body").querySelector('[data-act="save-email"]');
+        if(saveEmailBtn&&!saveEmailBtn.disabled)saveEmailBtn.click();
       }
     });
   });
