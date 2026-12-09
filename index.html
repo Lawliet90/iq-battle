@@ -5031,6 +5031,7 @@ function requestRenamePublic(newName){
   return syncProfilNow().then(function(){
     var gemsBefore=account.gems;
     return publicApiCall({fn:"gantiNama",token:session.token,
+      nama:session.serverName||session.name,
       namaBaru:name}).then(function(res){
       renameBusy=false;
       if(!res||res.ok!==true){
@@ -5103,6 +5104,7 @@ function requestChangePasswordPublic(oldPw,newPw,confirmPw){
     return Promise.resolve({error:"passwordNeedRelogin",vars:{}});
   changePasswordBusy=true;
   return publicApiCall({fn:"gantiPassword",token:session.token,
+    nama:session.serverName||session.name,
     passwordLama:oldPw,passwordBaru:newPw}).then(function(res){
     changePasswordBusy=false;
     if(!res||res.ok!==true)return changePasswordErrorResult(res);
@@ -5133,6 +5135,7 @@ function requestSendEmailCode(email){
     return Promise.resolve({error:"emailNeedRelogin",vars:{}});
   emailCodeBusy=true;
   return publicApiCall({fn:"kirimKodeTambah",token:session.token,
+    nama:session.serverName||session.name,
     email:email}).then(function(res){
     emailCodeBusy=false;
     if(!res||res.ok!==true)return emailErrorResult(res);
@@ -5156,6 +5159,7 @@ function requestSaveEmail(email,kode){
     return Promise.resolve({error:"emailNeedRelogin",vars:{}});
   emailSaveBusy=true;
   return publicApiCall({fn:"tambahEmail",token:session.token,
+    nama:session.serverName||session.name,
     email:email,kode:kode}).then(function(res){
     emailSaveBusy=false;
     if(!res||res.ok!==true)return emailErrorResult(res);
