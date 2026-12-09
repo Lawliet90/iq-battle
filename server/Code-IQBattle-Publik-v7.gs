@@ -284,6 +284,10 @@ function _kirimKode_(email, tujuan, namaOpt) {
     var subject = '', body = '', html = '';
     var footTxt = '\n\nEmail ini dikirim otomatis oleh IQ Battle. Jangan dibalas.'
       + '\nMain di: https://lawliet90.github.io/iq-battle/';
+    var logoHtml = '<div style="margin:0 0 16px 0;text-transform:uppercase;line-height:1.02;">'
+      + '<span style="display:inline-block;background:#e63946;color:#ffffff;border:4px solid #141414;border-radius:14px;padding:2px 16px 5px;font-family:Impact,Arial,sans-serif;font-size:44px;font-weight:900;box-shadow:6px 6px 0 #141414;transform:rotate(-3deg);">IQ</span>'
+      + '<span style="display:block;margin-top:10px;font-family:Impact,Arial,sans-serif;font-size:44px;font-weight:900;color:#141414;text-shadow:5px 5px 0 #ffd60a;">BATTLE</span></div>';
+    var htmlHead = '<div style="font-family:Arial,sans-serif;color:#222222;max-width:480px;">' + logoHtml;
     var footHtml = '<p style="color:#888888;font-size:12px;margin:24px 0 0 0;">Email ini dikirim otomatis oleh IQ Battle. Jangan dibalas.<br>Main di: <a href="https://lawliet90.github.io/iq-battle/">lawliet90.github.io/iq-battle</a></p>';
     if (tujuan === 'daftar') {
       subject = 'Kode verifikasi IQ Battle';
@@ -291,7 +295,7 @@ function _kirimKode_(email, tujuan, namaOpt) {
         + '\n\nKode verifikasi: ' + kode
         + '\n\nKode ini berlaku 10 menit. Jangan berikan kode ini ke siapa pun.'
         + '\n\nKalau kamu tidak mendaftar IQ Battle, abaikan saja email ini.' + footTxt;
-      html = '<div style="font-family:Arial,sans-serif;color:#222222;max-width:480px;">'
+      html = htmlHead
         + '<p>Halo!</p>'
         + '<p>Kamu mendaftar akun <b>IQ Battle</b> dengan email ini. Masukkan kode verifikasi di bawah ini di game untuk menyelesaikan pendaftaran.</p>'
         + '<p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:20px 0;">' + kode + '</p>'
@@ -304,7 +308,7 @@ function _kirimKode_(email, tujuan, namaOpt) {
         + '\nAtau buka link ini: https://lawliet90.github.io/iq-battle/?reset=1&nama='
         + encodeURIComponent(String(namaOpt || '')) + '&kode=' + kode
         + '\n\nKalau kamu tidak meminta reset ini, abaikan saja email ini.' + footTxt;
-      html = '<div style="font-family:Arial,sans-serif;color:#222222;max-width:480px;">'
+      html = htmlHead
         + '<p>Halo ' + String(namaOpt || '') + '!</p>'
         + '<p>Kamu meminta reset password akun <b>IQ Battle</b>.</p>'
         + '<p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:20px 0;">' + kode + '</p>'
@@ -317,7 +321,7 @@ function _kirimKode_(email, tujuan, namaOpt) {
         + '\n\nKode verifikasi: ' + kode
         + '\n\nKode ini berlaku 10 menit. Jangan berikan kode ini ke siapa pun.'
         + '\n\nKalau kamu tidak menambahkan email ini, abaikan saja email ini.' + footTxt;
-      html = '<div style="font-family:Arial,sans-serif;color:#222222;max-width:480px;">'
+      html = htmlHead
         + '<p>Halo!</p>'
         + '<p>Kamu menambahkan email ini ke akun <b>IQ Battle</b>. Masukkan kode verifikasi di bawah ini di game.</p>'
         + '<p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:20px 0;">' + kode + '</p>'
