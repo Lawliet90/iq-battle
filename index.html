@@ -1618,7 +1618,7 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
   .mission-name{font-size:1rem}}
 /* ===== layar wajib akun: Buat Akun / Login (publik) / Login Siswa ===== */
 .home .profile-name{max-width:36cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#page-auth{justify-content:center}
+#page-auth{justify-content:flex-start}
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0 12px}
 .auth-tab{border:3px solid var(--ink);background:#fff;color:var(--ink);font-family:var(--display);
   font-size:clamp(1rem,4.6vw,1.3rem);letter-spacing:.04em;line-height:1.05;padding:11px 4px;cursor:pointer;
@@ -1641,13 +1641,17 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
 .auth-msg .claim-btn{width:100%;margin-top:9px}
 .auth-candidates{display:grid;gap:8px;margin-top:11px}
 .auth-candidates:empty{display:none}
-@media(max-height:700px){
-  #page-auth .sub{margin-bottom:6px}
+@media(max-height:820px){
+  #page-auth .topbar{display:none}
+  #page-auth .title{font-size:1.7rem;margin:6px 0 2px}
+  #page-auth .sub{font-size:.98rem;line-height:1.25;margin-bottom:6px}
   .auth-tabs{margin:4px 0 8px}
   .auth-tab{padding:8px 4px;min-height:44px}
   .auth-panel{padding:11px}
   .auth-field{margin-bottom:8px}
   .auth-field input{min-height:44px}
+  #page-auth .claim-btn{padding:8px 10px}
+  .auth-msg{margin-top:8px;padding:8px 12px}
 }
 .acct-type{display:inline-block;font-family:var(--display);letter-spacing:.05em;border:2.5px solid var(--ink);
   padding:2px 12px;margin-top:10px;background:var(--yellow)}
