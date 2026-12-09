@@ -298,7 +298,7 @@ function _kirimKode_(email, tujuan, namaOpt) {
       body = 'Halo!\n\nKode verifikasi email IQ Battle kamu: ' + kode
         + '\n\nKode ini berlaku 10 menit. Jangan berikan kode ini ke siapa pun.\n\n— IQ Battle';
     }
-    MailApp.sendEmail(email, subject, body);
+    MailApp.sendEmail(email, subject, body, { name: 'IQ Battle' });
     return { ok: true };
   } catch (e) { return { ok: false, msg: 'Gagal kirim email. Coba lagi sebentar lagi.' }; }
 }
