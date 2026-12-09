@@ -7413,6 +7413,12 @@ function openSheet(key,silent){
   var sh=SHEETS[key]();
   $("sheet-title").textContent=sh.t;
   $("sheet-body").innerHTML=(sheetMsg?'<p class="sheet-msg">'+esc(sheetMsg.raw||t(sheetMsg.key,sheetMsg.vars))+'</p>':"")+sh.b;
+  /* Pesan sheet (mis. error kirim kode) ada di PALING ATAS sheet-body,
+     sedangkan panel sheet cuma 78% tinggi layar dan bisa di-scroll.
+     Tanpa ini, pesan muncul tapi tersembunyi di atas area yang terlihat
+     (user sudah scroll ke bawah ke bagian Email) — persis laporan
+     2026-12-09 20:24 WIB: tombol abu->kuning, tanpa tulisan apa pun. */
+  if(sheetMsg){var pn=document.querySelector(".sheet-panel");if(pn)pn.scrollTop=0;}
   bindSheetActions();
   $("home-sheet").classList.remove("hidden");
   Array.prototype.forEach.call($("sheet-body").querySelectorAll("[data-lang-set]"),function(btn){
