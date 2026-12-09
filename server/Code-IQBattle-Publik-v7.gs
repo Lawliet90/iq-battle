@@ -281,24 +281,50 @@ function _kirimKode_(email, tujuan, namaOpt) {
     sh.getRange(row, 2).setValue(_hash(kode));
     sh.getRange(row, 4).setValue(now);
     sh.getRange(row, 5).setValue(0);
-    var subject = '', body = '';
+    var subject = '', body = '', html = '';
+    var footTxt = '\n\nEmail ini dikirim otomatis oleh IQ Battle. Jangan dibalas.'
+      + '\nMain di: https://lawliet90.github.io/iq-battle/';
+    var footHtml = '<p style="color:#888888;font-size:12px;margin:24px 0 0 0;">Email ini dikirim otomatis oleh IQ Battle. Jangan dibalas.<br>Main di: <a href="https://lawliet90.github.io/iq-battle/">lawliet90.github.io/iq-battle</a></p>';
     if (tujuan === 'daftar') {
       subject = 'Kode verifikasi IQ Battle';
-      body = 'Halo!\n\nKode verifikasi pendaftaran IQ Battle kamu: ' + kode
-        + '\n\nKode ini berlaku 10 menit. Jangan berikan kode ini ke siapa pun.\n\n— IQ Battle';
+      body = 'Halo!\n\nKamu mendaftar akun IQ Battle dengan email ini. Masukkan kode verifikasi di bawah ini di game untuk menyelesaikan pendaftaran.'
+        + '\n\nKode verifikasi: ' + kode
+        + '\n\nKode ini berlaku 10 menit. Jangan berikan kode ini ke siapa pun.'
+        + '\n\nKalau kamu tidak mendaftar IQ Battle, abaikan saja email ini.' + footTxt;
+      html = '<div style="font-family:Arial,sans-serif;color:#222222;max-width:480px;">'
+        + '<p>Halo!</p>'
+        + '<p>Kamu mendaftar akun <b>IQ Battle</b> dengan email ini. Masukkan kode verifikasi di bawah ini di game untuk menyelesaikan pendaftaran.</p>'
+        + '<p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:20px 0;">' + kode + '</p>'
+        + '<p>Kode ini berlaku 10 menit. Jangan berikan kode ini ke siapa pun.</p>'
+        + '<p>Kalau kamu tidak mendaftar IQ Battle, abaikan saja email ini.</p>' + footHtml + '</div>';
     } else if (tujuan === 'reset') {
       subject = 'Reset password IQ Battle';
-      body = 'Halo ' + String(namaOpt || '') + '!\n\nKamu meminta reset password IQ Battle.'
+      body = 'Halo ' + String(namaOpt || '') + '!\n\nKamu meminta reset password akun IQ Battle.'
         + '\n\nKode reset: ' + kode + ' (berlaku 10 menit)'
         + '\nAtau buka link ini: https://lawliet90.github.io/iq-battle/?reset=1&nama='
         + encodeURIComponent(String(namaOpt || '')) + '&kode=' + kode
-        + '\n\nKalau kamu tidak meminta reset ini, abaikan saja email ini.\n\n— IQ Battle';
+        + '\n\nKalau kamu tidak meminta reset ini, abaikan saja email ini.' + footTxt;
+      html = '<div style="font-family:Arial,sans-serif;color:#222222;max-width:480px;">'
+        + '<p>Halo ' + String(namaOpt || '') + '!</p>'
+        + '<p>Kamu meminta reset password akun <b>IQ Battle</b>.</p>'
+        + '<p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:20px 0;">' + kode + '</p>'
+        + '<p>Kode ini berlaku 10 menit. Atau buka link ini: <a href="https://lawliet90.github.io/iq-battle/?reset=1&nama='
+        + encodeURIComponent(String(namaOpt || '')) + '&kode=' + kode + '">reset password</a>.</p>'
+        + '<p>Kalau kamu tidak meminta reset ini, abaikan saja email ini.</p>' + footHtml + '</div>';
     } else {
       subject = 'Kode verifikasi email IQ Battle';
-      body = 'Halo!\n\nKode verifikasi email IQ Battle kamu: ' + kode
-        + '\n\nKode ini berlaku 10 menit. Jangan berikan kode ini ke siapa pun.\n\n— IQ Battle';
+      body = 'Halo!\n\nKamu menambahkan email ini ke akun IQ Battle. Masukkan kode verifikasi di bawah ini di game.'
+        + '\n\nKode verifikasi: ' + kode
+        + '\n\nKode ini berlaku 10 menit. Jangan berikan kode ini ke siapa pun.'
+        + '\n\nKalau kamu tidak menambahkan email ini, abaikan saja email ini.' + footTxt;
+      html = '<div style="font-family:Arial,sans-serif;color:#222222;max-width:480px;">'
+        + '<p>Halo!</p>'
+        + '<p>Kamu menambahkan email ini ke akun <b>IQ Battle</b>. Masukkan kode verifikasi di bawah ini di game.</p>'
+        + '<p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:20px 0;">' + kode + '</p>'
+        + '<p>Kode ini berlaku 10 menit. Jangan berikan kode ini ke siapa pun.</p>'
+        + '<p>Kalau kamu tidak menambahkan email ini, abaikan saja email ini.</p>' + footHtml + '</div>';
     }
-    MailApp.sendEmail(email, subject, body, { name: 'IQ Battle' });
+    MailApp.sendEmail(email, subject, body, { name: 'IQ Battle', htmlBody: html });
     return { ok: true };
   } catch (e) { return { ok: false, msg: 'Gagal kirim email. Coba lagi sebentar lagi.' }; }
 }
