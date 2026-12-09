@@ -1628,7 +1628,6 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
 .auth-tab.student[aria-pressed="true"]{background:var(--blue);color:#fff}
 .auth-tab:disabled{opacity:.55;cursor:default}
 .auth-panel{border:3px solid var(--ink);background:#fff;padding:14px;border-radius:16px;box-shadow:var(--shadow)}
-.auth-desc{font-family:var(--hand);font-size:1.02rem;line-height:1.3;margin:0 0 12px}
 .auth-field{margin-bottom:11px}
 .auth-field label{display:block;font-family:var(--display);letter-spacing:.05em;font-size:1.05rem;margin-bottom:4px}
 .auth-field input{width:100%;min-height:50px;border:3px solid var(--ink);border-radius:10px;padding:9px 12px;
@@ -1647,7 +1646,6 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
   .auth-tabs{margin:4px 0 8px}
   .auth-tab{padding:8px 4px;min-height:44px}
   .auth-panel{padding:11px}
-  .auth-desc{margin-bottom:8px}
   .auth-field{margin-bottom:8px}
   .auth-field input{min-height:44px}
 }
@@ -2005,7 +2003,6 @@ button.lb-row{width:100%;text-align:left;cursor:pointer;font-family:var(--displa
     <button type="button" class="auth-tab student" id="auth-tab-student" aria-pressed="false" data-i18n="tabStudent">LOGIN SISWA</button>
   </div>
   <div class="auth-panel">
-    <p class="auth-desc" id="auth-desc"></p>
     <div class="auth-field">
       <label for="auth-name" id="auth-name-label">Nama</label>
       <input id="auth-name" maxlength="32" autocomplete="username">
@@ -4469,7 +4466,6 @@ function renderAuth(){
   tabLogin.setAttribute("aria-pressed",login||reset?"true":"false");
   tabStudent.setAttribute("aria-pressed",student?"true":"false");
   tabCreate.disabled=authBusy;tabLogin.disabled=authBusy;tabStudent.disabled=authBusy;
-  $("auth-desc").textContent=t(student?"studentDesc":login?"loginDesc":reset?"resetDesc":"createDesc");
   $("auth-name-label").textContent=t("authName");
   $("auth-secret-label").textContent=t(student?"authPin":reset?"newPasswordLabel":"authPassword");
   $("auth-email-label").textContent=t("authEmail");
