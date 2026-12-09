@@ -5695,9 +5695,11 @@ function skinCardHtml(sk,mode){
   }
   var cardImg='<img src="'+fullBodySrc(sk.charId,sk.id)+'" alt="'+esc(c.name)+' — '+esc(skinName(sk))+'" '
     +'style="background:linear-gradient(160deg,#ffffff,'+sk.color+')'+(sk.img?"":";filter:"+sk.filter)+'">';
-  /* Di Shop gambar kartu bisa diketuk: buka preview full body +
-     cerita karakter. Di Koleksi gambar tetap biasa. */
-  if(mode==="shop"){
+  /* Gambar kartu bisa diketuk di Shop DAN Koleksi: buka preview
+     full body + cerita karakter. (Dulu Koleksi tidak bisa —
+     revisi user 2026-12-10: skin di Koleksi harus bisa dilihat
+     full body seperti di Shop.) */
+  if(mode==="shop"||mode==="inventory"){
     cardImg='<button type="button" class="skin-preview-btn" data-act="preview-skin" data-skin="'+sk.id+'" '
       +'aria-label="'+esc(t("previewAria",{name:c.name,skin:skinName(sk)}))+'">'+cardImg
       +'<span class="skin-preview-badge" aria-hidden="true">'+t("previewBadge")+' ›</span></button>';
