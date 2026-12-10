@@ -10299,6 +10299,16 @@ function bindOnlineUi(){
     if(view)friendsNavTo(view);
   });
   friendsBody.addEventListener("click",function(ev){
+    /* Klik hantu sesudah navigasi pointerdown: pointerdown sudah
+       menukar isi panel (innerHTML), jadi klik dari ketukan yang
+       sama mendarat di tombol baru yang kini ada di posisi itu —
+       biasanya tombol Undang teman pertama — lalu langsung
+       mengirim undangan + pindah ke halaman Mabar Online.
+       Abaikan semua klik <600ms sesudah navigasi itu (jendela
+       yang sama dengan dedup navigasi di atas). Klik keyboard
+       (Enter/Space, tanpa pointerdown) tidak kena karena
+       friendsNavAt sudah lama. */
+    if(Date.now()-friendsNavAt<600)return;
     var view=friendsNavTarget(ev);
     if(view){
       if(view!==lastFriendsNavView||Date.now()-friendsNavAt>600)friendsNavTo(view);
