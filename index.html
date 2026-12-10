@@ -99,7 +99,18 @@ button:disabled{cursor:default}
 .page .sub{color:var(--muted);font-family:var(--hand);font-size:1.08rem;line-height:1.3;margin:0 0 10px}
 .grid{display:grid;gap:11px;flex:1;min-height:0}
 .grid>*{min-width:0;min-height:0}
-.grid.chars{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-content:center}
+.grid.chars{grid-template-columns:repeat(5,1fr);grid-template-rows:auto auto;align-content:center}
+.grid.chars .char-opt .cskill{display:none}
+.grid.chars .char-opt .cname{font-size:1rem}
+.char-detail{font-family:var(--hand);font-size:.95rem;line-height:1.35;text-align:center;min-height:2.6em;margin:2px 0 8px}
+.char-detail strong{font-family:var(--display);letter-spacing:.03em}
+.opt.char-opt.locked img{filter:grayscale(1) brightness(.8)}
+.char-opt:nth-child(5) .cmeta{background:var(--red);color:#fff}
+.char-opt:nth-child(6) .cmeta{background:var(--blue);color:#fff}
+.char-opt:nth-child(7) .cmeta{background:var(--yellow);color:var(--ink)}
+.char-opt:nth-child(8) .cmeta{background:var(--green);color:#fff}
+.char-opt:nth-child(9) .cmeta{background:var(--red);color:#fff}
+.char-opt:nth-child(10) .cmeta{background:var(--blue);color:#fff}
 .grid.subjects{grid-template-columns:1fr 1fr;grid-auto-rows:auto}
 .stack{display:grid;gap:12px;grid-auto-rows:auto}
 /* ---------- menu cards ---------- */
@@ -1768,7 +1779,9 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
 .room-vs-badge{align-self:center;font-family:var(--display);font-size:1.5rem;color:var(--red-dark);text-shadow:2px 2px 0 #fff;flex:none}
 .room-count{text-align:center;font-family:var(--display);font-size:2.1rem;line-height:1;margin-top:12px;color:var(--red-dark);text-shadow:2px 2px 0 #fff}
 .room-status{text-align:center;font-family:var(--hand);font-size:1.05rem;margin:4px 0 0;color:var(--muted)}
-.room-chars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.room-chars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.room-char.locked img{filter:grayscale(1) brightness(.75)}
+.room-char.locked{opacity:.75}
 .room-char{border:3px solid var(--ink);background:#fff;padding:6px 2px 4px;cursor:pointer;box-shadow:3px 3px 0 rgba(20,20,20,.35);text-align:center}
 .room-char img{width:100%;height:74px;object-fit:contain}
 .room-char .nm{font-family:var(--display);font-size:.85rem;letter-spacing:.02em}
@@ -1805,85 +1818,111 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
    biasa/seragam, panggung sakura + efek untuk skin premium) +
    info skin + thumbnail + aksi beli/pakai. Tanpa scroll: stage
    flex:1 dan info ringkas. Gambar transparan di assets/fullbody-t/ */
-#page-visual .visual-top-coins{font-family:var(--hand);font-weight:700;font-size:.92rem;text-align:right;line-height:1.3;white-space:nowrap}
-#page-visual .visual-tabs{display:flex;gap:8px;margin:2px 0 8px}
-#page-visual .visual-tab{flex:1;padding:9px 0;text-align:center;font-family:var(--display);font-size:1.05rem;letter-spacing:.04em;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
-#page-visual .visual-tab.on{background:var(--yellow)}
-#page-visual h2.title{font-size:1.55rem;margin:6px 0 0}
-#page-visual .sub{font-size:.92rem;margin-bottom:6px}
-#page-visual .visual-tabs{margin:2px 0 6px}
-#page-visual .visual-tab{padding:7px 0}
-#page-visual .visual-stage{flex:1;min-height:clamp(220px,34dvh,480px);display:flex;align-items:center;justify-content:center;padding:10px 14px;position:relative;overflow:hidden}
-#page-visual .visual-stage::before{content:"";position:absolute;inset:12px 16px;background:url("assets/bg-ruang-ganti.webp") center bottom/cover no-repeat #dfe9ee;border:3px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink)}
-#page-visual .visual-stage.premium::before{background-image:url("assets/bg-panggung-premium.webp")}
-#page-visual .visual-floor-shadow{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);width:180px;height:24px;background:radial-gradient(ellipse at center,rgba(0,0,0,.38),rgba(0,0,0,0) 70%);z-index:1;pointer-events:none}
-#page-visual .visual-fx-back,#page-visual .visual-fx-front{position:absolute;inset:12px 16px;border-radius:16px;overflow:hidden;display:none;pointer-events:none}
-#page-visual .visual-stage.premium .visual-fx-back,#page-visual .visual-stage.premium .visual-fx-front{display:block}
-#page-visual .visual-fx-back{z-index:1}
-#page-visual .visual-fx-front{z-index:3}
-#page-visual .visual-glow{position:absolute;left:50%;top:58%;width:340px;height:340px;transform:translate(-50%,-50%);background:radial-gradient(circle,var(--accent,#ffd21f) 0%,transparent 65%);opacity:.28;animation:visualGlow 5s ease-in-out infinite}
+#page-toko .visual-top-coins{font-family:var(--hand);font-weight:700;font-size:.92rem;text-align:right;line-height:1.3;white-space:nowrap}
+#page-toko .visual-tabs{display:flex;gap:8px;margin:2px 0 8px}
+#page-toko .visual-tab{flex:1;padding:9px 0;text-align:center;font-family:var(--display);font-size:1.05rem;letter-spacing:.04em;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+#page-toko .visual-tab.on{background:var(--yellow)}
+#page-toko h2.title{font-size:1.55rem;margin:6px 0 0}
+#page-toko .sub{font-size:.92rem;margin-bottom:6px}
+#page-toko .visual-tabs{margin:2px 0 6px}
+#page-toko .visual-tab{padding:7px 0}
+#page-toko .visual-stage{flex:1;min-height:clamp(220px,34dvh,480px);display:flex;align-items:center;justify-content:center;padding:10px 14px;position:relative;overflow:hidden}
+#page-toko .visual-stage::before{content:"";position:absolute;inset:12px 16px;background:url("assets/bg-ruang-ganti.webp") center bottom/cover no-repeat #dfe9ee;border:3px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink)}
+#page-toko .visual-stage.premium::before{background-image:url("assets/bg-panggung-premium.webp")}
+#page-toko .visual-floor-shadow{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);width:180px;height:24px;background:radial-gradient(ellipse at center,rgba(0,0,0,.38),rgba(0,0,0,0) 70%);z-index:1;pointer-events:none}
+#page-toko .visual-fx-back,#page-toko .visual-fx-front{position:absolute;inset:12px 16px;border-radius:16px;overflow:hidden;display:none;pointer-events:none}
+#page-toko .visual-stage.premium .visual-fx-back,#page-toko .visual-stage.premium .visual-fx-front{display:block}
+#page-toko .visual-fx-back{z-index:1}
+#page-toko .visual-fx-front{z-index:3}
+#page-toko .visual-glow{position:absolute;left:50%;top:58%;width:340px;height:340px;transform:translate(-50%,-50%);background:radial-gradient(circle,var(--accent,#ffd21f) 0%,transparent 65%);opacity:.28;animation:visualGlow 5s ease-in-out infinite}
 @keyframes visualGlow{0%,100%{opacity:.16;transform:translate(-50%,-50%) scale(.9)}50%{opacity:.32;transform:translate(-50%,-50%) scale(1.08)}}
-#page-visual .visual-light{position:absolute;top:-20%;left:-35%;width:70%;height:140%;background:linear-gradient(100deg,transparent,rgba(255,225,150,.30),transparent);transform:rotate(16deg);animation:visualLight 11s ease-in-out infinite alternate}
+#page-toko .visual-light{position:absolute;top:-20%;left:-35%;width:70%;height:140%;background:linear-gradient(100deg,transparent,rgba(255,225,150,.30),transparent);transform:rotate(16deg);animation:visualLight 11s ease-in-out infinite alternate}
 @keyframes visualLight{from{left:-35%}to{left:60%}}
-#page-visual .visual-petal{position:absolute;top:-24px;background:linear-gradient(135deg,#ffd3de,#ff9ebb);border-radius:70% 30% 70% 30%/60%;animation:visualPetalFall linear infinite}
+#page-toko .visual-petal{position:absolute;top:-24px;background:linear-gradient(135deg,#ffd3de,#ff9ebb);border-radius:70% 30% 70% 30%/60%;animation:visualPetalFall linear infinite}
 @keyframes visualPetalFall{0%{transform:translate3d(0,-30px,0) rotate(0deg)}25%{transform:translate3d(14px,25vh,0) rotate(120deg)}50%{transform:translate3d(-10px,50vh,0) rotate(240deg)}75%{transform:translate3d(12px,75vh,0) rotate(320deg)}100%{transform:translate3d(-6px,105vh,0) rotate(430deg)}}
-#page-visual .visual-spark{position:absolute;width:6px;height:6px;background:var(--accent,#ffd21f);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:visualTwinkle 2.4s ease-in-out infinite}
+#page-toko .visual-spark{position:absolute;width:6px;height:6px;background:var(--accent,#ffd21f);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:visualTwinkle 2.4s ease-in-out infinite}
 @keyframes visualTwinkle{0%,100%{opacity:.15;transform:scale(.6) rotate(0deg)}50%{opacity:1;transform:scale(1.15) rotate(45deg)}}
-#page-visual .visual-burst-petal{position:absolute;width:12px;height:10px;background:linear-gradient(135deg,#ffd3de,#ff9ebb);border-radius:70% 30% 70% 30%/60%;pointer-events:none}
-#page-visual .visual-hero{position:relative;max-height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(4px 6px 0 rgba(0,0,0,.25));z-index:2}
-#page-visual .visual-hero.pop{animation:visualPop .25s ease}
-#page-visual .visual-hero.jump{animation:visualJump .45s ease}
+#page-toko .visual-burst-petal{position:absolute;width:12px;height:10px;background:linear-gradient(135deg,#ffd3de,#ff9ebb);border-radius:70% 30% 70% 30%/60%;pointer-events:none}
+#page-toko .visual-hero{position:relative;max-height:100%;max-width:100%;object-fit:contain;object-position:top center;filter:drop-shadow(4px 6px 0 rgba(0,0,0,.25));z-index:2}
+#page-toko .visual-hero.pop{animation:visualPop .25s ease}
+#page-toko .visual-hero.jump{animation:visualJump .45s ease}
 @keyframes visualPop{from{transform:scale(.96);opacity:.4}to{transform:scale(1);opacity:1}}
 @keyframes visualJump{0%{transform:translateY(0) scale(1,1)}35%{transform:translateY(-16px) scale(.97,1.04)}60%{transform:translateY(0) scale(1.04,.94)}100%{transform:translateY(0) scale(1,1)}}
-#page-visual .visual-info{text-align:center;padding:2px 16px 0}
-#page-visual .visual-skin-name{font-family:var(--display);font-size:1.35rem;letter-spacing:.03em;text-transform:uppercase}
-#page-visual .visual-for{font-family:var(--hand);color:var(--muted);font-size:.95rem}
-#page-visual .visual-badge{display:inline-block;margin-top:5px;padding:2px 12px;font-family:var(--display);font-size:.8rem;letter-spacing:.06em;border:2px solid var(--ink);border-radius:6px}
-#page-visual .visual-badge.REGULER{background:#e8e8e8}
-#page-visual .visual-badge.PREMIUM{background:#37c8e8}
-#page-visual .visual-badge.SERAGAM{background:#9be15d}
-#page-visual .visual-story{font-family:var(--hand);font-size:.9rem;line-height:1.35;color:#333;margin-top:7px;min-height:2.6em}
-#page-visual .visual-thumbs{display:flex;gap:9px;padding:8px 14px 2px;justify-content:center}
-#page-visual .visual-thumb{width:60px;height:60px;background:#fff;border:3px solid var(--ink);border-radius:10px;overflow:hidden;position:relative;cursor:pointer;box-shadow:3px 3px 0 var(--ink);padding:0}
-#page-visual .visual-thumb img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
-#page-visual .visual-thumb.on{outline:3px solid #ffd21f;transform:translateY(-3px)}
-#page-visual .visual-thumb.locked img{filter:grayscale(1) brightness(.75)}
-#page-visual .visual-thumb .lv{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.75);color:#ffd21f;font-size:10px;font-weight:700;text-align:center;padding:2px 0;font-family:var(--hand)}
-#page-visual .visual-thumb .own{position:absolute;top:2px;right:2px;background:#9be15d;border:2px solid var(--ink);border-radius:50%;width:18px;height:18px;font-size:11px;line-height:15px;text-align:center;font-weight:900}
-#page-visual .visual-action{display:flex;gap:10px;align-items:center;padding:8px 14px 0}
-#page-visual .visual-price{font-family:var(--display);font-size:1.02rem;min-width:96px}
-#page-visual .visual-price small{display:block;font-family:var(--hand);font-size:.75rem;color:var(--muted)}
-#page-visual .visual-buy{flex:1;padding:11px 0;font-family:var(--display);font-size:1.12rem;letter-spacing:.04em;background:var(--yellow);border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;color:var(--ink)}
-#page-visual .visual-buy.locked{background:#cfcfcf;color:#666}
-#page-visual .visual-buy.used{background:#9be15d}
-#page-visual .visual-buy:disabled{opacity:.75;cursor:default}
-#page-visual .visual-msg{font-family:var(--hand);text-align:center;min-height:0;margin:4px 14px 0}
-#page-visual .nav{margin-top:10px}
+#page-toko .visual-info{text-align:center;padding:2px 16px 0}
+#page-toko .visual-skin-name{font-family:var(--display);font-size:1.35rem;letter-spacing:.03em;text-transform:uppercase}
+#page-toko .visual-for{font-family:var(--hand);color:var(--muted);font-size:.95rem}
+#page-toko .visual-badge{display:inline-block;margin-top:5px;padding:2px 12px;font-family:var(--display);font-size:.8rem;letter-spacing:.06em;border:2px solid var(--ink);border-radius:6px}
+#page-toko .visual-badge.REGULER{background:#e8e8e8}
+#page-toko .visual-badge.PREMIUM{background:#37c8e8}
+#page-toko .visual-badge.SERAGAM{background:#9be15d}
+#page-toko .visual-story{font-family:var(--hand);font-size:.9rem;line-height:1.35;color:#333;margin-top:7px;min-height:2.6em}
+#page-toko .visual-thumbs{display:flex;gap:9px;padding:8px 14px 2px;justify-content:center}
+#page-toko .visual-thumb{width:60px;height:60px;background:#fff;border:3px solid var(--ink);border-radius:10px;overflow:hidden;position:relative;cursor:pointer;box-shadow:3px 3px 0 var(--ink);padding:0}
+#page-toko .visual-thumb img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+#page-toko .visual-thumb.on{outline:3px solid #ffd21f;transform:translateY(-3px)}
+#page-toko .visual-thumb.locked img{filter:grayscale(1) brightness(.75)}
+#page-toko .visual-thumb .lv{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.75);color:#ffd21f;font-size:10px;font-weight:700;text-align:center;padding:2px 0;font-family:var(--hand)}
+#page-toko .visual-thumb .own{position:absolute;top:2px;right:2px;background:#9be15d;border:2px solid var(--ink);border-radius:50%;width:18px;height:18px;font-size:11px;line-height:15px;text-align:center;font-weight:900}
+#page-toko .visual-action{display:flex;gap:10px;align-items:center;padding:8px 14px 0}
+#page-toko .visual-price{font-family:var(--display);font-size:1.02rem;min-width:96px}
+#page-toko .visual-price small{display:block;font-family:var(--hand);font-size:.75rem;color:var(--muted)}
+#page-toko .visual-buy{flex:1;padding:11px 0;font-family:var(--display);font-size:1.12rem;letter-spacing:.04em;background:var(--yellow);border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;color:var(--ink)}
+#page-toko .visual-buy.locked{background:#cfcfcf;color:#666}
+#page-toko .visual-buy.used{background:#9be15d}
+#page-toko .visual-buy:disabled{opacity:.75;cursor:default}
+#page-toko .visual-msg{font-family:var(--hand);text-align:center;min-height:0;margin:4px 14px 0}
+#page-toko .nav{margin-top:10px}
 /* Layar pendek (HP): panggung tetap diprioritaskan, cerita dipotong 2 baris */
 @media(max-height:700px){
-  #page-visual .visual-stage{min-height:clamp(190px,30dvh,480px)}
-  #page-visual h2.title{font-size:1.3rem}
+  #page-toko .visual-stage{min-height:clamp(190px,30dvh,480px)}
+  #page-toko h2.title{font-size:1.3rem}
   /* Layar HP pendek: hint + "untuk X" disembunyiin biar panggung
      dapat jatah tinggi lebih besar (karakter jadi segede di laptop).
      Hint tetap tampil di layar tinggi; tap panggung tetap jalan. */
-  #page-visual .sub{display:none}
-  #page-visual .visual-for{display:none}
-  #page-visual .visual-story{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:0}
-  #page-visual .visual-thumb{width:48px;height:48px}
-  #page-visual .visual-buy{padding:9px 0}
-  #page-visual .nav{margin-top:6px}
+  #page-toko .sub{display:none}
+  #page-toko .visual-for{display:none}
+  #page-toko .visual-story{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:0}
+  #page-toko .visual-thumb{width:48px;height:48px}
+  #page-toko .visual-buy{padding:9px 0}
+  #page-toko .nav{margin-top:6px}
 }
 @media(max-height:600px){
-  #page-visual .sub{display:none}
-  #page-visual h2.title{font-size:1.25rem}
-  #page-visual .visual-story{display:none}
-  #page-visual .visual-for{display:none}
-  #page-visual .visual-thumb{width:48px;height:48px}
-  #page-visual .visual-stage{min-height:170px}
+  #page-toko .sub{display:none}
+  #page-toko h2.title{font-size:1.25rem}
+  #page-toko .visual-story{display:none}
+  #page-toko .visual-for{display:none}
+  #page-toko .visual-thumb{width:48px;height:48px}
+  #page-toko .visual-stage{min-height:170px}
   .wrap{padding-top:8px}
 }
-body.reduce-motion #page-visual .visual-petal,body.reduce-motion #page-visual .visual-spark{display:none}
-body.reduce-motion #page-visual .visual-light,body.reduce-motion #page-visual .visual-glow{animation:none}
+body.reduce-motion #page-toko .visual-petal,body.reduce-motion #page-toko .visual-spark{display:none}
+body.reduce-motion #page-toko .visual-light,body.reduce-motion #page-toko .visual-glow{animation:none}
+/* ---------- Toko Karakter: grid 5 kolom + counter + baris aksi ---------- */
+#page-toko .toko-count{font-family:var(--hand);font-weight:700;text-align:right;font-size:.9rem;margin:0 4px}
+#page-toko .toko-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:4px 0 8px}
+#page-toko .toko-card{background:#fff;border:3px solid var(--ink);border-radius:10px;overflow:hidden;padding:0;cursor:pointer;box-shadow:3px 3px 0 var(--ink);position:relative}
+#page-toko .toko-card img{width:100%;height:56px;object-fit:cover;object-position:50% 0;display:block}
+#page-toko .toko-card .nm{display:block;font-family:var(--display);font-size:.68rem;letter-spacing:.02em;text-align:center;padding:2px 0;background:#fff;border-top:2px solid var(--ink)}
+#page-toko .toko-card.on{outline:3px solid #ffd21f;transform:translateY(-2px)}
+#page-toko .toko-card.on .nm{background:#ffd21f}
+#page-toko .toko-card.active:not(.on){outline:3px solid #159947}
+#page-toko .toko-card.locked img{filter:grayscale(1) brightness(.72)}
+#page-toko .toko-card.locked .nm{background:#e3e3e3;color:#555}
+#page-toko .toko-card .own{position:absolute;top:2px;right:2px;background:#9be15d;border:2px solid var(--ink);border-radius:50%;width:16px;height:16px;font-size:10px;line-height:13px;text-align:center;font-weight:900;z-index:2}
+#page-toko .toko-card .lk{position:absolute;top:2px;right:2px;background:#fff;border:2px solid var(--ink);border-radius:50%;width:16px;height:16px;font-size:10px;line-height:13px;text-align:center;z-index:2}
+#page-toko .toko-actions{display:flex;gap:10px;margin-top:10px}
+#page-toko .toko-actions .btn-back{flex:1}
+#page-toko .toko-activate{flex:2;padding:11px 0;font-family:var(--display);font-size:1.05rem;letter-spacing:.04em;background:#9be15d;border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;color:var(--ink)}
+#page-toko .toko-activate.buy{background:var(--yellow)}
+#page-toko .toko-activate:disabled{opacity:.75;cursor:default}
+@media(max-height:700px){
+  #page-toko .toko-card img{height:44px}
+  #page-toko .visual-stage{min-height:clamp(170px,28dvh,480px)}
+}
+@media(max-height:600px){
+  #page-toko .toko-card img{height:38px}
+  #page-toko .visual-stage{min-height:150px}
+}
 /* Kartu masuk Visuals di dalam sheet Shop (grid skin diganti). */
 .visual-entry{display:flex;gap:12px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:10px;margin:12px 0}
 .visual-entry img{width:84px;height:118px;object-fit:cover;object-position:50% 0;border:3px solid var(--ink);border-radius:10px;background:#fff;flex:none}
@@ -2110,6 +2149,7 @@ button.lb-row{width:100%;text-align:left;cursor:pointer;font-family:var(--displa
   <h2 class="title" data-i18n="charTitle">Pilih Karakter</h2>
   <p class="sub" data-i18n="charSub1">Pemain 1, pilih karaktermu.</p>
   <div class="grid chars" id="char-grid-0" role="group" data-i18n-aria="charGridAria1" aria-label="Pilih karakter pemain 1"></div>
+  <div class="char-detail" id="char-detail-0"></div>
   <div class="nav"><button type="button" class="btn-back" id="back-char1" data-i18n="homeBtn">Beranda</button><button type="button" class="btn-next" id="next-char1"><span data-i18n="nextBtn">Lanjut</span></button></div>
 </section>
 
@@ -2190,11 +2230,12 @@ button.lb-row{width:100%;text-align:left;cursor:pointer;font-family:var(--displa
 </section>
 
 <!-- 3b: Layar Visuals (ganti grid Shop) -->
-<section class="page" id="page-visual">
+<section class="page" id="page-toko">
   <div class="topbar"><span class="brand"><span class="brand-iq">IQ</span> BATTLE</span><span class="visual-top-coins" id="visual-coins"></span></div>
-  <h2 class="title" data-i18n="visualTitle">VISUAL</h2>
-  <p class="sub" data-i18n="visualTapHint">Ketuk panggung — kelopak &amp; karakter bereaksi</p>
-  <div class="visual-tabs" id="visual-tabs" role="group" aria-label="Pilih karakter"></div>
+  <h2 class="title" data-i18n="tokoTitle">TOKO KARAKTER</h2>
+  <p class="sub" data-i18n="tokoTapHint">Ketuk panggung: Ekspresi</p>
+  <div class="toko-count" id="toko-count"></div>
+  <div class="toko-grid" id="toko-grid" role="group" aria-label="Pilih karakter"></div>
   <div class="visual-stage" id="visual-stage">
     <div class="visual-floor-shadow"></div>
     <div class="visual-fx-back"><div class="visual-glow"></div><div class="visual-light"></div></div>
@@ -2208,10 +2249,11 @@ button.lb-row{width:100%;text-align:left;cursor:pointer;font-family:var(--displa
     <div class="visual-story" id="visual-story"></div>
   </div>
   <div class="visual-thumbs" id="visual-thumbs"></div>
-  <div class="visual-action"><div class="visual-price" id="visual-price"></div><button type="button" class="visual-buy" id="visual-buy"></button></div>
+  <div class="visual-action"><div class="visual-price" id="visual-price"></div><button type="button" class="visual-buy" id="toko-skin-btn"></button></div>
   <p class="visual-msg" id="visual-msg"></p>
-  <div class="nav">
-    <button type="button" class="btn-back" id="back-visual"><span data-i18n="backBtn">Kembali</span></button>
+  <div class="toko-actions">
+    <button type="button" class="btn-back" id="toko-back"><span data-i18n="backBtn">Kembali</span></button>
+    <button type="button" class="toko-activate" id="toko-activate"></button>
   </div>
 </section>
 
@@ -2222,6 +2264,7 @@ button.lb-row{width:100%;text-align:left;cursor:pointer;font-family:var(--displa
   <h2 class="title" data-i18n="char2Title">Karakter Pemain 2</h2>
   <p class="sub" data-i18n="char2Sub">Serahkan HP ke Pemain 2 untuk memilih.</p>
   <div class="grid chars" id="char-grid-1" role="group" data-i18n-aria="charGridAria2" aria-label="Pilih karakter pemain 2"></div>
+  <div class="char-detail" id="char-detail-1"></div>
   <div class="nav">
     <button type="button" class="btn-back" id="back-char2"><span data-i18n="backBtn">Kembali</span></button>
     <button type="button" class="btn-next" id="next-char2"><span data-i18n="nextBtn">Lanjut</span></button>
@@ -3360,8 +3403,31 @@ var CHARACTERS = [
    storyEn:"Energetic and never sits still, the team captain whose spirit rubs off on everyone."},
   {id:"nara",   name:"Nara",   desc:"Bob hitam, berkacamata",      descEn:"Black bob, glasses",       skill:"Eliminasi",        skillEn:"Elimination",      skillDesc:"Hapus 2 jawaban salah (50:50)",                 skillDescEn:"Remove 2 wrong answers (50:50)",
    story:"Si paling tenang, kutu buku, otaknya encer buat strategi. Kacamatanya bukan pajangan.",
-   storyEn:"The calmest of them all, a bookworm with a sharp mind for strategy. Those glasses are not just for show."}
+   storyEn:"The calmest of them all, a bookworm with a sharp mind for strategy. Those glasses are not just for show."},
+  {id:"anya",  name:"Anya",  desc:"Bob coklat, ketua kelas",       descEn:"Brown bob, class president",  skill:"Fokus Cerdas", skillEn:"Smart Focus",    skillDesc:"Benar pertama: +5 detik soal berikut",       skillDescEn:"First correct: +5 seconds on the next question",
+   story:"Ketua kelas yang rajin dan teliti, clipboard-nya tidak pernah lepas dari tangan. Otaknya encer, apalagi soal logika.",
+   storyEn:"The diligent class president — her clipboard never leaves her hand. A sharp mind, especially at logic."},
+  {id:"rian",  name:"Rian",  desc:"Rambut merah, sporty",          descEn:"Red hair, sporty",             skill:"Streak Rian",  skillEn:"Rian's Streak",   skillDesc:"3 benar beruntun: damage 2x soal berikut",    skillDescEn:"3 correct in a row: 2x damage on the next question",
+   story:"Anak paling berenergi di sekolah, habis latihan langsung gas battle. Semangatnya tidak ada habisnya.",
+   storyEn:"The most energetic kid in school — straight from practice into battle. His spirit never runs out."},
+  {id:"nisa",  name:"Nisa",  desc:"Berhijab, sopan dan ceria",     descEn:"Hijab, polite and cheerful",   skill:"Semangat Nisa",skillEn:"Nisa's Spirit",   skillDesc:"Tiap benar: pulih 8 HP",                     skillDescEn:"Every correct answer: heal 8 HP",
+   story:"Sopan, ceria, dan selalu bawa buku. Senyumnya bikin satu kelas ikut semangat.",
+   storyEn:"Polite, cheerful, always carrying books. Her smile lifts the whole class."},
+  {id:"gani",  name:"Gani",  desc:"Rambut hitam strip merah",      descEn:"Black hair with a red streak", skill:"Nyali Gani",   skillEn:"Gani's Nerve",    skillDesc:"Salah pertama cuma kena setengah damage",     skillDescEn:"First wrong answer deals only half damage",
+   story:"Kelihatan cuek dan bandel, tapi otaknya jalan terus. Sekali ngelawan, pantang mundur.",
+   storyEn:"Looks laid-back and rebellious, but his mind never stops. Once he fights, he never backs down."},
+  {id:"raja",  name:"Raja",  desc:"Blazer gelap, sang rival",      descEn:"Dark blazer, the rival",       skill:"Aura Bos",     skillEn:"Boss Aura",       skillDesc:"Mulai battle dengan +25 HP",                  skillDescEn:"Start battle with +25 HP",
+   story:"Rival utama dan bos terakhir. Senyumnya menantang — kalahin dia kalau berani.",
+   storyEn:"The main rival and final boss. His smile is a challenge — beat him if you dare."},
+  {id:"kenzo", name:"Kenzo", desc:"Hoodie hitam, gamer",           descEn:"Black hoodie, gamer",          skill:"Extra Life",   skillEn:"Extra Life",      skillDesc:"1x per battle: serangan fatal ditahan, sisa 15 HP", skillDescEn:"Once per battle: lethal damage is held, 15 HP remain",
+   story:"Anak gamer yang pendiam, tangannya tidak pernah lepas dari konsol. Di dalam battle, fokusnya penuh.",
+   storyEn:"The quiet gamer — his hands never leave the console. In battle, his focus is absolute."}
 ];
+/* Harga buka karakter (terkunci): Gani 500 Coin, Kenzo 800 Coin, Raja 5 Berlian.
+   7 karakter lain gratis dari awal. */
+var CHAR_PRICES={gani:{coin:500},kenzo:{coin:800},raja:{gem:5}};
+var NEW_CHAR_IDS=["anya","rian","nisa","gani","raja","kenzo"];
+var FREE_CHAR_IDS=["arka","bima","kirana","nara","anya","rian","nisa"];
 
 /* ================= BAHASA / LANGUAGE (ID / EN) =================
    Semua teks UI diterjemahkan lewat kamus ini; soal tetap bahasa
@@ -3508,6 +3574,19 @@ id:{
   visualShopCard:"Semua skin full body di ruang ganti — ganti skin, lihat cerita karakternya.",
   visualOpen:"BUKA VISUAL",
   visualTapHint:"Ketuk panggung — kelopak & karakter bereaksi",
+  tokoTitle:"TOKO KARAKTER",
+  tokoShopCard:"Semua karakter + skin full body di ruang ganti — pilih karakter, lihat cerita, beli yang terkunci.",
+  tokoOpen:"BUKA TOKO",
+  tokoTapHint:"Ketuk panggung: Ekspresi",
+  tokoCharCount:"Karakter: {n} / 10",
+  tokoActivate:"KARAKTER AKTIF",
+  tokoMakeActive:"JADIKAN AKTIF",
+  tokoSkinUsed:"SKIN DIPAKAI",
+  tokoBuyCoin:"BELI • {price} Coin",
+  tokoBuyGem:"BELI • {price} Berlian",
+  charBought:"Karakter {name} terbeli dan aktif!",
+  charActivated:"Karakter {name} aktif!",
+  charLocked:"Terkunci",
   previewBadge:"FULL BODY",uniformLabel:"Seragam",
   previewAria:"Lihat full body {name} — {skin}",
   fullBodyAlt:"{name} full body memakai {skin}",
@@ -3780,6 +3859,19 @@ en:{
   visualShopCard:"Every skin full body in the dressing room — switch skins, read the character's story.",
   visualOpen:"OPEN VISUAL",
   visualTapHint:"Tap the stage — petals & character react",
+  tokoTitle:"CHARACTER SHOP",
+  tokoShopCard:"All characters + full-body skins in the dressing room — pick a character, read the story, buy the locked ones.",
+  tokoOpen:"OPEN SHOP",
+  tokoTapHint:"Tap the stage: Expression",
+  tokoCharCount:"Character: {n} / 10",
+  tokoActivate:"ACTIVE CHARACTER",
+  tokoMakeActive:"SET ACTIVE",
+  tokoSkinUsed:"SKIN EQUIPPED",
+  tokoBuyCoin:"BUY • {price} Coins",
+  tokoBuyGem:"BUY • {price} Gems",
+  charBought:"{name} bought and activated!",
+  charActivated:"{name} is now active!",
+  charLocked:"Locked",
   previewBadge:"FULL BODY",uniformLabel:"Uniform",
   previewAria:"View {name} full body — {skin}",
   fullBodyAlt:"{name} full body wearing {skin}",
@@ -4154,6 +4246,7 @@ function defaultAccount(){
     level:1,xp:0,coins:0,gems:0,sPoints:0,sWeek:0,sWeekId:weekId(),
     totalCoins:0,totalXp:0,battles:0,wins:0,losses:0,
     ownedSkins:[],equipped:{},requests:[],rewards:[],
+    ownedChars:FREE_CHAR_IDS.slice(),
     checkin:{lastDate:"",streak:0},
     missions:{date:todayKey(),wins:0,correct:0,subjects:[],claimed:{},bonusClaimed:false},
     event:{weekId:weekId(),points:0,claimedTier:0},
@@ -4201,6 +4294,12 @@ function normalizeAccount(saved){
       :Math.max(0,acc.battles-acc.wins);
     if(Array.isArray(saved.ownedSkins))acc.ownedSkins=saved.ownedSkins.map(mapSkinId).filter(function(id,i,arr){
       return arr.indexOf(id)===i&&SKINS.some(function(sk){return sk.id===id;});});
+    /* Karakter yang dimiliki: 7 gratis selalu ada; id tak dikenal dibuang;
+       karakter aktif yang ternyata terkunci jatuh kembali ke Arka. */
+    if(Array.isArray(saved.ownedChars))acc.ownedChars=saved.ownedChars.filter(function(id,i,arr){
+      return arr.indexOf(id)===i&&CHARACTERS.some(function(c){return c.id===id;});});
+    FREE_CHAR_IDS.forEach(function(id){if(acc.ownedChars.indexOf(id)<0)acc.ownedChars.push(id);});
+    if(acc.ownedChars.indexOf(acc.charId)<0)acc.charId="arka";
     if(saved.equipped&&typeof saved.equipped==="object"){
       acc.equipped={};
       Object.keys(saved.equipped).forEach(function(charId){
@@ -4735,6 +4834,18 @@ function applyServerProfil(profil){
     if(typeof setup!=="undefined"&&setup&&setup.chars)
       setup.chars[0]=CHARACTERS.map(function(c){return c.id;}).indexOf(account.charId);
   }
+  /* Karakter yang dimiliki dari server (v55): digabung (union) supaya
+     pembelian di HP lain tidak hilang; karakter aktif yang ternyata
+     terkunci jatuh kembali ke Arka. */
+  if(Array.isArray(profil.ownedChars)){
+    profil.ownedChars.forEach(function(id){
+      if(typeof id==="string"&&CHARACTERS.some(function(c){return c.id===id;})
+        &&account.ownedChars.indexOf(id)<0)account.ownedChars.push(id);});
+    if(account.ownedChars.indexOf(account.charId)<0){
+      account.charId="arka";
+      if(typeof setup!=="undefined"&&setup&&setup.chars)setup.chars[0]=0;
+    }
+  }
   /* Check-in dari server digabung tanpa pernah mundur: profil
      server yang belum mencatat claim hari ini (mis. sinkronisasi
      claim belum sampai) tidak menghapus catatan lokal/ledger. */
@@ -4798,7 +4909,7 @@ function profilPayload(){
     skins:account.ownedSkins.slice(),
     skinDimiliki:account.ownedSkins.slice(),
     skinAktif:account.equipped[account.charId]||"",
-    equipped:account.equipped,charId:account.charId,
+    equipped:account.equipped,charId:account.charId,ownedChars:account.ownedChars.slice(),
     checkin:{lastDate:account.checkin.lastDate,streak:account.checkin.streak},
     checkinLastDate:account.checkin.lastDate,
     checkinStreak:account.checkin.streak};
@@ -5905,6 +6016,37 @@ function equipDefault(charId){
   delete account.equipped[charId];saveAccount();
   return {key:"skinEquipped",vars:{name:t("defaultSkin")}};
 }
+/* ---------- Kepemilikan karakter (v55) ---------- */
+function isCharOwned(id){return account.ownedChars.indexOf(id)>=0;}
+function charPriceLabel(id){
+  var p=CHAR_PRICES[id];if(!p)return t("charLocked");
+  return "🔒 "+(p.gem?p.gem+" "+t("gemLabel"):p.coin+" "+t("coinLabel"));
+}
+function activateCharacter(id){
+  var idx=CHARACTERS.map(function(x){return x.id;}).indexOf(id);
+  if(idx<0)return false;
+  account.charId=id;setup.chars[0]=idx;saveAccount();
+  if(typeof onlinePublish==="function")onlinePublish();
+  return true;
+}
+function buyCharacter(id){
+  var c=CHARACTERS.filter(function(x){return x.id===id;})[0];
+  if(!c)return null;
+  if(isCharOwned(id)){activateCharacter(id);return {key:"charActivated",vars:{name:c.name}};}
+  var p=CHAR_PRICES[id];
+  if(!p)return null; /* karakter gratis selalu sudah dimiliki */
+  if(p.gem){
+    if(account.gems<p.gem)return {error:"notEnoughGem",vars:{}};
+    account.gems-=p.gem;
+  }else{
+    if(account.coins<p.coin)return {error:"notEnoughCoin",vars:{}};
+    account.coins-=p.coin;
+  }
+  account.ownedChars.push(id);
+  activateCharacter(id);
+  saveAccount();
+  return {key:"charBought",vars:{name:c.name}};
+}
 /* Convert Coin -> Berlian (500 = 1): berlaku akun publik DAN siswa,
    instan tanpa persetujuan guru. Saldo langsung berubah dan langsung
    disinkronkan ke server (publik: IQ Battle Publik, siswa: Cek Nilai)
@@ -6255,9 +6397,9 @@ function visualEntryHtml(){
   var eq=account.equipped[c.id]||"";
   return '<div class="visual-entry">'
     +'<img src="'+fullBodySrc(c.id,eq)+'" alt="'+esc(c.name)+'">'
-    +'<div><div class="nm">'+esc(t("visualTitle"))+'</div>'
-    +'<p>'+esc(t("visualShopCard"))+'</p>'
-    +'<button type="button" class="claim-btn" data-act="open-visual">'+esc(t("visualOpen"))+'</button></div></div>';
+    +'<div><div class="nm">'+esc(t("tokoTitle"))+'</div>'
+    +'<p>'+esc(t("tokoShopCard"))+'</p>'
+    +'<button type="button" class="claim-btn" data-act="open-visual">'+esc(t("tokoOpen"))+'</button></div></div>';
 }
 function inventoryHtml(){
   var owned=SKINS.filter(function(sk){return account.ownedSkins.indexOf(sk.id)>=0;});
@@ -6393,7 +6535,11 @@ function closeSkinPreview(){
 function fullBodyTSrc(charId,skinId){
   return "assets/fullbody-t/"+(skinId||charId+"-default")+".webp";
 }
-var visualCharIdx=0,visualSkinIdx=0,visualMsg=null;
+var visualCharIdx=0,visualSkinIdx=0,visualMsg=null,visualExprIdx=0,visualHeroSrcs=[];
+function heroExprSrc(c,sk,expr){
+  if(sk.id)return skinFileImg(sk,expr);
+  return "assets/"+c.id+"-"+expr+".webp";
+}
 function visualSkinsFor(charId){
   var list=[{id:"",name:t("uniformLabel"),tier:"SERAGAM",price:0,level:1,color:"#9be15d",premium:false}];
   SKINS.filter(function(sk){return sk.charId===charId;}).forEach(function(sk){
@@ -6412,14 +6558,22 @@ function renderVisual(){
   var stage=$("visual-stage");
   $("visual-coins").innerHTML=fmtNum(account.coins)+" "+t("coinLabel")
     +"<br>"+fmtNum(account.gems)+" "+t("gemLabel");
-  $("visual-tabs").innerHTML=CHARACTERS.map(function(ch,i){
-    return '<button type="button" class="visual-tab'+(i===visualCharIdx?" on":"")+'" data-visual-char="'+i+'">'
-      +esc(ch.name)+'</button>';
+  /* Grid karakter Toko (5 kolom): terpilih = border kuning, aktif = ✓ hijau,
+     terkunci = abu-abu + gembok. */
+  $("toko-count").textContent=t("tokoCharCount",{n:("0"+(visualCharIdx+1)).slice(-2)});
+  $("toko-grid").innerHTML=CHARACTERS.map(function(ch,i){
+    var owned=isCharOwned(ch.id);
+    var src=NEW_CHAR_IDS.indexOf(ch.id)>=0?("assets/"+ch.id+"-grid.webp"):("assets/"+ch.id+"-determined.webp");
+    return '<button type="button" class="toko-card'+(i===visualCharIdx?" on":"")+(owned?"":" locked")+(ch.id===account.charId?" active":"")+'" data-char="'+ch.id+'" aria-label="'+esc(ch.name)+'">'
+      +'<img src="'+src+'" alt="'+esc(ch.name)+'">'
+      +(owned&&ch.id===account.charId?'<span class="own">✓</span>':"")
+      +(owned?"":'<span class="lk">🔒</span>')
+      +'<span class="nm">'+esc(ch.name)+'</span></button>';
   }).join("");
-  Array.prototype.forEach.call($("visual-tabs").querySelectorAll(".visual-tab"),function(btn){
+  Array.prototype.forEach.call($("toko-grid").querySelectorAll(".toko-card"),function(btn){
     btn.addEventListener("click",function(){
       playSfx("click");
-      visualCharIdx=parseInt(btn.getAttribute("data-visual-char"),10);
+      visualCharIdx=CHARACTERS.map(function(x){return x.id;}).indexOf(btn.getAttribute("data-char"));
       visualSkinIdx=0;visualMsg=null;renderVisual();
     });
   });
@@ -6428,6 +6582,8 @@ function renderVisual(){
   stage.style.setProperty("--accent",sk.color||"#ffd21f");
   var hero=$("visual-hero");
   hero.src=fullBodyTSrc(c.id,sk.id);
+  visualHeroSrcs=[fullBodyTSrc(c.id,sk.id),heroExprSrc(c,sk,"happy"),heroExprSrc(c,sk,"sad")];
+  visualExprIdx=0;
   hero.alt=c.name+" — "+sk.name;
   hero.classList.remove("pop");void hero.offsetWidth;hero.classList.add("pop");
   $("visual-skin-name").textContent=sk.name;
@@ -6453,7 +6609,7 @@ function renderVisual(){
     });
   });
   /* Harga + tombol: sama aturannya dengan Shop/preview lama. */
-  var priceEl=$("visual-price"),buyEl=$("visual-buy");
+  var priceEl=$("visual-price"),buyEl=$("toko-skin-btn");
   var isDefault=!sk.id;
   var owned=isDefault?true:account.ownedSkins.indexOf(sk.id)>=0;
   var equipped=isDefault?!equippedSkin(c.id):account.equipped[c.id]===sk.id;
@@ -6462,7 +6618,7 @@ function renderVisual(){
   buyEl.className="visual-buy";
   if(equipped){
     priceEl.innerHTML=esc(t("equippedBtn"))+"<small>"+esc(c.name)+"</small>";
-    buyEl.textContent=t("equippedBtn");buyEl.className="visual-buy used";buyEl.disabled=true;
+    buyEl.textContent=t("tokoSkinUsed");buyEl.className="visual-buy used";buyEl.disabled=true;
   }else if(locked){
     priceEl.innerHTML=sk.price+" "+cur+"<small>"+esc(t("premiumLabel"))+"</small>";
     buyEl.textContent=t("lockedLevel",{level:sk.level});buyEl.className="visual-buy locked";buyEl.disabled=true;
@@ -6485,10 +6641,36 @@ function renderVisual(){
     else if(res){visualMsg={key:res.key,vars:res.vars||{}};playSfx("rewardCoin");}
     renderVisual();
   };
+  /* Tombol KARAKTER AKTIF / BELI: terkunci = beli, dimiliki belum aktif =
+     jadikan aktif, sudah aktif = hijau nonaktif. */
+  var actEl=$("toko-activate");
+  var ownedC=isCharOwned(c.id);
+  var isActive=account.charId===c.id;
+  actEl.className="toko-activate";
+  if(!ownedC){
+    var p=CHAR_PRICES[c.id];
+    actEl.textContent=p?(p.gem?t("tokoBuyGem",{price:p.gem}):t("tokoBuyCoin",{price:p.coin})):"";
+    actEl.classList.add("buy");actEl.disabled=false;
+  }else if(isActive){
+    actEl.textContent="✓ "+t("tokoActivate");actEl.disabled=true;
+  }else{
+    actEl.textContent=t("tokoMakeActive");actEl.disabled=false;
+  }
+  actEl.onclick=function(){
+    if(!isCharOwned(c.id)){
+      var res=buyCharacter(c.id);
+      if(res&&res.error){visualMsg={error:res.error,vars:res.vars||{}};playSfx("error",{volMul:.9});}
+      else if(res){visualMsg={key:res.key,vars:res.vars||{}};playSfx("rewardCoin");}
+    }else{
+      activateCharacter(c.id);
+      visualMsg={key:"charActivated",vars:{name:c.name}};playSfx("rewardCoin");
+    }
+    renderVisual();
+  };
   $("visual-msg").textContent=visualMsg
     ?(visualMsg.error?t(visualMsg.error,visualMsg.vars):t(visualMsg.key,visualMsg.vars)):"";
 }
-function openVisual(charId,skinId){
+function openToko(charId,skinId){
   var ci=0;
   var startId=charId||account.charId||CHARACTERS[0].id;
   CHARACTERS.forEach(function(ch,i){if(ch.id===startId)ci=i;});
@@ -6497,8 +6679,9 @@ function openVisual(charId,skinId){
   var si=0;
   if(skinId)list.forEach(function(sk,i){if(sk.id===skinId)si=i;});
   visualSkinIdx=si;visualMsg=null;
-  closeSheet();renderVisual();showPage("page-visual");
+  closeSheet();renderVisual();showPage("page-toko");
 }
+function openVisual(charId,skinId){openToko(charId,skinId);}
 function buildVisualFx(){
   var box=$("visual-petals"),html="";
   for(var i=0;i<16;i++){
@@ -6540,9 +6723,15 @@ function bindVisual(){
     var r=this.getBoundingClientRect();
     visualBurst(e.clientX-r.left,e.clientY-r.top);
     var hero=$("visual-hero");
+    /* Ketuk panggung: gilir ekspresi full-body -> happy -> sad. */
+    if(visualHeroSrcs.length>1){
+      visualExprIdx=(visualExprIdx+1)%visualHeroSrcs.length;
+      hero.src=visualHeroSrcs[visualExprIdx];
+      hero.classList.remove("pop");void hero.offsetWidth;hero.classList.add("pop");
+    }
     hero.classList.remove("jump");void hero.offsetWidth;hero.classList.add("jump");
   });
-  $("back-visual").addEventListener("click",function(){
+  $("toko-back").addEventListener("click",function(){
     playSfx("click");showPage("page-home");openSheet("shop");
   });
 }
@@ -6952,7 +7141,7 @@ function bindSheetActions(){
       if(act==="preview-skin"){playSfx("click");openSkinPreview(btn.getAttribute("data-skin"));return;}
       if(act==="preview-default"){playSfx("click");openDefaultPreview(btn.getAttribute("data-char"));return;}
       if(act==="open"){sheetMsg=null;openSheet(btn.getAttribute("data-target"),true);return;}
-      if(act==="open-visual"){playSfx("click");openVisual();return;}
+      if(act==="open-visual"){playSfx("click");openToko();return;}
       if(act==="logout"){logoutAccount();return;}
       if(act==="convert-mapel"){
         convertMapelId=btn.getAttribute("data-mapel")||"";
@@ -7661,7 +7850,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp
 function playerLabel(i){return t("player",{n:i+1})+" ("+CHARACTERS[setup.chars[i]].name+")";}
 
 /* ---------- page navigation: one screen at a time ---------- */
-var PAGES=["page-loading","page-auth","page-home","page-char1","page-mode","page-online","page-room","page-visual","page-char2","page-subject","page-tie","page-ban","page-picked","page-battle","page-result"];
+var PAGES=["page-loading","page-auth","page-home","page-char1","page-mode","page-online","page-room","page-toko","page-char2","page-subject","page-tie","page-ban","page-picked","page-battle","page-result"];
 function showPage(id){
   /* Wajib akun: publik harus buat akun / login dulu (atau login
      siswa) sebelum main apa pun. Semua navigasi lewat sini, jadi
@@ -7686,7 +7875,7 @@ function showPage(id){
     /* Masuk halaman Mabar Online = auto-cari lawan nyala lagi
        (jeda dari pembatalan sebelumnya direset). */
     onlineSearchPaused=false,lastQueueRefresh=0;renderOnlinePage();}
-  if(id==="page-visual"&&typeof renderVisual==="function")renderVisual();
+  if(id==="page-toko"&&typeof renderVisual==="function")renderVisual();
   if(id==="page-auth"&&typeof renderAuth==="function")renderAuth();
   renderSideChars();
   PAGES.forEach(function(p){$(p).classList.toggle("active",p===id);});
@@ -7794,14 +7983,20 @@ function renderCharGrid(player){
   var grid=$("char-grid-"+player);
   grid.dataset.lang=lang;grid.dataset.skinSig=equippedSig();
   grid.innerHTML=CHARACTERS.map(function(c,i){
-    return '<button type="button" class="opt char-opt" data-i="'+i+'" aria-pressed="'+(setup.chars[player]===i)+'">'
+    var owned=isCharOwned(c.id);
+    return '<button type="button" class="opt char-opt'+(owned?"":" locked")+'" data-i="'+i+'" aria-pressed="'+(setup.chars[player]===i)+'">'
       +charImg(c,"determined")
-      +'<div class="cmeta"><div class="cname">'+c.name+'</div>'
+      +'<div class="cmeta"><div class="cname">'+c.name+(owned?"":" 🔒")+'</div>'
       +'<div class="cskill">'+(lang==="en"?c.descEn:c.desc)+'<br><strong>'+(lang==="en"?c.skillEn:c.skill)+'</strong> — '+(lang==="en"?c.skillDescEn:c.skillDesc)+'</div></div></button>';
   }).join("");
+  renderCharDetail(player);
   Array.prototype.forEach.call(grid.querySelectorAll(".char-opt"),function(btn){
     btn.addEventListener("click",function(){
-      setup.chars[player]=parseInt(btn.getAttribute("data-i"),10);
+      var ci=parseInt(btn.getAttribute("data-i"),10);
+      /* Karakter terkunci: ketuk = buka Toko Karakter untuk membelinya. */
+      if(!isCharOwned(CHARACTERS[ci].id)){playSfx("click");openToko(CHARACTERS[ci].id);return;}
+      setup.chars[player]=ci;
+      renderCharDetail(player);
       if(player===0){account.charId=CHARACTERS[setup.chars[0]].id;saveAccount();renderHome();
         if(typeof onlinePublish==="function")onlinePublish();}
       /* Karakter bersuara sendiri saat dipilih (cowok/cewek beda). */
@@ -7811,6 +8006,15 @@ function renderCharGrid(player){
       
     });
   });
+}
+/* Detail karakter terpilih di bawah grid (desc + skill + harga bila terkunci). */
+function renderCharDetail(player){
+  var el=$("char-detail-"+player);if(!el)return;
+  var c=CHARACTERS[setup.chars[player]];
+  var owned=isCharOwned(c.id);
+  el.innerHTML='<strong>'+esc(c.name)+'</strong> — '+esc(lang==="en"?c.descEn:c.desc)
+    +'<br><strong>'+esc(lang==="en"?c.skillEn:c.skill)+'</strong> — '+esc(lang==="en"?c.skillDescEn:c.skillDesc)
+    +(owned?"":' • '+charPriceLabel(c.id));
 }
 function bindChoice(selector,attr,apply){
   Array.prototype.forEach.call(document.querySelectorAll(selector),function(btn){
@@ -8180,7 +8384,10 @@ function startMatch(onlineInfo){
   if(!onlineInfo&&setup.mode==="duo"&&c0===c1)names=[c0.name+" (P1)",c1.name+" (P2)"];
   game={mode:onlineInfo?"online":setup.mode,chars:[c0,c1],names:names,
     skins:[account.equipped[c0.id]||"",onlineInfo?(onlineInfo.opp.skinAktif||""):""],
-    hp:[100,100],combo:[0,0],correctCount:[0,0],answered:[0,0],skillUsed:[false,false],
+    hp:[c0.id==="raja"?125:100,c1.id==="raja"?125:100],
+    maxHp:[c0.id==="raja"?125:100,c1.id==="raja"?125:100],
+    anyaPending:[false,false],rianArmed:[false,false],
+    combo:[0,0],correctCount:[0,0],answered:[0,0],skillUsed:[false,false],
     turn:0,pool:onlineInfo?[]:buildPool([]),usedKeys:[],current:null,locked:true,timeLeft:TIME_LIMIT,tick:null,over:false,qStart:0,lastTickSec:TIME_LIMIT,bonusCoins:0,subjectsAnswered:[],
     matchLeft:MATCH_TIME,matchTick:null,matchDeadline:0,timeUp:false,feedbackPending:false,readyTimer:null,
     online:onlineInfo?{roomId:onlineInfo.roomId,oppKey:onlineInfo.oppKey,seed:onlineInfo.seed,
@@ -8245,7 +8452,8 @@ function runCountdown(){
 }
 function updateHUD(){
   for(var i=0;i<2;i++){
-    $("hp-fill-"+i).style.width=Math.max(0,game.hp[i])+"%";
+    var mx=(game.maxHp&&game.maxHp[i])||100;
+    $("hp-fill-"+i).style.width=Math.max(0,Math.min(100,game.hp[i]/mx*100))+"%";
     $("score-"+i).textContent=game.correctCount[i]*20;
   }
   $("combo-num").textContent="x"+Math.max(1,game.combo[game.turn]);
@@ -8417,6 +8625,15 @@ function showQuestion(){
       if(elim.indexOf(parseInt(btn.getAttribute("data-i"),10))>=0){btn.disabled=true;btn.classList.add("eliminated");}
     });
     showSkillToast();
+  }
+  /* Anya: jawaban benar pertama memberi +5 detik di soal berikut
+     yang dia jawab sendiri. Online: hanya client penjawab yang
+     memperpanjang jam room (seperti Kirana); client lawan cuma
+     menghabiskan flag-nya supaya tidak memanjang dua kali. */
+  if(game.chars[game.turn].id==="anya"&&game.anyaPending[game.turn]){
+    game.anyaPending[game.turn]=false;
+    if(game.mode==="online"){if(game.turn===0){onlineExtendTurn(5000);showSkillToast();}}
+    else{game.timeLeft=TIME_LIMIT+5;game.lastTickSec=Math.ceil(game.timeLeft);showSkillToast();}
   }
   startTimer();
   if(isBotTurn()){
@@ -8594,7 +8811,17 @@ function answer(pick){
     if(!game.skillUsed[me]&&game.chars[me].id==="bima"&&elapsedMs<5000){
       game.skillUsed[me]=true;dealtDmg*=2;skillFlag="bima";
     }
-  }else takenRecoil=5;
+    /* Rian: streak 3 sudah mengunci skill — jawaban benar berikut damage 2x */
+    if(!game.skillUsed[me]&&game.chars[me].id==="rian"&&game.rianArmed[me]){
+      game.skillUsed[me]=true;game.rianArmed[me]=false;dealtDmg*=2;skillFlag="rian";
+    }
+  }else{
+    takenRecoil=5;
+    /* Gani: salah pertama (bukan timeout) cuma kena setengah damage */
+    if(pick!==-1&&!game.skillUsed[me]&&game.chars[me].id==="gani"){
+      game.skillUsed[me]=true;takenRecoil=2;skillFlag="gani";
+    }
+  }
   if(game.mode==="online"){
     var q=game.online.turn?game.online.turn.q:0;
     var result={by:fb.accountKey,choice:pick,correct:correct,
@@ -8627,6 +8854,16 @@ function applyTurnResult(q,result){
     ?(result.by===fb.accountKey?0:1)
     :game.turn;
   var foe=1-me,correct=!!result.correct,pick=result.choice;
+  /* Kenzo: sekali per battle, damage fatal ditahan — HP tersisa 15. */
+  function holdHp(side,amount){
+    var nhp=game.hp[side]-amount;
+    if(nhp<=0&&game.chars[side].id==="kenzo"&&!game.skillUsed[side]){
+      game.skillUsed[side]=true;game.hp[side]=15;
+      if(!silent)showSkillToast(true);
+      return;
+    }
+    game.hp[side]=Math.max(0,nhp);
+  }
   game.answered[me]++;
   if(correct){
     game.correctCount[me]++;game.combo[me]++;
@@ -8634,10 +8871,24 @@ function applyTurnResult(q,result){
       if(result.timeMs<5000)game.bonusCoins+=10;
       if(game.combo[me]%3===0)game.bonusCoins+=20;
     }
-    game.hp[foe]=Math.max(0,game.hp[foe]-(result.dmg||0));
+    /* Anya: jawaban benar pertama mengunci +5 detik buat soal berikut
+       yang dia jawab. Rian: streak 3 mengunci damage 2x berikutnya. */
+    if(game.chars[me].id==="anya"&&!game.skillUsed[me]){
+      game.skillUsed[me]=true;game.anyaPending[me]=true;
+    }
+    if(game.chars[me].id==="rian"&&!game.skillUsed[me]&&game.combo[me]===3){
+      game.rianArmed[me]=true;
+    }
+    /* Nisa: tiap jawaban benar pulih 8 HP (maks HP sisi itu). */
+    if(game.chars[me].id==="nisa"){
+      var mx=(game.maxHp&&game.maxHp[me])||100;
+      game.hp[me]=Math.min(mx,game.hp[me]+8);
+      if(!silent&&!game.skillUsed[me]){game.skillUsed[me]=true;showSkillToast(true);}
+    }
+    holdHp(foe,result.dmg||0);
   }else{
     game.combo[me]=0;
-    game.hp[me]=Math.max(0,game.hp[me]-(result.recoil||0));
+    holdHp(me,result.recoil||0);
   }
   if(me===0){
     var subj=(game.mode==="online"&&game.online&&game.online.questions)
@@ -8659,7 +8910,7 @@ function applyTurnResult(q,result){
     else if(i===pick)btn.classList.add("wrong");
   });
   if(correct){
-    if(result.skill==="bima")showSkillToast(true);
+    if(result.skill==="bima"||result.skill==="rian")showSkillToast(true);
     setFighter(me,"happy");setFighter(foe,"sad");markActive();
     animate(me,"jump");animate(foe,"shake");showDmg(foe,result.dmg||0);
     $("feedback").textContent=t("correctAttack",{name:game.names[me]});
@@ -8680,6 +8931,7 @@ function applyTurnResult(q,result){
     playSfx(pick===-1?"timeout":"wrong");
     /* Sedih: suara karakter yang menjawab (pemain atau bot). */
     playVoice(game.chars[me].id,"sad");
+    if(result.skill==="gani")showSkillToast(true);
   }
   updateHUD();
   if(game.mode==="online"){
@@ -10093,9 +10345,10 @@ function detachLobby(){
 function renderRoomChars(){
   var box=$("room-chars");if(!box)return;
   box.innerHTML=CHARACTERS.map(function(c){
+    var owned=isCharOwned(c.id);
     var src=skinImg(c.id)||("assets/"+c.id+"-determined.webp");
-    return '<button type="button" class="room-char'+(lobbyMyPick===c.id?" sel":"")+'" data-char="'+c.id+'">'
-      +'<img src="'+esc(src)+'" alt="'+esc(c.name)+'"><span class="nm">'+esc(c.name)+'</span></button>';
+    return '<button type="button" class="room-char'+(lobbyMyPick===c.id?" sel":"")+(owned?"":" locked")+'" data-char="'+c.id+'">'
+      +'<img src="'+esc(src)+'" alt="'+esc(c.name)+'"><span class="nm">'+esc(c.name)+(owned?"":" 🔒")+'</span></button>';
   }).join("");
   Array.prototype.forEach.call(box.querySelectorAll(".room-char"),function(btn){
     btn.addEventListener("click",function(){pickRoomCharacter(btn.getAttribute("data-char"));});
@@ -10181,6 +10434,7 @@ function pickRoomSubject(name){
 function pickRoomCharacter(charId){
   if(!lobbyRef||!fb.accountKey||lobbyStarted)return;
   if(!CHARACTERS.some(function(c){return c.id===charId;}))return;
+  if(!isCharOwned(charId))return;
   lobbyMyPick=charId;
   var idx=CHARACTERS.map(function(c){return c.id;}).indexOf(charId);
   if(idx>=0)setup.chars[0]=idx;
