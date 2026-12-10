@@ -1709,10 +1709,12 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
 .friends-badge{position:absolute;top:-1.2cqw;right:-1.2cqw;min-width:4.6cqw;height:4.6cqw;padding:0 .8cqw;
   border-radius:999px;background:var(--red);color:#fff;border:.55cqw solid var(--ink);
   display:grid;place-items:center;font-family:var(--display);font-size:3.2cqw;line-height:1;z-index:2}
-/* Counter online sengaja KECIL (px tetap, bukan cqw): angka kecil di
-   pojok, tidak ikut membesar di kolom desktop 560px. Top 14.6cqw =
-   di bawah panel akun (~12.5cqw) dengan jarak jelas, tidak nabrak. */
-.online-pill{position:absolute;left:3cqw;top:calc(max(10px,env(safe-area-inset-top)) + 14.6cqw);z-index:6;
+/* Counter online di bawah panel akun. Panel akun tingginya
+   max(~62px, 11.8cqw) — avatar home 10.2cqw + border .8cqw — jadi
+   top pill harus ikut max yang sama + jarak 8px. Top lama 14.6cqw
+   mengasumsikan panel ~12.5cqw; di HP sempit (lebar CSS < 370px)
+   14.6cqw < tinggi panel sehingga pill ketimpa avatar. */
+.online-pill{position:absolute;left:3cqw;top:calc(max(10px,env(safe-area-inset-top)) + max(62px,11.8cqw) + 8px);z-index:6;
   display:flex;align-items:center;gap:6px;background:rgba(10,16,40,.82);color:#fff;
   border:2.5px solid var(--ink);border-radius:999px;padding:4px 10px 4px 8px;
   font-family:var(--display);font-size:13px;letter-spacing:.06em;line-height:1;
