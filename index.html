@@ -1818,15 +1818,18 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
    biasa/seragam, panggung sakura + efek untuk skin premium) +
    info skin + thumbnail + aksi beli/pakai. Tanpa scroll: stage
    flex:1 dan info ringkas. Gambar transparan di assets/fullbody-t/ */
-#page-toko .visual-top-coins{font-family:var(--hand);font-weight:700;font-size:.92rem;text-align:right;line-height:1.3;white-space:nowrap}
+#page-toko .visual-top-coins{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+#page-toko .visual-top-coins .coin-pill,#page-toko .visual-top-coins .gem-pill{display:inline-flex;align-items:center;gap:3px;font-family:var(--hand);font-weight:700;font-size:.92rem;line-height:1.2;border:2px solid var(--ink);border-radius:999px;padding:2px 9px;box-shadow:2px 2px 0 var(--ink);white-space:nowrap}
+#page-toko .visual-top-coins .coin-pill{background:#ffd21f}
+#page-toko .visual-top-coins .gem-pill{background:#8ecbff}
 #page-toko .visual-tabs{display:flex;gap:8px;margin:2px 0 8px}
 #page-toko .visual-tab{flex:1;padding:9px 0;text-align:center;font-family:var(--display);font-size:1.05rem;letter-spacing:.04em;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
 #page-toko .visual-tab.on{background:var(--yellow)}
-#page-toko h2.title{font-size:1.55rem;margin:6px 0 0}
-#page-toko .sub{font-size:.92rem;margin-bottom:6px}
+#page-toko h2.title{font-size:1.55rem;margin:2px 0 0}
+#page-toko .sub{font-size:.92rem;margin-bottom:2px}
 #page-toko .visual-tabs{margin:2px 0 6px}
 #page-toko .visual-tab{padding:7px 0}
-#page-toko .visual-stage{flex:1;min-height:clamp(220px,34dvh,480px);display:flex;align-items:center;justify-content:center;padding:10px 14px;position:relative;overflow:hidden}
+#page-toko .visual-stage{flex:1;min-height:clamp(180px,30dvh,400px);display:flex;align-items:flex-end;justify-content:center;padding:10px 14px;position:relative;overflow:hidden}
 #page-toko .visual-stage::before{content:"";position:absolute;inset:12px 16px;background:url("assets/bg-ruang-ganti.webp") center bottom/cover no-repeat #dfe9ee;border:3px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink)}
 #page-toko .visual-stage.premium::before{background-image:url("assets/bg-panggung-premium.webp")}
 #page-toko .visual-floor-shadow{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);width:180px;height:24px;background:radial-gradient(ellipse at center,rgba(0,0,0,.38),rgba(0,0,0,0) 70%);z-index:1;pointer-events:none}
@@ -1843,7 +1846,13 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
 #page-toko .visual-spark{position:absolute;width:6px;height:6px;background:var(--accent,#ffd21f);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:visualTwinkle 2.4s ease-in-out infinite}
 @keyframes visualTwinkle{0%,100%{opacity:.15;transform:scale(.6) rotate(0deg)}50%{opacity:1;transform:scale(1.15) rotate(45deg)}}
 #page-toko .visual-burst-petal{position:absolute;width:12px;height:10px;background:linear-gradient(135deg,#ffd3de,#ff9ebb);border-radius:70% 30% 70% 30%/60%;pointer-events:none}
-#page-toko .visual-hero{position:relative;max-height:100%;max-width:100%;object-fit:contain;object-position:top center;filter:drop-shadow(4px 6px 0 rgba(0,0,0,.25));z-index:2}
+#page-toko #page-toko .visual-hero{position:relative;height:100%;max-height:100%;max-width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(4px 6px 0 rgba(0,0,0,.25));z-index:2}
+#page-toko .skin-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:6;width:30px;height:56px;padding:0;background:#fff;border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);font-family:var(--display);font-size:1.5rem;line-height:1;color:var(--ink);cursor:pointer}
+#page-toko .skin-arrow.left{left:20px}
+#page-toko .skin-arrow.right{right:20px}
+#page-toko .skin-arrow:active{transform:translateY(-48%) translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+#page-toko .visual-stage.bust{align-items:center}
+#page-toko .visual-hero.bust{height:74%;max-height:74%;object-position:center;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);filter:none}
 #page-toko .visual-hero.pop{animation:visualPop .25s ease}
 #page-toko .visual-hero.jump{animation:visualJump .45s ease}
 @keyframes visualPop{from{transform:scale(.96);opacity:.4}to{transform:scale(1);opacity:1}}
@@ -1856,14 +1865,14 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
 #page-toko .visual-badge.PREMIUM{background:#37c8e8}
 #page-toko .visual-badge.SERAGAM{background:#9be15d}
 #page-toko .visual-story{font-family:var(--hand);font-size:.9rem;line-height:1.35;color:#333;margin-top:7px;min-height:2.6em}
-#page-toko .visual-thumbs{display:flex;gap:9px;padding:8px 14px 2px;justify-content:center}
+#page-toko .visual-thumbs{display:none}
 #page-toko .visual-thumb{width:60px;height:60px;background:#fff;border:3px solid var(--ink);border-radius:10px;overflow:hidden;position:relative;cursor:pointer;box-shadow:3px 3px 0 var(--ink);padding:0}
 #page-toko .visual-thumb img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
 #page-toko .visual-thumb.on{outline:3px solid #ffd21f;transform:translateY(-3px)}
 #page-toko .visual-thumb.locked img{filter:grayscale(1) brightness(.75)}
 #page-toko .visual-thumb .lv{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.75);color:#ffd21f;font-size:10px;font-weight:700;text-align:center;padding:2px 0;font-family:var(--hand)}
 #page-toko .visual-thumb .own{position:absolute;top:2px;right:2px;background:#9be15d;border:2px solid var(--ink);border-radius:50%;width:18px;height:18px;font-size:11px;line-height:15px;text-align:center;font-weight:900}
-#page-toko .visual-action{display:flex;gap:10px;align-items:center;padding:8px 14px 0}
+#page-toko .visual-action{display:flex;gap:10px;align-items:center;padding:6px 14px 0}
 #page-toko .visual-price{font-family:var(--display);font-size:1.02rem;min-width:96px}
 #page-toko .visual-price small{display:block;font-family:var(--hand);font-size:.75rem;color:var(--muted)}
 #page-toko .visual-buy{flex:1;padding:11px 0;font-family:var(--display);font-size:1.12rem;letter-spacing:.04em;background:var(--yellow);border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;color:var(--ink)}
@@ -1901,7 +1910,7 @@ body.reduce-motion #page-toko .visual-light,body.reduce-motion #page-toko .visua
 #page-toko .toko-count{font-family:var(--hand);font-weight:700;text-align:right;font-size:.9rem;margin:0 4px}
 #page-toko .toko-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:4px 0 8px}
 #page-toko .toko-card{background:#fff;border:3px solid var(--ink);border-radius:10px;overflow:hidden;padding:0;cursor:pointer;box-shadow:3px 3px 0 var(--ink);position:relative}
-#page-toko .toko-card img{width:100%;height:56px;object-fit:cover;object-position:50% 0;display:block}
+#page-toko .toko-card img{width:100%;aspect-ratio:1/1;height:auto;object-fit:cover;object-position:50% 10%;display:block}
 #page-toko .toko-card .nm{display:block;font-family:var(--display);font-size:.68rem;letter-spacing:.02em;text-align:center;padding:2px 0;background:#fff;border-top:2px solid var(--ink)}
 #page-toko .toko-card.on{outline:3px solid #ffd21f;transform:translateY(-2px)}
 #page-toko .toko-card.on .nm{background:#ffd21f}
@@ -1910,18 +1919,16 @@ body.reduce-motion #page-toko .visual-light,body.reduce-motion #page-toko .visua
 #page-toko .toko-card.locked .nm{background:#e3e3e3;color:#555}
 #page-toko .toko-card .own{position:absolute;top:2px;right:2px;background:#9be15d;border:2px solid var(--ink);border-radius:50%;width:16px;height:16px;font-size:10px;line-height:13px;text-align:center;font-weight:900;z-index:2}
 #page-toko .toko-card .lk{position:absolute;top:2px;right:2px;background:#fff;border:2px solid var(--ink);border-radius:50%;width:16px;height:16px;font-size:10px;line-height:13px;text-align:center;z-index:2}
-#page-toko .toko-actions{display:flex;gap:10px;margin-top:10px}
+#page-toko .toko-actions{display:flex;gap:10px;margin-top:6px}
 #page-toko .toko-actions .btn-back{flex:1}
 #page-toko .toko-activate{flex:2;padding:11px 0;font-family:var(--display);font-size:1.05rem;letter-spacing:.04em;background:#9be15d;border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;color:var(--ink)}
 #page-toko .toko-activate.buy{background:var(--yellow)}
 #page-toko .toko-activate:disabled{opacity:.75;cursor:default}
 @media(max-height:700px){
-  #page-toko .toko-card img{height:44px}
-  #page-toko .visual-stage{min-height:clamp(170px,28dvh,480px)}
+  #page-toko .visual-stage{min-height:clamp(150px,26dvh,480px)}
 }
 @media(max-height:600px){
-  #page-toko .toko-card img{height:38px}
-  #page-toko .visual-stage{min-height:150px}
+  #page-toko .visual-stage{min-height:130px}
 }
 /* Kartu masuk Visuals di dalam sheet Shop (grid skin diganti). */
 .visual-entry{display:flex;gap:12px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:10px;margin:12px 0}
@@ -2241,6 +2248,8 @@ button.lb-row{width:100%;text-align:left;cursor:pointer;font-family:var(--displa
     <div class="visual-fx-back"><div class="visual-glow"></div><div class="visual-light"></div></div>
     <div class="visual-fx-front" id="visual-fx-front"><div id="visual-petals"></div><div id="visual-sparkles"></div></div>
     <img class="visual-hero" id="visual-hero" alt="">
+    <button type="button" class="skin-arrow left" id="skin-prev">‹</button>
+    <button type="button" class="skin-arrow right" id="skin-next">›</button>
   </div>
   <div class="visual-info">
     <div class="visual-skin-name" id="visual-skin-name"></div>
@@ -3582,6 +3591,9 @@ id:{
   tokoActivate:"KARAKTER AKTIF",
   tokoMakeActive:"JADIKAN AKTIF",
   tokoSkinUsed:"SKIN DIPAKAI",
+  tokoCharLocked:"TERKUNCI",
+  tokoPrevSkin:"Skin sebelumnya",
+  tokoNextSkin:"Skin berikutnya",
   tokoBuyCoin:"BELI • {price} Coin",
   tokoBuyGem:"BELI • {price} Berlian",
   charBought:"Karakter {name} terbeli dan aktif!",
@@ -3867,6 +3879,9 @@ en:{
   tokoActivate:"ACTIVE CHARACTER",
   tokoMakeActive:"SET ACTIVE",
   tokoSkinUsed:"SKIN EQUIPPED",
+  tokoCharLocked:"LOCKED",
+  tokoPrevSkin:"Previous skin",
+  tokoNextSkin:"Next skin",
   tokoBuyCoin:"BUY • {price} Coins",
   tokoBuyGem:"BUY • {price} Gems",
   charBought:"{name} bought and activated!",
@@ -5976,6 +5991,7 @@ function skinImg(charId,expr){
   return skinFileImg(sk,expr);
 }
 function skinFileImg(sk,expr){
+  if(!sk||!sk.img)return "";
   return "assets/"+sk.img.replace(/\.webp$/,"")+"-"+(expr||"determined")
     +(sk.id==="arka-emas"?"-cut8.webp":"-cut7.webp");
 }
@@ -6544,7 +6560,7 @@ function visualSkinsFor(charId){
   var list=[{id:"",name:t("uniformLabel"),tier:"SERAGAM",price:0,level:1,color:"#9be15d",premium:false}];
   SKINS.filter(function(sk){return sk.charId===charId;}).forEach(function(sk){
     list.push({id:sk.id,name:skinName(sk),tier:sk.premium?"PREMIUM":"REGULER",
-      price:sk.price,level:sk.level,color:sk.color,premium:sk.premium});
+      price:sk.price,level:sk.level,color:sk.color,premium:sk.premium,img:sk.img});
   });
   return list;
 }
@@ -6556,8 +6572,7 @@ function visualState(){
 function renderVisual(){
   var st=visualState(),c=st.c,sk=st.sk,list=st.list;
   var stage=$("visual-stage");
-  $("visual-coins").innerHTML=fmtNum(account.coins)+" "+t("coinLabel")
-    +"<br>"+fmtNum(account.gems)+" "+t("gemLabel");
+  $("visual-coins").innerHTML='<span class="coin-pill">🪙 '+fmtNum(account.coins)+'</span><span class="gem-pill">💎 '+fmtNum(account.gems)+'</span>';
   /* Grid karakter Toko (5 kolom): terpilih = border kuning, aktif = ✓ hijau,
      terkunci = abu-abu + gembok. */
   $("toko-count").textContent=t("tokoCharCount",{n:("0"+(visualCharIdx+1)).slice(-2)});
@@ -6584,8 +6599,15 @@ function renderVisual(){
   hero.src=fullBodyTSrc(c.id,sk.id);
   visualHeroSrcs=[fullBodyTSrc(c.id,sk.id),heroExprSrc(c,sk,"happy"),heroExprSrc(c,sk,"sad")];
   visualExprIdx=0;
+  hero.classList.remove("bust");stage.classList.remove("bust");
   hero.alt=c.name+" — "+sk.name;
   hero.classList.remove("pop");void hero.offsetWidth;hero.classList.add("pop");
+  /* Panah ganti skin di panggung (ganti strip thumbnail): cuma kalau skin >1. */
+  var multiSk=list.length>1;
+  $("skin-prev").style.display=multiSk?"":"none";
+  $("skin-next").style.display=multiSk?"":"none";
+  $("skin-prev").setAttribute("aria-label",t("tokoPrevSkin"));
+  $("skin-next").setAttribute("aria-label",t("tokoNextSkin"));
   $("visual-skin-name").textContent=sk.name;
   $("visual-for").textContent=t("forChar",{name:c.name});
   var badge=$("visual-tier");
@@ -6611,12 +6633,17 @@ function renderVisual(){
   /* Harga + tombol: sama aturannya dengan Shop/preview lama. */
   var priceEl=$("visual-price"),buyEl=$("toko-skin-btn");
   var isDefault=!sk.id;
+  var ownedC=isCharOwned(c.id);
   var owned=isDefault?true:account.ownedSkins.indexOf(sk.id)>=0;
-  var equipped=isDefault?!equippedSkin(c.id):account.equipped[c.id]===sk.id;
+  var equipped=ownedC&&(isDefault?!equippedSkin(c.id):account.equipped[c.id]===sk.id);
   var locked=sk.level>account.level;
   var cur=sk.premium?t("gemLabel"):t("coinLabel");
   buyEl.className="visual-buy";
-  if(equipped){
+  if(!ownedC){
+    var p=CHAR_PRICES[c.id];
+    priceEl.innerHTML=(p?(p.gem?p.gem+" "+t("gemLabel"):p.coin+" "+t("coinLabel")):"")+"<small>"+esc(c.name)+"</small>";
+    buyEl.textContent="🔒 "+t("tokoCharLocked");buyEl.className="visual-buy locked";buyEl.disabled=true;
+  }else if(equipped){
     priceEl.innerHTML=esc(t("equippedBtn"))+"<small>"+esc(c.name)+"</small>";
     buyEl.textContent=t("tokoSkinUsed");buyEl.className="visual-buy used";buyEl.disabled=true;
   }else if(locked){
@@ -6633,6 +6660,7 @@ function renderVisual(){
     buyEl.textContent=t("buyBtn")+" • "+sk.price+" "+cur;buyEl.disabled=false;
   }
   buyEl.onclick=function(){
+    if(!isCharOwned(c.id))return;
     var res=null;
     if(isDefault)res=equipDefault(c.id);
     else if(owned)res=equipSkin(sk.id);
@@ -6727,9 +6755,26 @@ function bindVisual(){
     if(visualHeroSrcs.length>1){
       visualExprIdx=(visualExprIdx+1)%visualHeroSrcs.length;
       hero.src=visualHeroSrcs[visualExprIdx];
+      /* Bust ekspresi tampil sebagai kartu potret (bukan raksasa panggung),
+         kepala tidak mentok ke tepi atas; samakan lagi background panggung. */
+      var isBust=visualExprIdx>0;
+      hero.classList.toggle("bust",isBust);
+      this.classList.toggle("bust",isBust);
+      var st=visualState();this.classList.toggle("premium",!!st.sk.premium);
       hero.classList.remove("pop");void hero.offsetWidth;hero.classList.add("pop");
     }
     hero.classList.remove("jump");void hero.offsetWidth;hero.classList.add("jump");
+  });
+  /* Panah ganti skin di panggung: jangan ikut ketuk panggung
+     (stopPropagation supaya ekspresi tidak ikut ganti). */
+  [["skin-prev",-1],["skin-next",1]].forEach(function(pair){
+    $(pair[0]).addEventListener("click",function(e){
+      e.stopPropagation();playSfx("click");
+      var list=visualSkinsFor(CHARACTERS[visualCharIdx].id);
+      if(list.length<2)return;
+      visualSkinIdx=(visualSkinIdx+pair[1]+list.length)%list.length;
+      visualMsg=null;renderVisual();
+    });
   });
   $("toko-back").addEventListener("click",function(){
     playSfx("click");showPage("page-home");openSheet("shop");
