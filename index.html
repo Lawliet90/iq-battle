@@ -8888,6 +8888,9 @@ function applyTurnResult(q,result){
     holdHp(foe,result.dmg||0);
   }else{
     game.combo[me]=0;
+    /* Rian: streak putus — bonus 2x yang sudah terkunci ikut hangus,
+       jadi tidak bisa "ditabung" lewat jawaban salah. */
+    game.rianArmed[me]=false;
     holdHp(me,result.recoil||0);
   }
   if(me===0){
