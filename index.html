@@ -3437,6 +3437,24 @@ var CHARACTERS = [
 /* Harga buka karakter (terkunci): Gani 500 Coin, Kenzo 800 Coin, Raja 5 Berlian.
    7 karakter lain gratis dari awal. */
 var CHAR_PRICES={gani:{coin:500},kenzo:{coin:800},raja:{gem:5}};
+/* Raja + Kenzo DIKUNCI dulu (perintah user 2026-12-10 23:40): tidak bisa
+   dibeli sampai user buka lagi. Gani tetap bisa dibeli (500 Coin).
+   Pembeli lama di-refund sekali lewat refundLockedChars(). */
+var CHAR_LOCKED_NOW=["raja","kenzo"];
+function refundLockedChars(acc){
+  if(!acc||!Array.isArray(acc.ownedChars))return false;
+  var changed=false;
+  CHAR_LOCKED_NOW.forEach(function(id){
+    var i=acc.ownedChars.indexOf(id);
+    if(i<0)return;
+    acc.ownedChars.splice(i,1);
+    var p=CHAR_PRICES[id];
+    if(p&&p.gem)acc.gems=(acc.gems||0)+p.gem;
+    if(p&&p.coin)acc.coins=(acc.coins||0)+p.coin;
+    changed=true;
+  });
+  return changed;
+}
 var NEW_CHAR_IDS=["anya","rian","nisa","gani","raja","kenzo"];
 var FREE_CHAR_IDS=["arka","bima","kirana","nara","anya","rian","nisa"];
 
@@ -4316,6 +4334,12 @@ function normalizeAccount(saved){
     if(Array.isArray(saved.ownedChars))acc.ownedChars=saved.ownedChars.filter(function(id,i,arr){
       return arr.indexOf(id)===i&&CHARACTERS.some(function(c){return c.id===id;});});
     FREE_CHAR_IDS.forEach(function(id){if(acc.ownedChars.indexOf(id)<0)acc.ownedChars.push(id);});
+    /* Raja/Kenzo dikunci (2026-12-10 23:40): yang sempat dibeli dicabut +
+       di-refund sekali di sini, lalu langsung ditulis supaya tidak
+       dobel-refund kalau game ditutup sebelum save berikutnya. */
+    if(refundLockedChars(acc)){
+      try{window.localStorage.setItem(ACCOUNT_KEY,JSON.stringify(acc));}catch(e){}
+    }
     if(acc.ownedChars.indexOf(acc.charId)<0)acc.charId="arka";
     if(saved.equipped&&typeof saved.equipped==="object"){
       acc.equipped={};
@@ -4857,6 +4881,7 @@ function applyServerProfil(profil){
   if(Array.isArray(profil.ownedChars)){
     profil.ownedChars.forEach(function(id){
       if(typeof id==="string"&&CHARACTERS.some(function(c){return c.id===id;})
+        &&CHAR_LOCKED_NOW.indexOf(id)<0 /* server lama bisa bawa Raja/Kenzo: jangan masuk lagi */
         &&account.ownedChars.indexOf(id)<0)account.ownedChars.push(id);});
     if(account.ownedChars.indexOf(account.charId)<0){
       account.charId="arka";
@@ -6037,6 +6062,7 @@ function equipDefault(charId){
 /* ---------- Kepemilikan karakter (v55) ---------- */
 function isCharOwned(id){return account.ownedChars.indexOf(id)>=0;}
 function charPriceLabel(id){
+  if(CHAR_LOCKED_NOW.indexOf(id)>=0)return "🔒 "+t("charLocked");
   var p=CHAR_PRICES[id];if(!p)return t("charLocked");
   return "🔒 "+(p.gem?p.gem+" "+t("gemLabel"):p.coin+" "+t("coinLabel"));
 }
@@ -6051,6 +6077,7 @@ function buyCharacter(id){
   var c=CHARACTERS.filter(function(x){return x.id===id;})[0];
   if(!c)return null;
   if(isCharOwned(id)){activateCharacter(id);return {key:"charActivated",vars:{name:c.name}};}
+  if(CHAR_LOCKED_NOW.indexOf(id)>=0)return {error:"charLocked",vars:{}};
   var p=CHAR_PRICES[id];
   if(!p)return null; /* karakter gratis selalu sudah dimiliki */
   if(p.gem){
@@ -6666,9 +6693,13 @@ function renderVisual(){
   var isActive=account.charId===c.id;
   actEl.className="toko-activate";
   if(!ownedC){
-    var p=CHAR_PRICES[c.id];
-    actEl.textContent=p?(p.gem?t("tokoBuyGem",{price:p.gem}):t("tokoBuyCoin",{price:p.coin})):"";
-    actEl.classList.add("buy");actEl.disabled=false;
+    if(CHAR_LOCKED_NOW.indexOf(c.id)>=0){
+      actEl.textContent="🔒 "+t("tokoCharLocked");actEl.disabled=true;
+    }else{
+      var p=CHAR_PRICES[c.id];
+      actEl.textContent=p?(p.gem?t("tokoBuyGem",{price:p.gem}):t("tokoBuyCoin",{price:p.coin})):"";
+      actEl.classList.add("buy");actEl.disabled=false;
+    }
   }else if(isActive){
     actEl.textContent="✓ "+t("tokoActivate");actEl.disabled=true;
   }else{
@@ -8034,8 +8065,10 @@ function renderCharGrid(player){
       renderCharDetail(player);
       if(player===0){account.charId=CHARACTERS[setup.chars[0]].id;saveAccount();renderHome();
         if(typeof onlinePublish==="function")onlinePublish();}
-      /* Karakter bersuara sendiri saat dipilih (cowok/cewek beda). */
-      playVoice(CHARACTERS[setup.chars[player]].id,"select");
+      /* Karakter bersuara sendiri saat dipilih — pakai yang SENANG
+         (perintah user 2026-12-10 23:47), bukan file select lagi;
+         hemat kredit juga: Raja/Kenzo nanti tak perlu file select. */
+      playVoice(CHARACTERS[setup.chars[player]].id,"happy");
       Array.prototype.forEach.call(grid.querySelectorAll(".char-opt"),function(b){
         b.setAttribute("aria-pressed",b===btn?"true":"false");});
       
