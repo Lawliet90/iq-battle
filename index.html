@@ -3057,7 +3057,7 @@ id:{
   convertedMsg:"+1 Berlian!",convertedAllMsg:"+{n} Berlian!",
   claimedCoinsMsg:"+{coins} Coin!",claimedCoinsGemsMsg:"+{coins} Coin + {gems} Berlian!",
   claimedGemMsg:"+1 Berlian!",
-  lbXp:"XP",lbCoin:"Total Coin",lbSPoint:"S-Point Minggu Ini",youLabel:"Kamu",botLabel:"Bot",
+  lbXp:"XP",lbCoin:"Total Coin",lbSPoint:"S-Point Minggu Ini",lbBulan:"XP Bulan Ini",youLabel:"Kamu",botLabel:"Bot",
   studentOnly:"Hanya siswa",
   lbLoading:"Memuat papan peringkat…",
   lbEmpty:"Belum ada data pemain.",
@@ -3326,7 +3326,7 @@ en:{
   convertedMsg:"+1 Gem!",convertedAllMsg:"+{n} Gems!",
   claimedCoinsMsg:"+{coins} Coins!",claimedCoinsGemsMsg:"+{coins} Coins + {gems} Gems!",
   claimedGemMsg:"+1 Gem!",
-  lbXp:"XP",lbCoin:"Total Coins",lbSPoint:"S-Point This Week",youLabel:"You",botLabel:"Bot",
+  lbXp:"XP",lbCoin:"Total Coins",lbSPoint:"S-Point This Week",lbBulan:"This Month's XP",youLabel:"You",botLabel:"Bot",
   studentOnly:"Students only",
   lbLoading:"Loading leaderboard…",
   lbEmpty:"No player data yet.",
@@ -3644,6 +3644,17 @@ function weekId(){
   d.setDate(d.getDate()-((d.getDay()+6)%7));
   return dateKey(d);
 }
+/* Peringkat Bulanan (v53): periode "YYYY-MM" (WIB = waktu lokal
+   perangkat siswa). ensureMonthlyPeriod mereset XP bulanan ke 0
+   saat bulan berganti; monthlyXp() selalu mengembalikan nilai
+   bulan berjalan. */
+function monthKey(){return todayKey().slice(0,7);}
+function ensureMonthlyPeriod(){
+  var mk=monthKey();
+  if(account.monthlyPeriod!==mk){account.monthlyPeriod=mk;account.monthlyXp=0;}
+  return mk;
+}
+function monthlyXp(){ensureMonthlyPeriod();return account.monthlyXp;}
 function dateLabel(key){
   try{return keyToDate(key).toLocaleDateString(lang==="en"?"en-US":"id-ID",
     {day:"numeric",month:"short",year:"numeric"});}catch(e){return key;}
@@ -3659,6 +3670,10 @@ function defaultAccount(){
     /* Hukuman keluar battle: offenses = jumlah pelanggaran keluar
        battle online, until = akhir masa tahan (epoch ms, 0 = tidak ditahan). */
     penalty:{offenses:0,until:0},
+    /* XP bulanan (v53): XP yang didapat dalam bulan berjalan
+       ("YYYY-MM"), direset tiap tanggal 1. Dasar Peringkat
+       Bulanan — top 3 dapat Bonus S-Points dari guru. */
+    monthlyXp:0,monthlyPeriod:"",
     /* Email terverifikasi akun publik (v7): dipakai reset password.
        Siswa tidak punya email di sini. */
     email:"",
@@ -3684,6 +3699,11 @@ function normalizeAccount(saved){
     acc.sPoints=cleanNum(saved.sPoints,0);acc.sWeek=Math.min(1,cleanNum(saved.sWeek,0));
     if(typeof saved.sWeekId==="string")acc.sWeekId=saved.sWeekId;
     acc.totalCoins=cleanNum(saved.totalCoins,0);acc.totalXp=cleanNum(saved.totalXp,0);
+    acc.monthlyXp=cleanNum(saved.monthlyXp,0);
+    if(typeof saved.monthlyPeriod==="string"&&/^\d{4}-\d{2}$/.test(saved.monthlyPeriod))
+      acc.monthlyPeriod=saved.monthlyPeriod;
+    /* Ganti bulan: XP bulanan mulai lagi dari 0. */
+    if(acc.monthlyPeriod!==monthKey()){acc.monthlyPeriod=monthKey();acc.monthlyXp=0;}
     acc.battles=cleanNum(saved.battles,0);acc.wins=cleanNum(saved.wins,0);
     /* Akun lama belum punya hitungan kalah: perkirakan dari total
        dikurangi menang (seri yang pernah terjadi ikut terhitung). */
@@ -3761,6 +3781,7 @@ function refreshPeriods(){
     account.event={weekId:wk,points:0,claimedTier:0};changed=true;
   }
   if(account.sWeekId!==wk){account.sWeekId=wk;account.sWeek=0;changed=true;}
+  if(account.monthlyPeriod!==monthKey()){account.monthlyPeriod=monthKey();account.monthlyXp=0;changed=true;}
   if(changed)saveAccount();
 }
 
@@ -4252,6 +4273,18 @@ function applyServerProfil(profil){
     sp.offenses=Math.max(sp.offenses||0,po);
     sp.until=Math.max(sp.until||0,pu);
   }
+  /* XP bulanan dari server (v53): hanya digabung kalau periodenya
+     bulan berjalan; server yang masih bulan lama diabaikan (lokal
+     sudah reset saat ganti bulan). Ambil yang terbesar supaya
+     tidak mundur antarperangkat. */
+  if(profil.monthlyPeriod!=null||profil.monthlyXp!=null){
+    var mp=typeof profil.monthlyPeriod==="string"?profil.monthlyPeriod:"";
+    var mx=cleanNum(profil.monthlyXp,0);
+    if(mp===monthKey()){
+      if(account.monthlyPeriod!==mp){account.monthlyPeriod=mp;account.monthlyXp=mx;}
+      else account.monthlyXp=Math.max(account.monthlyXp,mx);
+    }
+  }
   restoreCheckinLedger();
   recordCheckinLedger();
   account.totalCoins=Math.max(account.totalCoins,account.coins);
@@ -4270,6 +4303,7 @@ function profilPayload(){
      saat login — hapus data lokal tidak bisa menghapus hukuman. */
   return {coin:account.coins,berlian:account.gems,level:account.level,xp:account.xp,
     battles:account.battles,wins:account.wins,losses:account.losses||0,
+    monthlyXp:monthlyXp(),monthlyPeriod:account.monthlyPeriod,
     penalty:{offenses:penaltyState().offenses,until:penaltyState().until},
     skins:account.ownedSkins.slice(),
     skinDimiliki:account.ownedSkins.slice(),
@@ -5421,6 +5455,9 @@ function awardBattle(winner){
   var xpGain=(winner===-1?10:(winner===0?(game.mode==="bot"?24:18):8))*(isEvent?2:1);
   addCoins(coinGain);
   account.totalXp+=xpGain;
+  /* XP bulanan ikut bertambah (periode sudah dipastikan bulan
+     berjalan oleh refreshPeriods di atas + helper ini). */
+  account.monthlyXp=monthlyXp()+xpGain;
   var levelBefore=account.level;
   account.xp+=xpGain;
   while(account.xp>=100){
@@ -6217,6 +6254,7 @@ function normalizeStudentLbRows(dir){
     var row={key:key,nama:nama,hasScore:hasScore,
       xp:e.lbXp!=null?cleanNum(e.lbXp,0):(level-1)*100,
       coin:e.lbCoin!=null?cleanNum(e.lbCoin,0):0,
+      xpBulan:e.lbXpBulan!=null?cleanNum(e.lbXpBulan,0):0,
       ts:typeof e.ts==="number"?e.ts:0};
     var prev=byKey[key];
     if(!prev||(row.hasScore&&!prev.hasScore)
@@ -6267,9 +6305,9 @@ function fetchPublicLeaderboard(){
 }
 function leaderboardTabsHtml(){
   return '<div class="lb-tabs">'
-    +[["xp","lbXp"],["coin","lbCoin"],["sp","lbSPoint"]].map(function(tab){
-      /* Tab S-Point terkunci untuk akun publik (S-Points khusus siswa). */
-      if(tab[0]==="sp"&&!isStudent())
+    +[["xp","lbXp"],["coin","lbCoin"],["sp","lbSPoint"],["bulan","lbBulan"]].map(function(tab){
+      /* Tab S-Point + Bulanan terkunci untuk akun publik (khusus siswa). */
+      if((tab[0]==="sp"||tab[0]==="bulan")&&!isStudent())
         return '<button type="button" class="btn-alt lb-locked" disabled aria-disabled="true">'
           +t(tab[1])+'<span class="lb-lock-note">'+lockIconSvg()+t("studentOnly")+'</span></button>';
       return '<button type="button" class="btn-alt" data-act="lb-tab" data-tab="'+tab[0]+'" aria-pressed="'
@@ -6284,7 +6322,10 @@ function leaderboardHtml(){
      Baris siswa sendiri selalu memakai progres lokal terbaru,
      dan tetap disisipkan walau entri direktorinya belum terbaca.
      Tab S-Point khusus siswa hanya menampilkan baris sendiri,
-     karena S-Points tidak pernah diterbitkan ke pemain lain. */
+     karena S-Points tidak pernah diterbitkan ke pemain lain.
+     Tab Bulanan khusus siswa menampilkan semua siswa diurutkan
+     XP bulan ini (dari direktori online; baris sendiri pakai
+     monthlyXp lokal terbaru). */
   if(lbTab==="sp"&&isStudent()){
     return leaderboardTabsHtml()
       +'<div class="lb-row you"><span>1. '
@@ -6292,7 +6333,7 @@ function leaderboardHtml(){
       +'<span class="lb-score">'+fmtNum(account.sWeek)+' S-Point</span></div>'
       +'<p>'+t("sheetLeaderboardNote")+'</p>';
   }
-  if(lbTab==="sp")lbTab="xp";
+  if((lbTab==="sp"||lbTab==="bulan")&&!isStudent())lbTab="xp";
   if(publicLb.status==="idle")fetchPublicLeaderboard();
   var body;
   if(publicLb.status==="loading"||publicLb.status==="idle"){
@@ -6305,21 +6346,37 @@ function leaderboardHtml(){
     var ownNames=[session&&session.serverName,session&&session.name,account.name]
       .filter(function(n){return typeof n==="string"&&n.trim();})
       .map(function(n){return n.trim().toLowerCase();});
-    var list=(lbTab==="coin"?publicLb.byCoin:publicLb.byXp).map(function(r){
-      return {nama:r.nama,score:r[field],key:"",
-        you:!isStudent()&&ownNames.indexOf(r.nama.trim().toLowerCase())>=0};
-    });
     var myKey=typeof myAccountKey==="function"?myAccountKey():null;
     var selfListed=false;
-    (publicLb.students||[]).forEach(function(r){
-      var you=!!(isStudent()&&myKey&&r.key===myKey);
-      if(you)selfListed=true;
-      list.push({nama:you?account.name:r.nama,key:r.key,you:you,
-        score:you?(lbTab==="coin"?account.totalCoins:totalXp()):r[field]});
-    });
-    if(isStudent()&&!selfListed)
-      list.push({nama:account.name,you:true,key:myKey||"",
-        score:lbTab==="coin"?account.totalCoins:totalXp()});
+    var list;
+    if(lbTab==="bulan"){
+      /* Tab Bulanan: hanya siswa (publik sudah dipaksa ke "xp" di
+         atas), urut XP bulan ini; baris sendiri pakai monthlyXp
+         lokal terbaru. */
+      list=[];
+      (publicLb.students||[]).forEach(function(r){
+        var you=!!(myKey&&r.key===myKey);
+        if(you)selfListed=true;
+        list.push({nama:you?account.name:r.nama,key:r.key,you:you,
+          score:you?monthlyXp():(r.xpBulan||0)});
+      });
+      if(!selfListed)
+        list.push({nama:account.name,you:true,key:myKey||"",score:monthlyXp()});
+    }else{
+      list=(lbTab==="coin"?publicLb.byCoin:publicLb.byXp).map(function(r){
+        return {nama:r.nama,score:r[field],key:"",
+          you:!isStudent()&&ownNames.indexOf(r.nama.trim().toLowerCase())>=0};
+      });
+      (publicLb.students||[]).forEach(function(r){
+        var you=!!(isStudent()&&myKey&&r.key===myKey);
+        if(you)selfListed=true;
+        list.push({nama:you?account.name:r.nama,key:r.key,you:you,
+          score:you?(lbTab==="coin"?account.totalCoins:totalXp()):r[field]});
+      });
+      if(isStudent()&&!selfListed)
+        list.push({nama:account.name,you:true,key:myKey||"",
+          score:lbTab==="coin"?account.totalCoins:totalXp()});
+    }
     list.sort(function(a,b){
       return b.score-a.score
         ||String(a.nama).localeCompare(String(b.nama));});
@@ -6486,7 +6543,7 @@ function bindSheetActions(){
       }
       if(act==="lb-tab"){
         var nextTab=btn.getAttribute("data-tab");
-        if(nextTab==="sp"&&!isStudent())return;
+        if((nextTab==="sp"||nextTab==="bulan")&&!isStudent())return;
         lbTab=nextTab;openSheet(currentSheet,true);return;
       }
       if(act==="view-profile"){
@@ -8785,7 +8842,7 @@ function publishProfileExtras(){
     &&avatarThumb.data);
   var sig=[fb.accountKey,account.battles,account.wins,account.losses||0,
     account.ownedSkins.join(","),
-    isStudent()?totalXp()+":"+account.totalCoins:"",
+    isStudent()?totalXp()+":"+account.totalCoins+":"+monthlyXp():"",
     account.customAvatar?account.customAvatar.length+":"+account.customAvatar.slice(-24):"",
     thumbReady?avatarThumb.data.length:0].join("|");
   if(sig===lastProfileExtrasSig)return;
@@ -8796,9 +8853,14 @@ function publishProfileExtras(){
     .catch(function(){});
   /* Skor papan peringkat ditulis terpisah: kalau rules menolak
      field barunya, statistik + skin di atas tetap terbit. */
-  if(isStudent())
+  if(isStudent()){
     ref.update({lbXp:totalXp(),lbCoin:account.totalCoins})
       .catch(function(){});
+    /* XP bulanan ditulis terpisah: kalau rules menolak field
+       barunya, lbXp/lbCoin di atas tetap terbit. */
+    ref.update({lbXpBulan:monthlyXp()})
+      .catch(function(){});
+  }
   if(!account.customAvatar){
     /* Jangan hapus thumbnail cadangan sebelum percobaan pulihkan
        selesai — kalau tidak, login pertama di domain/hosting baru
