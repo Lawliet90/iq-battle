@@ -10288,7 +10288,7 @@ if(session){restoreCheckinLedger();recordCheckinLedger();}
 renderHome();
 if(isStudent())maybeRefreshStudentData();
 else if(publicSyncReady())fetchPublicProfil().catch(function(){});
-/* Loading screen: ~2 detik, lalu beranda dengan musik langsung hidup.
+/* Loading screen: ~3 detik, lalu beranda dengan musik langsung hidup.
    Autoplay dicoba dulu saat loading selesai (buffer musik sudah
    di-preload sejak awal): kalau AudioContext bisa jalan sendiri,
    langsung masuk beranda + musik nyala. Kalau browser memblokir
@@ -10325,15 +10325,21 @@ else if(publicSyncReady())fetchPublicProfil().catch(function(){});
     return preloadImg("assets/"+c.id+"-determined.webp",true);
   })));
   queueAllImages();
-  var minWait=new Promise(function(r){setTimeout(r,2000);});
+  var minWait=new Promise(function(r){setTimeout(r,3000);});
   var capWait=new Promise(function(r){setTimeout(r,4200);});
   Promise.race([Promise.all([minWait,critical]),capWait]).then(function(){
     if(done)return;
     try{ensureCtx();}catch(e){}
     /* Beri autoplay kesempatan singkat untuk membuktikan bisa jalan;
-       kalau tetap suspended (diblokir browser), tampilkan tombol masuk. */
+       kalau tetap suspended (diblokir browser), tampilkan tombol masuk.
+       KECUALI di APK (Capacitor WebView): tombol "Klik Untuk Memulai"
+       WAJIB tampil — jangan auto-masuk walau autoplay jalan, supaya
+       loading + credit nama ("Dibuat oleh Julientius") kelihatan. */
     setTimeout(function(){
       if(done)return;
+      var inApp=false;
+      try{inApp=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());}catch(e){}
+      if(inApp){showEnter();return;}
       if(audioCtx&&audioCtx.state==="running"){
         musicUnlocked=true;enterHome();
       }else showEnter();
