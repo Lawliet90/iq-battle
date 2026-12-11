@@ -8165,8 +8165,13 @@ function renderCharGrid(player){
   Array.prototype.forEach.call(grid.querySelectorAll(".char-opt"),function(btn){
     btn.addEventListener("click",function(){
       var ci=parseInt(btn.getAttribute("data-i"),10);
-      /* Karakter terkunci: ketuk = buka Toko Karakter untuk membelinya. */
-      if(!isCharOwned(CHARACTERS[ci].id)){playSfx("click");openToko(CHARACTERS[ci].id);return;}
+      /* Karakter terkunci: ketuk = LIHAT detail + harga di tempat
+         (perintah user 2026-12-11 10:12). DULU langsung buka Toko,
+         tapi tombol Kembali Toko larinya ke beranda + Shop — pemain
+         harus klik Main lagi baru balik ke pilih karakter. Sekarang
+         tetap di layar pilih karakter; yang mau beli buka Toko
+         dari beranda (SHOP). Pilihan aktif tidak berubah. */
+      if(!isCharOwned(CHARACTERS[ci].id)){playSfx("click");renderCharDetail(player,ci);return;}
       setup.chars[player]=ci;
       renderCharDetail(player);
       if(player===0){account.charId=CHARACTERS[setup.chars[0]].id;saveAccount();renderHome();
@@ -8181,10 +8186,13 @@ function renderCharGrid(player){
     });
   });
 }
-/* Detail karakter terpilih di bawah grid (desc + skill + harga bila terkunci). */
-function renderCharDetail(player){
+/* Detail karakter terpilih di bawah grid (desc + skill + harga bila terkunci).
+   showIdx opsional: tampilkan detail karakter lain tanpa menjadikannya
+   pilihan aktif — dipakai ketuk karakter terkunci (lihat harga di tempat). */
+function renderCharDetail(player,showIdx){
   var el=$("char-detail-"+player);if(!el)return;
-  var c=CHARACTERS[setup.chars[player]];
+  var idx=(typeof showIdx==="number"&&CHARACTERS[showIdx])?showIdx:setup.chars[player];
+  var c=CHARACTERS[idx];
   var owned=isCharOwned(c.id);
   el.innerHTML='<strong>'+esc(c.name)+'</strong> — '+esc(lang==="en"?c.descEn:c.desc)
     +'<br><strong>'+esc(lang==="en"?c.skillEn:c.skill)+'</strong> — '+esc(lang==="en"?c.skillDescEn:c.skillDesc)
