@@ -705,7 +705,7 @@ button:disabled{cursor:default}
   object-fit:contain;object-position:center bottom;
   filter:drop-shadow(4px 4px 0 rgba(20,20,20,.4));
   transform:scale(1.07);transform-origin:center bottom}
-.battle-page .fighter.flip img{transform:scale(-1.07,1.07)}
+.battle-page .fighter.flip img{transform:scaleX(-1)}
 .battle-page .fighter.dim{opacity:.9;filter:saturate(.8)}
 .fighter-label{bottom:0;left:4px;font-size:clamp(1.55rem,7.6vw,2.15rem);
   -webkit-text-stroke:1.5px var(--ink);
@@ -1855,7 +1855,7 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
 #page-toko .skin-arrow.right{right:20px}
 #page-toko .skin-arrow:active{transform:translateY(-48%) translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 #page-toko .visual-stage.bust{align-items:center}
-#page-toko .visual-hero.bust{height:74%;max-height:74%;object-position:center;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);filter:none}
+#page-toko .visual-hero.bust{height:74%;max-height:74%;aspect-ratio:3/4;object-fit:contain;object-position:center;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);filter:none}
 #page-toko .visual-hero.pop{animation:visualPop .25s ease}
 #page-toko .visual-hero.jump{animation:visualJump .45s ease}
 @keyframes visualPop{from{transform:scale(.96);opacity:.4}to{transform:scale(1);opacity:1}}
@@ -3436,14 +3436,16 @@ var CHARACTERS = [
    story:"Anak gamer yang pendiam, tangannya tidak pernah lepas dari konsol. Di dalam battle, fokusnya penuh.",
    storyEn:"The quiet gamer — his hands never leave the console. In battle, his focus is absolute."}
 ];
-/* Harga buka karakter (terkunci): Gani 500 Coin, Kenzo 800 Coin, Raja 5 Berlian.
+/* Harga buka karakter: Gani 500 Coin, Kenzo 10000 Coin, Raja 25 Berlian.
    7 karakter lain gratis dari awal. */
-var CHAR_PRICES={gani:{coin:500},kenzo:{coin:800},raja:{gem:5}};
-/* Raja DIKUNCI dulu (perintah user 2026-12-10 23:40): tidak bisa dibeli
-   sampai user buka lagi. Kenzo DIBUKA 2026-12-11 (gas user, voice
-   VOICEVOX v2, 800 Coin). Gani tetap bisa dibeli (500 Coin).
-   Pembeli lama Raja di-refund sekali lewat refundLockedChars(). */
-var CHAR_LOCKED_NOW=["raja"];
+var CHAR_PRICES={gani:{coin:500},kenzo:{coin:10000},raja:{gem:25}};
+/* SEMUA karakter berbayar DIBUKA (perintah user 2026-12-11 09:01):
+   Gani 500 Coin, Kenzo 10000 Coin, Raja 25 Berlian.
+   Dulu Raja + Kenzo sempat dikunci 2026-12-10 23:40 (refund sekali
+   buat pembeli lama); kunci itu sudah dicabut, daftar di bawah kosong.
+   refundLockedChars() dipertahankan buat jaga-jaga kalau nanti ada
+   karakter yang dikunci lagi — selama daftar kosong dia tidak ngapa-ngapain. */
+var CHAR_LOCKED_NOW=[];
 function refundLockedChars(acc){
   if(!acc||!Array.isArray(acc.ownedChars))return false;
   var changed=false;
