@@ -1854,8 +1854,6 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
 #page-toko .skin-arrow.left{left:20px}
 #page-toko .skin-arrow.right{right:20px}
 #page-toko .skin-arrow:active{transform:translateY(-48%) translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
-#page-toko .visual-stage.bust{align-items:center}
-#page-toko .visual-hero.bust{height:74%;max-height:74%;aspect-ratio:3/4;object-fit:contain;object-position:center;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);filter:none}
 #page-toko .visual-hero.pop{animation:visualPop .25s ease}
 #page-toko .visual-hero.jump{animation:visualJump .45s ease}
 @keyframes visualPop{from{transform:scale(.96);opacity:.4}to{transform:scale(1);opacity:1}}
@@ -6686,11 +6684,7 @@ function closeSkinPreview(){
 function fullBodyTSrc(charId,skinId){
   return "assets/fullbody-t/"+(skinId||charId+"-default")+".webp";
 }
-var visualCharIdx=0,visualSkinIdx=0,visualMsg=null,visualExprIdx=0,visualHeroSrcs=[];
-function heroExprSrc(c,sk,expr){
-  if(sk.id)return skinFileImg(sk,expr);
-  return "assets/"+c.id+"-"+expr+".webp";
-}
+var visualCharIdx=0,visualSkinIdx=0,visualMsg=null;
 function visualSkinsFor(charId){
   var list=[{id:"",name:t("uniformLabel"),tier:"SERAGAM",price:0,level:1,color:"#9be15d",premium:false}];
   SKINS.filter(function(sk){return sk.charId===charId;}).forEach(function(sk){
@@ -6732,9 +6726,6 @@ function renderVisual(){
   stage.style.setProperty("--accent",sk.color||"#ffd21f");
   var hero=$("visual-hero");
   hero.src=fullBodyTSrc(c.id,sk.id);
-  visualHeroSrcs=[fullBodyTSrc(c.id,sk.id),heroExprSrc(c,sk,"happy"),heroExprSrc(c,sk,"sad")];
-  visualExprIdx=0;
-  hero.classList.remove("bust");stage.classList.remove("bust");
   hero.alt=c.name+" — "+sk.name;
   hero.classList.remove("pop");void hero.offsetWidth;hero.classList.add("pop");
   /* Panah ganti skin di panggung (ganti strip thumbnail): cuma kalau skin >1. */
@@ -6878,18 +6869,10 @@ function bindVisual(){
     var r=this.getBoundingClientRect();
     visualBurst(e.clientX-r.left,e.clientY-r.top);
     var hero=$("visual-hero");
-    /* Ketuk panggung: gilir ekspresi full-body -> happy -> sad. */
-    if(visualHeroSrcs.length>1){
-      visualExprIdx=(visualExprIdx+1)%visualHeroSrcs.length;
-      hero.src=visualHeroSrcs[visualExprIdx];
-      /* Bust ekspresi tampil sebagai kartu potret (bukan raksasa panggung),
-         kepala tidak mentok ke tepi atas; samakan lagi background panggung. */
-      var isBust=visualExprIdx>0;
-      hero.classList.toggle("bust",isBust);
-      this.classList.toggle("bust",isBust);
-      var st=visualState();this.classList.toggle("premium",!!st.sk.premium);
-      hero.classList.remove("pop");void hero.offsetWidth;hero.classList.add("pop");
-    }
+    /* Ketuk panggung: TIDAK lagi gilir ekspresi ke bust muka (dihapus
+       perintah user 2026-12-11 10:47 — bust muka doang yang keluar
+       dianggap error). Panggung selalu full-body; ketuk cuma confetti
+       + lompat. */
     hero.classList.remove("jump");void hero.offsetWidth;hero.classList.add("jump");
   });
   /* Panah ganti skin di panggung: jangan ikut ketuk panggung
