@@ -3446,6 +3446,25 @@ var CHAR_PRICES={gani:{coin:500},kenzo:{coin:10000},raja:{gem:25}};
    refundLockedChars() dipertahankan buat jaga-jaga kalau nanti ada
    karakter yang dikunci lagi — selama daftar kosong dia tidak ngapa-ngapain. */
 var CHAR_LOCKED_NOW=[];
+/* Restore karakter buat pembeli lama yang kena refund waktu kunci
+   2026-12-10 (perintah user 2026-12-11 09:32): Farand Wey (X AK)
+   beli Kenzo 800 Coin sebelum kunci, dicabut + refund 800 Coin.
+   Sekarang Kenzo 10000 Coin — dia dapat lagi GRATIS, tanpa charge,
+   cukup buka game. Key = nama akun ternormalisasi (normalizeSegment);
+   dicek tiap load, idempotent (cuma nambah kalau belum dimiliki).
+   Refund 800 Coin-nya tetap di dia, tidak ditarik lagi. */
+var CHAR_RESTORE={"farand wey":["kenzo"]};
+function restoreBoughtChars(acc){
+  if(!acc||typeof acc.name!=="string")return false;
+  var list=CHAR_RESTORE[normalizeSegment(acc.name)];
+  if(!list)return false;
+  var added=false;
+  list.forEach(function(id){
+    if(CHARACTERS.some(function(c){return c.id===id;})
+      &&acc.ownedChars.indexOf(id)<0){acc.ownedChars.push(id);added=true;}
+  });
+  return added;
+}
 function refundLockedChars(acc){
   if(!acc||!Array.isArray(acc.ownedChars))return false;
   var changed=false;
@@ -4339,9 +4358,14 @@ function normalizeAccount(saved){
     if(Array.isArray(saved.ownedChars))acc.ownedChars=saved.ownedChars.filter(function(id,i,arr){
       return arr.indexOf(id)===i&&CHARACTERS.some(function(c){return c.id===id;});});
     FREE_CHAR_IDS.forEach(function(id){if(acc.ownedChars.indexOf(id)<0)acc.ownedChars.push(id);});
-    /* Raja/Kenzo dikunci (2026-12-10 23:40): yang sempat dibeli dicabut +
-       di-refund sekali di sini, lalu langsung ditulis supaya tidak
-       dobel-refund kalau game ditutup sebelum save berikutnya. */
+    /* Restore pembeli lama yang kena refund waktu kunci (CHAR_RESTORE):
+       Farand Wey dapat Kenzo lagi gratis — tanpa charge, tanpa ubah saldo. */
+    restoreBoughtChars(acc);
+    /* Raja/Kenzo sempat dikunci 2026-12-10 23:40: yang sempat dibeli
+       dicabut + di-refund sekali di sini, lalu langsung ditulis supaya
+       tidak dobel-refund kalau game ditutup sebelum save berikutnya.
+       Kunci dicabut 2026-12-11 09:01 (CHAR_LOCKED_NOW kosong) — fungsi
+       ini sekarang dormant, dipertahankan buat jaga-jaga. */
     if(refundLockedChars(acc)){
       try{window.localStorage.setItem(ACCOUNT_KEY,JSON.stringify(acc));}catch(e){}
     }
