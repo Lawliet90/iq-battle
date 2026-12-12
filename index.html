@@ -1884,6 +1884,8 @@ body.reduce-motion .preview-img-wrap.premium::after{animation:none;opacity:.3}
   border-radius:50%;object-fit:cover;object-position:50% 0;background:#a8d8ff;border:none}
 .framed-av>img.fa-frame{position:absolute;left:50%;top:50%;width:150%;height:150%;transform:translate(-50%,-50%);
   pointer-events:none;border:none;background:transparent;object-fit:contain}
+.framed-av{overflow:visible}
+.framed-av[class*="frame-anim-"]>img.fa-frame{width:213.3%;height:213.3%}
 .framed-av[class*="frame-anim-"]::before{content:"";position:absolute;left:50%;top:50%;width:165%;height:165%;
   transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
   opacity:.38}
@@ -1891,10 +1893,6 @@ body.reduce-motion .preview-img-wrap.premium::after{animation:none;opacity:.3}
 .framed-av.frame-anim-dewan-ilmuwan::before{background:radial-gradient(circle,rgba(45,230,200,.5) 0%,rgba(20,180,160,.26) 45%,transparent 70%)}
 .framed-av.frame-anim-jenius-abadi::before{background:radial-gradient(circle,rgba(170,80,255,.55) 0%,rgba(60,120,255,.3) 45%,transparent 70%)}
 .framed-av.frame-anim-mahaguru-iq::before{background:radial-gradient(circle,rgba(255,210,31,.65) 0%,rgba(255,170,0,.32) 45%,transparent 72%)}
-.framed-av.frame-anim-master-olimpiade>img.fa-frame{filter:drop-shadow(0 0 6px rgba(255,110,20,.85))}
-.framed-av.frame-anim-dewan-ilmuwan>img.fa-frame{filter:drop-shadow(0 0 6px rgba(45,230,200,.85))}
-.framed-av.frame-anim-jenius-abadi>img.fa-frame{filter:drop-shadow(0 0 6px rgba(150,80,255,.9))}
-.framed-av.frame-anim-mahaguru-iq>img.fa-frame{filter:drop-shadow(0 0 7px rgba(255,200,20,.95))}
 @keyframes frameGlowPulse{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
 @keyframes frameGlowSpin{0%{opacity:.7;transform:translate(-50%,-50%) rotate(0deg) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) rotate(180deg) scale(1.06)}100%{opacity:.7;transform:translate(-50%,-50%) rotate(360deg) scale(1)}}
 @keyframes frameGlowFlicker{0%,100%{opacity:.5}25%{opacity:1}50%{opacity:.65}75%{opacity:.95}}
@@ -1905,40 +1903,44 @@ body.reduce-motion .framed-av[class*="frame-anim-"]::before{animation:none;opaci
    aset bingkai, dasar ditambal clone ring; posisi persen relatif
    .framed-av (bingkai 150% = -25%..125%). */
 .framed-av .fa-el{position:absolute;pointer-events:none;border:none;background:transparent}
-.framed-av .fa-el-api-kiri{left:-18.6%;top:-17.2%;width:26%;transform-origin:50% 100%;animation:frameApi .85s ease-in-out infinite alternate}
-.framed-av .fa-el-api-kanan{left:92.9%;top:-18.6%;width:26%;transform-origin:50% 100%;animation:frameApi .95s ease-in-out -.4s infinite alternate-reverse}
-@keyframes frameApi{0%{transform:scaleY(.92) skewX(3deg)}30%{transform:scaleY(1.12) skewX(-4deg) rotate(-2deg)}55%{transform:scaleY(.98) skewX(2deg)}80%{transform:scaleY(1.18) skewX(5deg) rotate(2deg)}100%{transform:scaleY(1.04) skewX(-3deg)}}
-.framed-av .fa-el-buku{left:81.6%;top:-16.4%;width:39.9%;animation:frameFloat 2.6s ease-in-out infinite alternate}
-.framed-av .fa-el-scroll{left:-13.5%;top:70.9%;width:43.9%;animation:frameFloat 3s ease-in-out -.9s infinite alternate-reverse}
-.framed-av .fa-el-buku-kiri{left:-15.9%;top:86.4%;width:51.7%;animation:frameFloat 2.8s ease-in-out -.5s infinite alternate}
-.framed-av .fa-el-buku-kanan{left:75.2%;top:86.4%;width:49.8%;animation:frameFloat 2.5s ease-in-out -1.2s infinite alternate-reverse}
-@keyframes frameFloat{from{transform:translateY(2.5%) rotate(-2deg)}to{transform:translateY(-5%) rotate(2.5deg)}}
-.framed-av.frame-anim-jenius-abadi .fa-el-sayap-kiri{left:-25%;top:81.6%;width:57.1%;transform-origin:92% 16%;animation:frameFlapL 1.7s ease-in-out infinite}
-.framed-av.frame-anim-jenius-abadi .fa-el-sayap-kanan{left:68.2%;top:81.9%;width:56.8%;transform-origin:8% 16%;animation:frameFlapR 1.7s ease-in-out infinite}
-.framed-av.frame-anim-mahaguru-iq .fa-el-sayap-kiri{left:-25%;top:-12.1%;width:51.7%;transform-origin:90% 84%;animation:frameFlapL 2s ease-in-out infinite}
-.framed-av.frame-anim-mahaguru-iq .fa-el-sayap-kanan{left:73.6%;top:-12.1%;width:51.4%;transform-origin:10% 84%;animation:frameFlapR 2s ease-in-out infinite}
-@keyframes frameFlapL{0%,100%{transform:rotate(2deg)}45%{transform:rotate(-8deg)}70%{transform:rotate(-3deg)}}
-@keyframes frameFlapR{0%,100%{transform:rotate(-2deg)}45%{transform:rotate(8deg)}70%{transform:rotate(3deg)}}
-.framed-av .fa-smoke{position:absolute;left:91%;top:-6%;width:15%;height:15%;border-radius:50%;pointer-events:none;
+.frame-card .fa-el,.profile-head .fa-el,.home .fa-el{will-change:transform}
+.framed-av .fa-el-api-kiri{left:-43.3%;top:-50.5%;width:72%;transform-origin:50% 77%;animation:frameApi .9s ease-in-out infinite}
+.framed-av .fa-el-api-kiri2{left:-36.5%;top:-42%;width:54%;opacity:.5;transform-origin:50% 77%;animation:frameApi 1.25s ease-in-out -.6s infinite}
+.framed-av .fa-el-api-kanan{left:72.2%;top:-51.7%;width:70%;transform-origin:50% 77%;animation:frameApi 1.05s ease-in-out -.45s infinite}
+.framed-av .fa-el-api-kanan2{left:79%;top:-43.2%;width:52.5%;opacity:.5;transform-origin:50% 77%;animation:frameApi 1.35s ease-in-out -.2s infinite}
+@keyframes frameApi{0%{transform:scaleY(.9) scaleX(1.08) skewX(6deg) rotate(3deg)}18%{transform:scaleY(1.32) scaleX(.92) skewX(-7deg) rotate(-4deg)}38%{transform:scaleY(1.05) scaleX(1.03) skewX(4deg) rotate(2deg)}57%{transform:scaleY(1.42) scaleX(.9) skewX(-9deg) rotate(-5deg)}76%{transform:scaleY(.97) scaleX(1.06) skewX(7deg) rotate(4deg)}100%{transform:scaleY(.9) scaleX(1.08) skewX(6deg) rotate(3deg)}}
+.framed-av .fa-el-buku{left:55.3%;top:-31.1%;width:73.9%;animation:frameFloat 2.6s ease-in-out infinite alternate}
+.framed-av .fa-el-scroll{left:-28.7%;top:48.4%;width:67.7%;animation:frameFloat 3s ease-in-out -.9s infinite alternate-reverse}
+.framed-av .fa-el-buku-kiri{left:-51.1%;top:53.2%;width:103.7%;animation:frameFloat 2.8s ease-in-out -.5s infinite alternate}
+.framed-av .fa-el-buku-kanan{left:47.6%;top:53.2%;width:103.7%;animation:frameFloat 2.5s ease-in-out -1.2s infinite alternate-reverse}
+@keyframes frameFloat{from{transform:translateY(10%) rotate(-5deg)}to{transform:translateY(-10%) rotate(5deg)}}
+.framed-av.frame-anim-jenius-abadi .fa-el-sayap-kiri{left:-52.1%;top:51.3%;width:113.1%;transform-origin:74% 40%;animation:frameFlapL 1.6s ease-in-out infinite}
+.framed-av.frame-anim-jenius-abadi .fa-el-sayap-kanan{left:39.6%;top:51.1%;width:112.3%;transform-origin:26% 40%;animation:frameFlapR 1.6s ease-in-out infinite}
+.framed-av.frame-anim-mahaguru-iq .fa-el-sayap-kiri{left:-52.4%;top:-51.9%;width:102.9%;transform-origin:71% 65%;animation:frameFlapL 1.75s ease-in-out infinite}
+.framed-av.frame-anim-mahaguru-iq .fa-el-sayap-kanan{left:49.7%;top:-51.6%;width:102.9%;transform-origin:29% 65%;animation:frameFlapR 1.75s ease-in-out infinite}
+@keyframes frameFlapL{0%,100%{transform:rotate(11deg)}35%{transform:rotate(-11deg)}55%{transform:rotate(-7deg)}75%{transform:rotate(4deg)}}
+@keyframes frameFlapR{0%,100%{transform:rotate(-11deg)}35%{transform:rotate(11deg)}55%{transform:rotate(7deg)}75%{transform:rotate(-4deg)}}
+.framed-av .fa-smoke{position:absolute;left:89%;top:-8%;width:21%;height:21%;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle,rgba(200,170,255,.85),rgba(140,110,255,.35) 55%,transparent 72%);
   opacity:0;animation:frameSmoke 2.7s ease-out infinite}
 .framed-av .fa-smoke.s2{animation-delay:.9s}.framed-av .fa-smoke.s3{animation-delay:1.8s}
-@keyframes frameSmoke{0%{transform:translate(0,30%) scale(.45);opacity:0}25%{opacity:.85}
+@keyframes frameSmoke{0%{transform:translate(0,30%) scale(.45);opacity:0}25%{opacity:.95}
   100%{transform:translate(38%,-240%) scale(1.9);opacity:0}}
 .framed-av .fa-bolt{position:absolute;left:-25%;top:-25%;width:150%;height:150%;pointer-events:none;overflow:visible}
-.framed-av .fa-bolt polyline{fill:none;stroke:#7df3ff;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;
-  filter:drop-shadow(0 0 5px rgba(120,90,255,.95));stroke-dasharray:60 340;animation:frameBolt 1.15s linear infinite}
+.framed-av .fa-bolt polyline{fill:none;stroke:#7df3ff;stroke-width:7;stroke-linejoin:round;stroke-linecap:round;
+  stroke-dasharray:110 290;animation:frameBolt 1.15s linear infinite}
 .framed-av .fa-bolt polyline:nth-child(2){animation-delay:-.3s;stroke:#c4a6ff}
 .framed-av .fa-bolt polyline:nth-child(3){animation-delay:-.6s}
 .framed-av .fa-bolt polyline:nth-child(4){animation-delay:-.9s;stroke:#c4a6ff}
 @keyframes frameBolt{0%{stroke-dashoffset:400;opacity:0}18%{opacity:1}55%{opacity:.9}80%,100%{stroke-dashoffset:0;opacity:0}}
-.framed-av .fa-shine{position:absolute;left:-25%;top:-25%;width:150%;height:150%;pointer-events:none;mix-blend-mode:screen;
-  background:linear-gradient(115deg,transparent 38%,rgba(255,214,90,.55) 47%,rgba(255,246,200,.95) 50%,rgba(255,214,90,.55) 53%,transparent 62%);
-  background-size:260% 100%;background-repeat:no-repeat;animation:frameGoldShine 3.4s ease-in-out infinite;
+.framed-av .fa-shine{position:absolute;left:-56.7%;top:-56.7%;width:213.3%;height:213.3%;pointer-events:none;mix-blend-mode:screen;overflow:hidden;
   -webkit-mask-image:url("assets/frame-mahaguru-iq.webp");mask-image:url("assets/frame-mahaguru-iq.webp");
   -webkit-mask-size:contain;mask-size:contain;-webkit-mask-position:center;mask-position:center;
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-@keyframes frameGoldShine{0%,55%{background-position:130% 0}90%,100%{background-position:-60% 0}}
+.framed-av .fa-shine::before{content:"";position:absolute;left:0;top:-10%;width:45%;height:120%;
+  background:linear-gradient(105deg,transparent,rgba(255,214,90,.75) 35%,rgba(255,250,220,.95) 50%,rgba(255,214,90,.75) 65%,transparent);
+  transform:translateX(-130%) rotate(8deg);animation:frameGoldShine 3.4s ease-in-out infinite}
+@keyframes frameGoldShine{0%,55%{transform:translateX(-130%) rotate(8deg)}90%,100%{transform:translateX(330%) rotate(8deg)}}90%,100%{background-position:-60% 0}}
 .framed-av .fa-spark{position:absolute;width:16%;height:16%;pointer-events:none;opacity:0;
   background:radial-gradient(circle,#fff8d6 0%,rgba(255,215,80,.9) 28%,transparent 62%);
   clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
@@ -1947,11 +1949,11 @@ body.reduce-motion .framed-av[class*="frame-anim-"]::before{animation:none;opaci
 .framed-av .fa-spark.k3{left:48%;top:-8%;animation-delay:1.4s}
 @keyframes frameSpark{0%,100%{transform:scale(.3) rotate(0deg);opacity:0}45%{transform:scale(1.15) rotate(35deg);opacity:1}70%{transform:scale(.6) rotate(55deg);opacity:.4}}
 body.reduce-motion .framed-av .fa-el,body.reduce-motion .framed-av .fa-smoke,
-body.reduce-motion .framed-av .fa-bolt polyline,body.reduce-motion .framed-av .fa-shine,
+body.reduce-motion .framed-av .fa-bolt polyline,body.reduce-motion .framed-av .fa-shine::before,
 body.reduce-motion .framed-av .fa-spark{animation:none}
 body.reduce-motion .framed-av .fa-smoke,body.reduce-motion .framed-av .fa-spark{opacity:0}
 @media(prefers-reduced-motion:reduce){.framed-av .fa-el,.framed-av .fa-smoke,
-  .framed-av .fa-bolt polyline,.framed-av .fa-shine,.framed-av .fa-spark{animation:none}
+  .framed-av .fa-bolt polyline,.framed-av .fa-shine::before,.framed-av .fa-spark{animation:none}
   .framed-av .fa-smoke,.framed-av .fa-spark{opacity:0}}
 
 @media(prefers-reduced-motion:reduce){.framed-av[class*="frame-anim-"]::before{animation:none;opacity:.6}}
@@ -4700,7 +4702,9 @@ function frameBaseSrc(id){return "assets/frame-"+id+(FRAME_ELEMS[id]?"-base":"")
 function frameLayersHtml(id){
   var els=FRAME_ELEMS[id];if(!els)return "";
   var h=els.map(function(e){
-    return '<img class="fa-el fa-el-'+e+'" src="assets/frame-'+id+'-'+e+'.webp" alt="" aria-hidden="true">';
+    var img='<img class="fa-el fa-el-'+e+'" src="assets/frame-'+id+'-'+e+'.webp" alt="" aria-hidden="true">';
+    if(id==="master-olimpiade")img+='<img class="fa-el fa-el-'+e+'2" src="assets/frame-'+id+'-'+e+'.webp" alt="" aria-hidden="true">';
+    return img;
   }).join("");
   if(id==="jenius-abadi"){
     h+='<span class="fa-smoke"></span><span class="fa-smoke s2"></span><span class="fa-smoke s3"></span>'
