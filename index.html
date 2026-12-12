@@ -1874,6 +1874,58 @@ body.reduce-motion .preview-img-wrap.premium::after{animation:none;opacity:.3}
 @media(prefers-reduced-motion:reduce){
   #page-toko .visual-stage.premium::after,#page-toko .visual-stage.premium-baru::after,
   .skin-card.premium::after,.profile-skin.premium::after,.preview-img-wrap.premium::after{animation:none;opacity:.3}}
+
+/* ===== Bingkai avatar (user 2026-12-12) =====
+   .framed-av: foto lingkaran 80% di tengah, bingkai 150% mengelilingi
+   (lubang foto aset = 300/560 kanvas, jadi pas). Animasi 4 tier atas:
+   glow berdenyut DI BELAKANG bingkai (::before), foto tidak tertutup. */
+.framed-av{position:relative;display:inline-block;flex:none;width:var(--av,44px);height:var(--av,44px);vertical-align:middle}
+.framed-av>img.fa-photo{position:absolute;left:50%;top:50%;width:80%;height:80%;transform:translate(-50%,-50%);
+  border-radius:50%;object-fit:cover;object-position:50% 0;background:#a8d8ff;border:none}
+.framed-av>img.fa-frame{position:absolute;left:50%;top:50%;width:150%;height:150%;transform:translate(-50%,-50%);
+  pointer-events:none;border:none;background:transparent;object-fit:contain}
+.framed-av[class*="frame-anim-"]::before{content:"";position:absolute;left:50%;top:50%;width:165%;height:165%;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  animation:frameGlowPulse 2.2s ease-in-out infinite}
+.framed-av.frame-anim-master-olimpiade::before{background:radial-gradient(circle,rgba(255,122,26,.55) 0%,rgba(255,60,0,.28) 45%,transparent 70%)}
+.framed-av.frame-anim-dewan-ilmuwan::before{background:radial-gradient(circle,rgba(45,230,200,.5) 0%,rgba(20,180,160,.26) 45%,transparent 70%);animation:frameGlowSpin 5s linear infinite}
+.framed-av.frame-anim-jenius-abadi::before{background:radial-gradient(circle,rgba(170,80,255,.55) 0%,rgba(60,120,255,.3) 45%,transparent 70%);animation:frameGlowFlicker 1.6s steps(2,end) infinite}
+.framed-av.frame-anim-mahaguru-iq::before{background:radial-gradient(circle,rgba(255,210,31,.65) 0%,rgba(255,170,0,.32) 45%,transparent 72%)}
+.framed-av.frame-anim-master-olimpiade>img.fa-frame{filter:drop-shadow(0 0 6px rgba(255,110,20,.85))}
+.framed-av.frame-anim-dewan-ilmuwan>img.fa-frame{filter:drop-shadow(0 0 6px rgba(45,230,200,.85))}
+.framed-av.frame-anim-jenius-abadi>img.fa-frame{filter:drop-shadow(0 0 6px rgba(150,80,255,.9))}
+.framed-av.frame-anim-mahaguru-iq>img.fa-frame{filter:drop-shadow(0 0 7px rgba(255,200,20,.95))}
+@keyframes frameGlowPulse{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
+@keyframes frameGlowSpin{0%{opacity:.7;transform:translate(-50%,-50%) rotate(0deg) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) rotate(180deg) scale(1.06)}100%{opacity:.7;transform:translate(-50%,-50%) rotate(360deg) scale(1)}}
+@keyframes frameGlowFlicker{0%,100%{opacity:.5}25%{opacity:1}50%{opacity:.65}75%{opacity:.95}}
+body.reduce-motion .framed-av[class*="frame-anim-"]::before{animation:none;opacity:.6}
+@media(prefers-reduced-motion:reduce){.framed-av[class*="frame-anim-"]::before{animation:none;opacity:.6}}
+/* Konteks ukuran + ruang overflow bingkai (25% tiap sisi) */
+.home .profile .framed-av{--av:10.2cqw;margin-right:2.2cqw}
+.home .profile .framed-av>img{border:none;background:transparent}
+.home .profile .framed-av>img.fa-photo{background:#a8d8ff}
+.acct-head .framed-av{--av:58px;margin:8px 10px 8px 12px}
+.friend-row .framed-av,.conv-row .framed-av{--av:44px;margin-left:11px}
+.chat-head .framed-av{--av:46px;margin-left:11px}
+.chat-toast .framed-av{--av:42px;margin-left:10px}
+.lb-row .framed-av{--av:38px;margin:2px 8px 2px 9px}
+.profile-head .framed-av{--av:92px;margin:16px 14px 10px 20px}
+/* Grid bingkai di sheet Shop */
+.frames-head{font-family:var(--display);font-size:1.3rem;letter-spacing:.05em;text-transform:uppercase;margin:16px 0 2px}
+.frames-intro{font-family:var(--hand);font-size:1rem;color:var(--muted);margin:0 0 4px;line-height:1.3}
+.frame-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+.frame-card{border:3px solid var(--ink);background:var(--navy);color:#fff;padding:14px 8px 10px;text-align:center;position:relative}
+.frame-card .framed-av{--av:84px;margin:12px 0 8px}
+.frame-card .nm{font-family:var(--display);font-size:1rem;letter-spacing:.03em;line-height:1.1}
+.frame-card .tier{display:inline-block;font-family:var(--display);font-size:.72rem;letter-spacing:.05em;
+  background:#37c8e8;color:var(--ink);border:2px solid var(--ink);padding:0 7px;margin-top:4px}
+.frame-card .price{font-family:var(--hand);font-size:.92rem;color:var(--yellow);margin:4px 0 7px;line-height:1.25}
+.frame-card .claim-btn{width:100%}
+.frame-toast{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 8px);left:50%;transform:translateX(-50%);
+  z-index:90;display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--ink);
+  box-shadow:4px 4px 0 var(--ink);padding:10px 14px 10px 22px;font-family:var(--hand);font-size:1.05rem;
+  max-width:min(92vw,420px);animation:chatToastIn .25s ease}
+.frame-toast .framed-av{--av:46px}
 #page-toko .visual-glow{position:absolute;left:50%;top:58%;width:340px;height:340px;transform:translate(-50%,-50%);background:radial-gradient(circle,var(--accent,#ffd21f) 0%,transparent 65%);opacity:.28;animation:visualGlow 5s ease-in-out infinite}
 @keyframes visualGlow{0%,100%{opacity:.16;transform:translate(-50%,-50%) scale(.9)}50%{opacity:.32;transform:translate(-50%,-50%) scale(1.08)}}
 #page-toko .visual-light{position:absolute;top:-20%;left:-35%;width:70%;height:140%;background:linear-gradient(100deg,transparent,rgba(255,225,150,.30),transparent);transform:rotate(16deg);animation:visualLight 11s ease-in-out infinite alternate}
@@ -2189,7 +2241,7 @@ button.lb-row{width:100%;text-align:left;cursor:pointer;font-family:var(--displa
   <div class="home-bang" aria-hidden="true"><span></span><span></span></div>
   <div class="home-top">
     <button type="button" class="profile" data-sheet="account" data-i18n-aria="accountAria" aria-label="Akun">
-      <img id="home-avatar" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij4KICA8cmVjdCB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgZmlsbD0iI2ZmZDYwYSIvPgogIDxnIGZpbGw9IiMxNDE0MTQiIG9wYWNpdHk9IjAuMTQiPgogICAgPGNpcmNsZSBjeD0iMjQiIGN5PSIyNCIgcj0iNSIvPjxjaXJjbGUgY3g9IjY0IiBjeT0iMjQiIHI9IjUiLz48Y2lyY2xlIGN4PSIxMDQiIGN5PSIyNCIgcj0iNSIvPjxjaXJjbGUgY3g9IjE0NCIgY3k9IjI0IiByPSI1Ii8+PGNpcmNsZSBjeD0iMTg0IiBjeT0iMjQiIHI9IjUiLz48Y2lyY2xlIGN4PSIyMjQiIGN5PSIyNCIgcj0iNSIvPgogICAgPGNpcmNsZSBjeD0iNDQiIGN5PSI1NiIgcj0iNSIvPjxjaXJjbGUgY3g9Ijg0IiBjeT0iNTYiIHI9IjUiLz48Y2lyY2xlIGN4PSIxMjQiIGN5PSI1NiIgcj0iNSIvPjxjaXJjbGUgY3g9IjE2NCIgY3k9IjU2IiByPSI1Ii8+PGNpcmNsZSBjeD0iMjA0IiBjeT0iNTYiIHI9IjUiLz48Y2lyY2xlIGN4PSIyNDQiIGN5PSI1NiIgcj0iNSIvPgogICAgPGNpcmNsZSBjeD0iMjQiIGN5PSI4OCIgcj0iNSIvPjxjaXJjbGUgY3g9IjIyNCIgY3k9Ijg4IiByPSI1Ii8+CiAgICA8Y2lyY2xlIGN4PSIyNCIgY3k9IjEyMCIgcj0iNSIvPjxjaXJjbGUgY3g9IjIyNCIgY3k9IjEyMCIgcj0iNSIvPgogIDwvZz4KICA8cGF0aCBkPSJNMjAgMjU2IEMyOCAxOTYgNzIgMTY4IDEyOCAxNjggQzE4NCAxNjggMjI4IDE5NiAyMzYgMjU2IFoiIGZpbGw9IiMxMjNhOGYiIHN0cm9rZT0iIzE0MTQxNCIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTk2IDE3NiBMMTI4IDIyNCBMMTYwIDE3NiBMMTQ2IDE2OCBMMTI4IDE5MCBMMTEwIDE2OCBaIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxNDE0MTQiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMjEgMTkwIEwxMzUgMTkwIEwxMzIgMjA2IEwxMzggMjM2IEwxMjggMjQ4IEwxMTggMjM2IEwxMjQgMjA2IFoiIGZpbGw9IiNlNjM5NDYiIHN0cm9rZT0iIzE0MTQxNCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iMTI4IiBjeT0iMTA0IiByPSI1NiIgZmlsbD0iI2Q5ZTlmNyIgc3Ryb2tlPSIjMTQxNDE0IiBzdHJva2Utd2lkdGg9IjgiLz4KICA8cGF0aCBkPSJNNzQgOTYgQzc4IDU4IDEwNCA0NCAxMjggNDQgQzE1MiA0NCAxNzggNTggMTgyIDk2IEMxNjYgNzQgMTQ4IDY4IDEyOCA2OCBDMTA4IDY4IDkwIDc0IDc0IDk2IFoiIGZpbGw9IiMxMjNhOGYiLz4KPC9zdmc+Cg==" alt="">
+      <span class="framed-av" id="home-framed"><img class="fa-photo" id="home-avatar" alt=""><img class="fa-frame" id="home-frame" src="assets/frame-calon-siswa.webp" alt="" aria-hidden="true"></span>
       <span class="profile-box">
         <span class="profile-name" id="profile-name">JULIENTIUS</span>
         <span class="profile-lv"><span id="profile-level">Lv. 1</span><span class="xp-track" id="xp-track" role="progressbar" data-i18n-aria="xpAria" aria-label="XP level 1" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><span class="xp-fill" id="xp-fill" style="display:block;width:0%"></span></span></span>
@@ -2520,7 +2572,7 @@ button.lb-row{width:100%;text-align:left;cursor:pointer;font-family:var(--displa
 <div class="chat-overlay hidden" id="chat-overlay" role="dialog" aria-modal="true" aria-labelledby="chat-title">
   <div class="chat-panel">
     <div class="chat-head">
-      <img id="chat-avatar" alt="">
+      <span id="chat-avatar-wrap"></span>
       <div class="chat-head-meta">
         <div class="chat-title" id="chat-title"></div>
         <div class="chat-status" id="chat-status"></div>
@@ -2537,6 +2589,7 @@ button.lb-row{width:100%;text-align:left;cursor:pointer;font-family:var(--displa
   </div>
 </div>
 <button type="button" class="chat-toast hidden" id="chat-toast"></button>
+<div class="frame-toast hidden" id="frame-toast" role="status"></div>
 <!-- Prompt sekali aktifkan push notification (setelah login, di beranda). -->
 <div class="invite-overlay hidden" id="push-overlay" role="dialog" aria-modal="true" aria-labelledby="push-prompt-title">
   <div class="invite-panel">
@@ -3984,7 +4037,11 @@ id:{
   onlineReady:"Siap! Pencet Cari Lawan buat mulai nyari, atau undang teman yang online.",
   viewProfileAria:"Lihat profil {name}",totalBattle:"Total Battle",
   winsLabel:"Menang",lossesLabel:"Kalah",winRateLabel:"Win Rate",
-  skinCollection:"Koleksi Skin",skinCount:"{n}/{total} skin",
+  skinCollection:"Koleksi Skin",skinCount:"{n}/{total} skin",charCount:"{n}/{total} karakter",
+  framesTitle:"Bingkai Avatar",framesIntro:"Bingkai membungkus foto profilmu di beranda, teman, chat, peringkat, dan profil yang diintip pemain lain.",
+  frameFree:"Gratis untuk semua akun",frameWinFree:"Gratis di 100x menang battle (kamu: {n}x)",
+  frameBought:"Bingkai {name} terbeli dan langsung dipakai!",frameEquipped:"Bingkai {name} dipakai!",
+  frameUnlockedWin:"Selamat! Bingkai {name} terbuka gratis karena kamu sudah menang 100x battle!",
   profileLoading:"Memuat profil…",profilePhotoAlt:"Foto profil {name}",
   profileNotFound:"Profil pemain ini belum bisa dibuka. Dia mungkin belum membuka game lagi sejak fitur kunjungi profil ada.",
   profileDataUnknown:"Data battle & skin belum tersedia — pemain ini belum membuka game lagi sejak fitur kunjungi profil ada.",
@@ -4287,7 +4344,11 @@ en:{
   onlineReady:"Ready! Tap Find Opponent to start searching, or invite a friend who's online.",
   viewProfileAria:"View {name}'s profile",totalBattle:"Total Battles",
   winsLabel:"Wins",lossesLabel:"Losses",winRateLabel:"Win Rate",
-  skinCollection:"Skin Collection",skinCount:"{n}/{total} skins",
+  skinCollection:"Skin Collection",skinCount:"{n}/{total} skins",charCount:"{n}/{total} characters",
+  framesTitle:"Avatar Frames",framesIntro:"Frames wrap your profile photo on the home screen, friends, chat, leaderboard, and the profile other players peek at.",
+  frameFree:"Free for every account",frameWinFree:"Free at 100 battle wins (you: {n})",
+  frameBought:"{name} frame bought and equipped!",frameEquipped:"{name} frame equipped!",
+  frameUnlockedWin:"Congrats! The {name} frame is unlocked for free — 100 battle wins!",
   profileLoading:"Loading profile…",profilePhotoAlt:"{name}'s profile photo",
   profileNotFound:"This player's profile can't be opened yet. They may not have opened the game since the visit-profile feature arrived.",
   profileDataUnknown:"Battle & skin data isn't available yet — this player hasn't opened the game since the visit-profile feature arrived.",
@@ -4548,11 +4609,64 @@ function dateLabel(key){
   try{return keyToDate(key).toLocaleDateString(lang==="en"?"en-US":"id-ID",
     {day:"numeric",month:"short",year:"numeric"});}catch(e){return key;}
 }
+
+/* Bingkai avatar (desain user 2026-12-12, lembar transparan diekstrak
+   ke assets/frame-<id>.webp, kanvas 560 lubang foto 300 di tengah).
+   Nama mengikuti bahasa akun. Harga/level keputusan user: Calon Siswa
+   gratis semua akun; Siswa Aktif..Juara Kelas 500..2.000 Coin naik
+   bertahap; Teladan Utama+Master Olimpiade Lv.7 5.000 Coin; Dewan
+   Ilmuwan..Mahaguru IQ Lv.10 2.500 Coin + 5 Berlian sekaligus;
+   Mahaguru IQ juga gratis di total 100x menang battle semua mode.
+   anim:true = glow tema di sekeliling bingkai (Master Olimpiade ke atas). */
+var FRAMES=[
+  {id:"calon-siswa",name:"Calon Siswa",nameEn:"Prospective Student",tier:"Common",coin:0,gem:0,level:1,anim:false},
+  {id:"siswa-aktif",name:"Siswa Aktif",nameEn:"Active Student",tier:"Uncommon",coin:500,gem:0,level:1,anim:false},
+  {id:"ketua-kelas",name:"Ketua Kelas",nameEn:"Class Leader",tier:"Rare",coin:1000,gem:0,level:1,anim:false},
+  {id:"bintang-sekolah",name:"Bintang Sekolah",nameEn:"School Star",tier:"Epic",coin:1500,gem:0,level:1,anim:false},
+  {id:"juara-kelas",name:"Juara Kelas",nameEn:"Class Champion",tier:"Super Rare",coin:2000,gem:0,level:1,anim:false},
+  {id:"teladan-utama",name:"Teladan Utama",nameEn:"Prime Role Model",tier:"Elite",coin:5000,gem:0,level:7,anim:false},
+  {id:"master-olimpiade",name:"Master Olimpiade",nameEn:"Olympiad Master",tier:"Master",coin:5000,gem:0,level:7,anim:true},
+  {id:"dewan-ilmuwan",name:"Dewan Ilmuwan",nameEn:"Council of Scientists",tier:"Grandmaster",coin:2500,gem:5,level:10,anim:true},
+  {id:"jenius-abadi",name:"Jenius Abadi",nameEn:"Eternal Genius",tier:"Legendary",coin:2500,gem:5,level:10,anim:true},
+  {id:"mahaguru-iq",name:"Mahaguru IQ",nameEn:"IQ Grandmaster",tier:"Mythic/Supreme",coin:2500,gem:5,level:10,anim:true,winUnlock:100}
+];
+function frameById(id){return FRAMES.filter(function(f){return f.id===id;})[0]||null;}
+function frameName(f){return f?(lang==="en"?f.nameEn:f.name):"";}
+function frameSrc(id){return "assets/frame-"+(frameById(id)?id:"calon-siswa")+".webp";}
+function validFrameId(id){return frameById(id)?id:"calon-siswa";}
+function framedAvatarHtml(src,frameId,alt){
+  var f=frameById(frameId)||FRAMES[0];
+  return '<span class="framed-av'+(f.anim?" frame-anim-"+f.id:"")+'">'
+    +'<img class="fa-photo" src="'+esc(src||DEFAULT_AVATAR)+'" alt="'+esc(alt||"")+'">'
+    +'<img class="fa-frame" src="'+frameSrc(f.id)+'" alt="" aria-hidden="true"></span>';
+}
+/* Mahaguru IQ gratis di 100x menang: grant sekali, kembalikan true
+   kalau baru terbuka (pemanggil yang menampilkan toast). */
+function grantWinFrame(acc){
+  if(!acc||acc.wins<100)return false;
+  if(!Array.isArray(acc.ownedFrames))acc.ownedFrames=["calon-siswa"];
+  if(acc.ownedFrames.indexOf("mahaguru-iq")>=0)return false;
+  acc.ownedFrames.push("mahaguru-iq");
+  return true;
+}
+var frameToastTimer=null;
+function showFrameToast(frameId){
+  var el=$("frame-toast");if(!el)return;
+  el.innerHTML=framedAvatarHtml(avatarSrc(),frameId,"")
+    +'<span>'+esc(t("frameUnlockedWin",{name:frameName(frameById(frameId))}))+'</span>';
+  el.classList.remove("hidden");
+  if(frameToastTimer)clearTimeout(frameToastTimer);
+  frameToastTimer=setTimeout(function(){el.classList.add("hidden");},5000);
+}
+function checkWinFrameUnlock(){
+  if(grantWinFrame(account)){saveAccount();showFrameToast("mahaguru-iq");renderProfile();}
+}
 function defaultAccount(){
   return {version:1,name:"Julientius",charId:"arka",customAvatar:null,studentId:null,pin:null,
     level:1,xp:0,coins:0,gems:0,sPoints:0,sWeek:0,sWeekId:weekId(),
     totalCoins:0,totalXp:0,battles:0,wins:0,losses:0,
     ownedSkins:[],equipped:{},requests:[],rewards:[],
+    ownedFrames:["calon-siswa"],frameId:"calon-siswa",
     ownedChars:FREE_CHAR_IDS.slice(),
     checkin:{lastDate:"",streak:0},
     missions:{date:todayKey(),wins:0,correct:0,subjects:[],claimed:{},bonusClaimed:false},
@@ -4617,6 +4731,13 @@ function normalizeAccount(saved){
     if(refundLockedChars(acc)){
       try{window.localStorage.setItem(ACCOUNT_KEY,JSON.stringify(acc));}catch(e){}
     }
+    if(Array.isArray(saved.ownedFrames))acc.ownedFrames=saved.ownedFrames.filter(function(id,i,arr){
+      return arr.indexOf(id)===i&&!!frameById(id);});
+    if(acc.ownedFrames.indexOf("calon-siswa")<0)acc.ownedFrames.unshift("calon-siswa");
+    acc.frameId=validFrameId(saved.frameId);
+    if(acc.ownedFrames.indexOf(acc.frameId)<0)acc.frameId="calon-siswa";
+    /* Mahaguru IQ gratis kalau total menang lama sudah >=100. */
+    grantWinFrame(acc);
     if(acc.ownedChars.indexOf(acc.charId)<0)acc.charId="arka";
     if(saved.equipped&&typeof saved.equipped==="object"){
       acc.equipped={};
@@ -5205,6 +5326,20 @@ function applyServerProfil(profil){
       else account.monthlyXp=Math.max(account.monthlyXp,mx);
     }
   }
+  /* Bingkai avatar: merge UNION — server lama belum kenal bingkai,
+     responsnya tidak boleh mencabut kepemilikan lokal. frameId lokal
+     dipertahankan; hanya adopsi dari server kalau lokal masih default
+     dan bingkai server sudah dimiliki (hasil union). */
+  if(Array.isArray(profil.ownedFrames)){
+    profil.ownedFrames.forEach(function(id){
+      if(frameById(id)&&account.ownedFrames.indexOf(id)<0)account.ownedFrames.push(id);});
+  }
+  if(account.frameId==="calon-siswa"&&frameById(profil.frameId)
+    &&account.ownedFrames.indexOf(profil.frameId)>=0)
+    account.frameId=profil.frameId;
+  if(account.ownedFrames.indexOf(account.frameId)<0)account.frameId="calon-siswa";
+  /* Wins dari server bisa melewati 100: buka Mahaguru IQ + toast. */
+  if(grantWinFrame(account))setTimeout(function(){showFrameToast("mahaguru-iq");},600);
   restoreCheckinLedger();
   recordCheckinLedger();
   account.totalCoins=Math.max(account.totalCoins,account.coins);
@@ -5229,6 +5364,7 @@ function profilPayload(){
     skinDimiliki:account.ownedSkins.slice(),
     skinAktif:account.equipped[account.charId]||"",
     equipped:account.equipped,charId:account.charId,ownedChars:account.ownedChars.slice(),
+    ownedFrames:account.ownedFrames.slice(),frameId:account.frameId,
     checkin:{lastDate:account.checkin.lastDate,streak:account.checkin.streak},
     checkinLastDate:account.checkin.lastDate,
     checkinStreak:account.checkin.streak};
@@ -6312,6 +6448,54 @@ function equippedSig(){
 /* Skin premium ber-coin:true (6 skin karakter baru) dibayar Coin,
    bukan Berlian — premium di situ label + presentasi panggung. */
 function skinPakaiBerlian(sk){return !!(sk&&sk.premium&&!sk.coin);}
+
+function buyFrame(id){
+  var f=frameById(id);
+  if(!f)return null;
+  if(account.ownedFrames.indexOf(id)>=0)return equipFrame(id);
+  if(account.level<f.level)return {error:"lockedLevel",vars:{level:f.level}};
+  if(account.coins<f.coin)return {error:"notEnoughCoin",vars:{}};
+  if(account.gems<f.gem)return {error:"notEnoughGem",vars:{}};
+  account.coins-=f.coin;account.gems-=f.gem;
+  account.ownedFrames.push(id);account.frameId=id;
+  saveAccount();renderProfile();
+  return {key:"frameBought",vars:{name:frameName(f)}};
+}
+function equipFrame(id){
+  var f=frameById(id);
+  if(!f||account.ownedFrames.indexOf(id)<0)return null;
+  account.frameId=id;saveAccount();renderProfile();
+  return {key:"frameEquipped",vars:{name:frameName(f)}};
+}
+function framePriceText(f){
+  if(!f.coin&&!f.gem)return t("frameFree");
+  var parts=[];
+  if(f.coin)parts.push(fmtNum(f.coin)+" "+t("coinLabel"));
+  if(f.gem)parts.push(f.gem+" "+t("gemLabel"));
+  return parts.join(" + ");
+}
+function framesSectionHtml(){
+  var cards=FRAMES.map(function(f){
+    var owned=account.ownedFrames.indexOf(f.id)>=0;
+    var equipped=account.frameId===f.id;
+    var price=owned?t("ownedLabel"):framePriceText(f)
+      +(account.level<f.level?' • '+t("lockedLevel",{level:f.level}):"")
+      +(f.winUnlock&&!owned?'<br>'+t("frameWinFree",{n:account.wins}):"");
+    var btn=equipped
+      ?'<button type="button" class="claim-btn claimed" disabled>'+t("equippedBtn")+'</button>'
+      :owned
+        ?'<button type="button" class="claim-btn" data-act="equip-frame" data-frame="'+f.id+'">'+t("equipBtn")+'</button>'
+        :'<button type="button" class="claim-btn" data-act="buy-frame" data-frame="'+f.id+'">'
+          +t("buyBtn")+' • '+framePriceText(f)+'</button>';
+    return '<div class="frame-card">'+framedAvatarHtml(avatarSrc(),f.id,frameName(f))
+      +'<div class="nm">'+esc(frameName(f))+'</div>'
+      +'<span class="tier">'+esc(f.tier)+'</span>'
+      +'<div class="price">'+price+'</div>'+btn+'</div>';
+  }).join("");
+  return '<div class="frames-head">'+esc(t("framesTitle"))+'</div>'
+    +'<p class="frames-intro">'+esc(t("framesIntro"))+'</p>'
+    +'<div class="frame-grid">'+cards+'</div>';
+}
 function buySkin(id){
   var sk=skinById(id);
   if(!sk)return null;
@@ -6425,12 +6609,14 @@ function awardBattle(winner){
   account.battles++;
   if(winner===0){account.wins++;account.missions.wins++;}
   else if(winner===1)account.losses=(account.losses||0)+1;
+  var frameJustUnlocked=grantWinFrame(account);
   account.missions.correct+=game.correctCount[0];
   (game.subjectsAnswered||[]).forEach(function(name){
     if(account.missions.subjects.indexOf(name)<0)account.missions.subjects.push(name);
   });
   if(isEvent)account.event.points+=(winner===0?30:(winner===-1?15:5))+game.correctCount[0];
   saveAccount();
+  if(frameJustUnlocked)setTimeout(function(){showFrameToast("mahaguru-iq");},800);
   return {xp:xpGain,coins:coinGain,bonus:bonus,event:isEvent,levels:account.level-levelBefore};
 }
 function renderResultReward(){
@@ -6523,6 +6709,12 @@ function renderProfile(){
     }
     homeAv.alt=account.customAvatar?t("customAvatarAlt"):t("defaultAvatarAlt");
     homeAv.style.filter="";
+    var homeFrame=$("home-frame"),homeFramed=$("home-framed");
+    if(homeFrame&&homeFramed){
+      var hf=frameById(account.frameId)||FRAMES[0];
+      if(homeFrame.getAttribute("src")!==frameSrc(hf.id))homeFrame.src=frameSrc(hf.id);
+      homeFramed.className="framed-av"+(hf.anim?" frame-anim-"+hf.id:"");
+    }
   }
   document.getElementById("profile-name").textContent=account.name.toUpperCase();
   var gemBtn=$("gem-btn");
@@ -6711,6 +6903,7 @@ function shopHtml(){
     +'<button type="button" class="claim-btn convert-entry" data-act="open" data-target="convert">'
     +t("convertTitle")+' • 500 '+t("coinLabel")+' → 1 '+t("gemLabel")+'</button>'
     +visualEntryHtml()
+    +framesSectionHtml()
     +sheetNavHtml(["inventory","convert","account"]);
 }
 /* Kartu masuk Layar Visuals: grid 12 kartu skin diganti layar
@@ -7135,8 +7328,8 @@ function accountHtml(){
       &&account.gems<RENAME_COST);
   /* Kepala sheet hanya PFP + nama + level/statistik: tidak ada lagi
      keterangan karakter lain di profil pemain. */
-  return '<div class="acct-head"><img id="acct-avatar" src="'+esc(avatarSrc())+'" alt="'
-    +esc(account.customAvatar?t("customAvatarAlt"):t("defaultAvatarAlt"))+'">'
+  return '<div class="acct-head">'+framedAvatarHtml(avatarSrc(),account.frameId,
+      account.customAvatar?t("customAvatarAlt"):t("defaultAvatarAlt"))
     +'<div><div class="acct-name">'+esc(account.name)+'</div>'
     +uidHtml()
     +'<div class="acct-sub">Lv. '+account.level+' • '+t("statsLine",{wins:account.wins,battles:account.battles})+'</div></div></div>'
@@ -7353,6 +7546,7 @@ function leaderboardHtml(){
   }
   if((lbTab==="sp"||lbTab==="bulan")&&!isStudent())lbTab="xp";
   if(publicLb.status==="idle")fetchPublicLeaderboard();
+  if(typeof refreshDirectoryAvatars==="function")refreshDirectoryAvatars();
   var body;
   if(publicLb.status==="loading"||publicLb.status==="idle"){
     body='<p class="lb-state">'+t("lbLoading")+'</p>';
@@ -7403,11 +7597,16 @@ function leaderboardHtml(){
       return b.score-a.score
         ||String(a.nama).localeCompare(String(b.nama));});
     body=list.length?list.map(function(r,i){
+      var dirInfo=r.key?{avatar:directoryAvatarMap[r.key],frameId:directoryFrameMap[r.key]}
+        :directoryNameMap[String(r.nama).trim().toLowerCase()];
+      var lbPhoto=r.you?avatarSrc():((dirInfo&&validAvatarSrc(dirInfo.avatar))||DEFAULT_AVATAR);
+      var lbFrame=r.you?account.frameId:((dirInfo&&dirInfo.frameId)||"calon-siswa");
       return '<button type="button" class="lb-row lb-view'+(r.you?" you":"")+'" data-act="view-profile"'
         +' data-name="'+esc(r.nama)+'"'
         +(r.key?' data-key="'+esc(r.key)+'"':"")
-        +' aria-label="'+esc(t("viewProfileAria",{name:r.nama}))+'"><span>'+(i+1)+'. '
-        +esc(r.nama+(r.you?" ("+t("youLabel")+")":""))+'</span>'
+        +' aria-label="'+esc(t("viewProfileAria",{name:r.nama}))+'"><span>'+(i+1)+'. </span>'
+        +framedAvatarHtml(lbPhoto,lbFrame,"")
+        +'<span>'+esc(r.nama+(r.you?" ("+t("youLabel")+")":""))+'</span>'
         +'<span class="lb-score">'+fmtNum(r.score)+unit
         +(lbTab==="bulan"&&i<3&&r.score>0?' \u2022 '+t("lbBulanBadge",{n:BONUS_BULANAN[i]}):"")
         +' <span class="lb-chev" aria-hidden="true">›</span></span></button>';
@@ -7596,6 +7795,8 @@ function bindSheetActions(){
       else if(act==="claim-level")result=claimLevelReward(btn.getAttribute("data-id"));
       else if(act==="claim-event")result=claimEvent();
       else if(act==="buy-skin")result=buySkin(btn.getAttribute("data-skin"));
+      else if(act==="buy-frame")result=buyFrame(btn.getAttribute("data-frame"));
+      else if(act==="equip-frame")result=equipFrame(btn.getAttribute("data-frame"));
       else if(act==="equip-skin")result=equipSkin(btn.getAttribute("data-skin"));
       else if(act==="equip-default")result=equipDefault(btn.getAttribute("data-char"));
       else if(act==="convert-coin")result=convertCoin(false);
@@ -9701,6 +9902,8 @@ function attachPresenceListener(){
     presenceMap=snap.val()||{};
     updateOnlineCounter();
     if(!$("friends-panel").classList.contains("hidden"))renderFriendsPanel();
+    if(currentSheet==="leaderboard"&&!$("home-sheet").classList.contains("hidden"))
+      openSheet("leaderboard",true);
     if($("page-online").classList.contains("active")&&onlineView==="friend")
       renderOnlineFriendList();
     if(chatOpenKey)renderChatHeader();
@@ -9982,7 +10185,7 @@ function publishProfileExtras(){
   var thumbReady=!!(account.customAvatar&&avatarThumb.src===account.customAvatar
     &&avatarThumb.data);
   var sig=[fb.accountKey,account.battles,account.wins,account.losses||0,
-    account.ownedSkins.join(","),
+    account.ownedSkins.join(","),account.frameId,account.ownedChars.length,
     isStudent()?totalXp()+":"+account.totalCoins+":"+monthlyXp()+":"+monthKey():"",
     account.customAvatar?account.customAvatar.length+":"+account.customAvatar.slice(-24):"",
     thumbReady?avatarThumb.data.length:0].join("|");
@@ -9991,6 +10194,11 @@ function publishProfileExtras(){
   var ref=fb.db.ref("directory/"+fb.accountKey);
   ref.update({battles:account.battles,wins:account.wins,
     losses:account.losses||0,skins:account.ownedSkins.slice()})
+    .catch(function(){});
+  /* Bingkai terpasang + jumlah karakter dimiliki diterbitkan terpisah
+     supaya bisa diintip akun lain; kalau rules menolak field baru,
+     statistik + skin di atas tetap terbit. */
+  ref.update({frameId:account.frameId,charCount:account.ownedChars.length})
     .catch(function(){});
   /* Skor papan peringkat ditulis terpisah: kalau rules menolak
      field barunya, statistik + skin di atas tetap terbit. */
@@ -10039,12 +10247,16 @@ function normalizePublicProfile(raw,fallbackName){
       return arr.indexOf(id)===i&&SKINS.some(function(sk){return sk.id===id;});});
   return {nama:String(raw.nama||fallbackName||"Pemain").slice(0,40),
     avatar:validAvatarSrc(raw.avatar),
-    battles:battles,wins:wins,losses:losses,skins:skins};
+    battles:battles,wins:wins,losses:losses,skins:skins,
+    frameId:validFrameId(raw.frameId),
+    charCount:raw.charCount!=null&&isFinite(Number(raw.charCount))
+      ?Math.min(CHARACTERS.length,cleanNum(raw.charCount,0)):null};
 }
 function selfPublicProfile(){
   return {nama:account.name,avatar:account.customAvatar||"",
     battles:account.battles,wins:account.wins,losses:account.losses||0,
-    skins:account.ownedSkins.slice()};
+    skins:account.ownedSkins.slice(),frameId:account.frameId,
+    charCount:account.ownedChars.length};
 }
 function showProfileOverlay(){
   $("profile-overlay").classList.remove("hidden");
@@ -10150,7 +10362,7 @@ function renderPlayerProfile(){
   var closeBtn='<button type="button" class="profile-close" id="profile-close" aria-label="'
     +esc(t("closeAria"))+'">✕</button>';
   if(profileView.status!=="ok"||!profileView.data){
-    panel.innerHTML='<div class="profile-head"><img class="profile-photo" src="'+DEFAULT_AVATAR+'" alt="">'
+    panel.innerHTML='<div class="profile-head">'+framedAvatarHtml(DEFAULT_AVATAR,"calon-siswa","")
       +'<div class="profile-name" id="profile-view-name">'+esc(profileView.name||"")+'</div>'
       +closeBtn+'</div>'
       +'<p class="profile-note">'+esc(t(profileView.status==="loading"
@@ -10163,8 +10375,8 @@ function renderPlayerProfile(){
     return '<div class="profile-stat '+cls+'"><div class="pv">'+value+'</div>'
       +'<div class="pl">'+esc(label)+'</div></div>';
   }
-  var html='<div class="profile-head"><img class="profile-photo" src="'
-    +esc(validAvatarSrc(d.avatar)||DEFAULT_AVATAR)+'" alt="'+esc(t("profilePhotoAlt",{name:d.nama}))+'">'
+  var html='<div class="profile-head">'
+    +framedAvatarHtml(validAvatarSrc(d.avatar)||DEFAULT_AVATAR,d.frameId,t("profilePhotoAlt",{name:d.nama}))
     +'<div class="profile-name" id="profile-view-name">'+esc(d.nama)+'</div>'
     +closeBtn+'</div>'
     +'<div class="profile-stats">'
@@ -10179,7 +10391,10 @@ function renderPlayerProfile(){
     +esc(t("skinCollection"))+'</span>'
     +'<span class="profile-skins-count">'
     +esc(t("skinCount",{n:d.skins?d.skins.length:"—",total:SKINS.length}))
-    +'</span></div>';
+    +' • '+esc(t("charCount",{n:d.charCount!=null?d.charCount:"—",total:CHARACTERS.length}))
+    +'</span></div>'
+    +'<p class="profile-note">'+esc(t("framesTitle"))+': '
+    +esc(frameName(frameById(d.frameId)||FRAMES[0]))+'</p>';
   if(d.skins&&d.skins.length)
     html+='<div class="profile-skin-grid">'
       +d.skins.map(function(id){return profileSkinCardHtml(skinById(id));}).join("")
@@ -11111,13 +11326,13 @@ function closeFriendsPanel(){
    directory/ tiap kali daftar teman dibuka, dengan fallback ke
    snapshot friendsMap lalu gambar karakter bila directory belum
    terbaca atau temannya memang belum punya foto. */
-var directoryAvatarMap={},directoryAvatarBusy=false;
+var directoryAvatarMap={},directoryFrameMap={},directoryNameMap={},directoryAvatarBusy=false;
 function refreshDirectoryAvatars(){
   if(!fb.db||!onlineReady()||directoryAvatarBusy)return;
   directoryAvatarBusy=true;
   fb.db.ref("directory").once("value").then(function(snap){
     directoryAvatarBusy=false;
-    var dir=snap.val()||{},map={};
+    var dir=snap.val()||{},map={},fmap={},nmap={};
     Object.keys(dir).forEach(function(nodeKey){
       var e=dir[nodeKey]||{};
       if(!e.nama)return;
@@ -11130,8 +11345,11 @@ function refreshDirectoryAvatars(){
       }else if(av&&!map[key]){
         map[key]=av;
       }
+      if(frameById(e.frameId)&&(!fmap[key]||isNew))fmap[key]=e.frameId;
+      var nk=String(e.nama).trim().toLowerCase();
+      if(!nmap[nk]||isNew)nmap[nk]={key:key,avatar:map[key],frameId:fmap[key]||"calon-siswa"};
     });
-    directoryAvatarMap=map;
+    directoryAvatarMap=map;directoryFrameMap=fmap;directoryNameMap=nmap;
     if(!$("friends-panel").classList.contains("hidden"))renderFriendsPanel();
     if($("page-online").classList.contains("active")&&onlineView==="friend")
       renderOnlineFriendList();
@@ -11157,7 +11375,7 @@ function friendRowHtml(key,info,actionHtml){
   var photo=validAvatarSrc(directoryAvatarMap[key])||validAvatarSrc(info.avatar)||img;
   return '<div class="friend-row"><button type="button" class="friend-main" data-view-key="'
     +esc(key)+'" aria-label="'+esc(t("viewProfileAria",{name:nama}))+'">'
-    +'<img src="'+esc(photo)+'" alt="">'
+    +framedAvatarHtml(photo,directoryFrameMap[key]||"calon-siswa","")
     +'<span class="friend-meta"><span class="friend-name">'+esc(nama)+'</span>'
     +'<span class="friend-sub"><span class="presence-dot'+(online?" on":"")+'"></span>'
     +esc(online?t("friendOnline"):t("friendOffline"))+' • '+esc(tipe)
@@ -11510,7 +11728,7 @@ function convRowHtml(cv){
   var snip=(cv.last.mine?t("chatYou")+": ":"")+cv.last.text;
   return '<button type="button" class="conv-row" data-conv-key="'+esc(cv.key)+'"'
     +' aria-label="'+esc(t("chatAria",{name:name}))+'">'
-    +'<img src="'+esc(chatAvatarFor(cv.key))+'" alt="">'
+    +framedAvatarHtml(chatAvatarFor(cv.key),directoryFrameMap[cv.key]||"calon-siswa","")
     +'<span class="conv-meta"><span class="conv-name">'+esc(name)+'</span>'
     +'<span class="conv-snip">'+esc(snip)+'</span></span>'
     +'<span class="conv-side"><span class="conv-time">'+esc(chatTimeLabel(cv.last.ts))+'</span>'
@@ -11557,7 +11775,7 @@ function showChatToast(key,msg){
   var toast=$("chat-toast");
   if(!toast)return;
   chatToastKey=key;
-  toast.innerHTML='<img src="'+esc(chatAvatarFor(key))+'" alt="">'
+  toast.innerHTML=framedAvatarHtml(chatAvatarFor(key),directoryFrameMap[key]||"calon-siswa","")
     +'<span class="chat-toast-meta"><span class="chat-toast-name">'
     +esc(chatNameFor(key))+'</span>'
     +'<span class="chat-toast-text">'+esc(msg.text)+'</span></span>'
@@ -11596,7 +11814,7 @@ function renderChatHeader(){
   if(!chatOpenKey)return;
   var name=chatNameFor(chatOpenKey);
   var online=!!presenceMap[chatOpenKey];
-  $("chat-avatar").src=chatAvatarFor(chatOpenKey);
+  $("chat-avatar-wrap").innerHTML=framedAvatarHtml(chatAvatarFor(chatOpenKey),directoryFrameMap[chatOpenKey]||"calon-siswa","");
   $("chat-title").textContent=name;
   $("chat-status").innerHTML='<span class="presence-dot'+(online?" on":"")+'"></span>'
     +esc(online?t("friendOnline"):t("friendOffline"));
