@@ -2503,6 +2503,17 @@ button.lb-row{width:100%;text-align:left;cursor:pointer;font-family:var(--displa
   </div>
 </div>
 <button type="button" class="chat-toast hidden" id="chat-toast"></button>
+<!-- Prompt sekali aktifkan push notification (setelah login, di beranda). -->
+<div class="invite-overlay hidden" id="push-overlay" role="dialog" aria-modal="true" aria-labelledby="push-prompt-title">
+  <div class="invite-panel">
+    <div class="invite-title" id="push-prompt-title"></div>
+    <p class="invite-sub" id="push-prompt-body"></p>
+    <div class="invite-btns">
+      <button type="button" class="btn-alt" id="push-prompt-no"></button>
+      <button type="button" class="btn-main" id="push-prompt-yes"></button>
+    </div>
+  </div>
+</div>
 <div class="profile-overlay hidden" id="profile-overlay" role="dialog" aria-modal="true" aria-labelledby="profile-view-name">
   <div class="profile-panel" id="profile-panel"></div>
 </div>
@@ -3951,7 +3962,13 @@ id:{
   chatBlocked:"Pesan mengandung kata yang tidak boleh dipakai. Ubah dulu ya.",
   chatSendFail:"Pesan belum bisa dikirim. Cek koneksi internet, lalu coba lagi ya.",
   chatUnavailable:"Chat belum bisa dipakai sekarang. Coba lagi nanti ya.",
-  chatYou:"Kamu"
+  chatYou:"Kamu",
+  pushLabel:"Notifikasi",pushEnable:"Aktifkan",pushActive:"Aktif ✓",
+  pushBlocked:"Diblokir — izinkan lewat pengaturan browser",
+  pushUnsupported:"Tidak didukung di browser ini",
+  pushPromptTitle:"Aktifkan notifikasi?",
+  pushPromptBody:"Biar kamu tahu saat teman mengirim pesan atau mengajak mabar, walau game sedang tidak dibuka.",
+  pushLater:"Nanti"
 },
 en:{
   loadingAria:"Loading IQ Battle",loadBarAria:"Loading game",loadingSub:"A comic-style battle of brains",
@@ -4248,7 +4265,13 @@ en:{
   chatBlocked:"That message contains a blocked word. Please rephrase it.",
   chatSendFail:"Message couldn't be sent. Check your connection and try again.",
   chatUnavailable:"Chat isn't available right now. Try again later.",
-  chatYou:"You"
+  chatYou:"You",
+  pushLabel:"Notifications",pushEnable:"Enable",pushActive:"On ✓",
+  pushBlocked:"Blocked — allow it in your browser settings",
+  pushUnsupported:"Not supported in this browser",
+  pushPromptTitle:"Turn on notifications?",
+  pushPromptBody:"So you know when a friend sends a message or invites you to play, even when the game is closed.",
+  pushLater:"Later"
 }};
 function t(key,vars){
   var str=(I18N[lang]&&I18N[lang][key])||I18N.id[key]||key;
@@ -8132,6 +8155,8 @@ function showPage(id){
      dirender ulang dari akun tersimpan — tidak ada jalur kembali ke
      beranda yang bisa menampilkan avatar/nama lama. */
   if(id==="page-home")renderProfile();
+  if(id==="page-home"&&typeof pushMaybePrompt==="function")
+    setTimeout(pushMaybePrompt,700);
   if(id==="page-online"&&typeof renderOnlinePage==="function"){
     /* Masuk halaman Mabar Online = auto-cari lawan nyala lagi
        (jeda dari pembatalan sebelumnya direset). */
@@ -8439,6 +8464,7 @@ var SHEETS={
     +'<p><button type="button" class="btn-alt" id="btn-motion" style="width:100%">'+t("motionLabel")+': ON</button></p>'
     +'<div class="set-row"><label>'+t("languageLabel")+'</label></div>'
     +'<p class="set-btns"><button type="button" class="btn-alt lang-opt" data-lang-set="id" aria-pressed="'+(lang==="id")+'">ID — Bahasa Indonesia</button><button type="button" class="btn-alt lang-opt" data-lang-set="en" aria-pressed="'+(lang==="en")+'">EN — English</button></p>'
+    +pushSettingsHtml()
     /* Kredit lisensi VOICEVOX (suara Kenzo) — dipindah dari layar loading
        ke Settings atas permintaan user 2026-12-12; lisensi gratisnya
        mewajibkan kredit ini tetap ditampilkan selama klipnya dipakai. */
@@ -8508,6 +8534,12 @@ function openSheet(key,silent){
       mb.textContent=t("motionLabel")+": "+(motionOn?"ON":"OFF");
       if(motionOn)renderProfile();
     });}
+  var pb=$("btn-push-enable");
+  if(pb)pb.addEventListener("click",function(){
+    playSfx("click");
+    pushEnable().then(function(){
+      if(currentSheet==="more")openSheet("more",true);});
+  });
   if(key==="rewards"&&!silent){playSfx("rewardChest");playSfx("rewardCoin",{delay:150});}
 }
 function closeSheet(){
@@ -9743,6 +9775,7 @@ function claimAccount(){
          foto lokal hilang karena pindah domain), baru publish —
          supaya publish tidak sempat menghapus cadangannya. */
       tryRestoreAvatarFromDirectory(function(){onlinePublish();});
+      pushOnLogin();
     }else{
       fb.claimed=false;fb.claimBlocked=true;
       detachAccountListeners();
@@ -10902,6 +10935,7 @@ function sendInvite(friendKey,friendInfo){
   /* Listener status dipasang sesudah undangan benar-benar terkirim,
      supaya rules baca undangan sendiri tidak menolaknya duluan. */
   inviteRef.set(data).then(function(){
+    pushNotify(friendKey,"invite");
     if(inviteWait&&inviteWait.inviteId===inviteRef.key)
       inviteRef.child("status").on("value",inviteWait.listener,function(){});
   }).catch(function(){onlineFail();});
@@ -11593,13 +11627,171 @@ function sendChatMessage(){
   playSfx("click");
   var toFriend=fb.db.ref("inbox/"+chatOpenKey+"/"+fb.accountKey).push().set(data);
   var toMine=fb.db.ref("inbox/"+fb.accountKey+"/"+chatOpenKey).push().set(mineData);
-  Promise.all([toFriend,toMine]).catch(function(){
+  var pushTarget=chatOpenKey;
+  Promise.all([toFriend,toMine]).then(function(){
+    pushNotify(pushTarget,"chat");
+  }).catch(function(){
     /* Permission-denied (rules inbox belum ditempel) atau gagal
        tulis lain: jujur di UI, bukan diam seolah terkirim. */
     chatError=true;
     showChatNote(t("chatSendFail"));
     if(!$("friends-panel").classList.contains("hidden"))renderFriendsPanel();
   });
+}
+/* ---------- push notification (pesan + undangan mabar) ----------
+   Subscription per perangkat disimpan di pushSubs/{accountKey}/{deviceId};
+   pengiriman lewat Worker kecil (template tetap di sisi Worker).
+   Semua kegagalan ditelan: push tidak boleh mengganggu game. */
+var PUSH_VAPID_PUBLIC="BLpk69xvQLHoP4UhTERd4vMoAIb5X9lUseAsVOUVsKRbevIX6gEESam2iRwG90rGLizMpaz3RbR0ht9Kt29PXZ4";
+var PUSH_WORKER_URL="https://iq-battle-push.iqbattle.workers.dev";
+var pushReg=null,pushPromptShown=false;
+function pushSupported(){
+  return location.protocol==="https:"&&"serviceWorker" in navigator
+    &&"PushManager" in window&&"Notification" in window;
+}
+function urlBase64ToUint8Array(s){
+  var pad="=".repeat((4-s.length%4)%4);
+  var raw=atob((s+pad).replace(/-/g,"+").replace(/_/g,"/"));
+  var out=new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+  return out;
+}
+function pushDeviceId(){
+  try{
+    var id=localStorage.getItem("iq-battle-device-id-v1");
+    if(!id){
+      id="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+      localStorage.setItem("iq-battle-device-id-v1",id);
+    }
+    return id;
+  }catch(e){return "device";}
+}
+function pushRegister(){
+  if(!pushSupported())return Promise.resolve(null);
+  if(pushReg)return Promise.resolve(pushReg);
+  return navigator.serviceWorker.register("sw.js")
+    .then(function(reg){pushReg=reg;return reg;})
+    .catch(function(){return null;});
+}
+function pushSubJson(sub){
+  try{
+    var j=sub.toJSON&&sub.toJSON();
+    if(j&&j.endpoint&&j.keys&&j.keys.p256dh&&j.keys.auth)
+      return {endpoint:j.endpoint,
+        keys:{p256dh:j.keys.p256dh,auth:j.keys.auth}};
+  }catch(e){}
+  return null;
+}
+/* Subscribe + simpan ke akun yang sedang login. Dipanggil ulang tiap
+   klaim akun berhasil (permission sudah granted) supaya subscription
+   perangkat ini selalu nempel ke akun yang benar. */
+function pushSubscribeAndSave(){
+  if(!pushSupported()||!fb.db||!fb.accountKey||!session)
+    return Promise.resolve(false);
+  return pushRegister().then(function(reg){
+    if(!reg)return null;
+    return reg.pushManager.subscribe({userVisibleOnly:true,
+      applicationServerKey:urlBase64ToUint8Array(PUSH_VAPID_PUBLIC)});
+  }).then(function(sub){
+    if(!sub)return false;
+    var data=pushSubJson(sub);
+    if(!data)return false;
+    data.ts=Date.now();
+    return fb.db.ref("pushSubs/"+fb.accountKey+"/"+pushDeviceId())
+      .set(data).then(function(){return true;});
+  }).catch(function(e){
+    try{console.log("push subscribe gagal",e);}catch(_){}
+    return false;
+  });
+}
+function pushEnable(){
+  if(!pushSupported())return Promise.resolve(false);
+  return Notification.requestPermission().then(function(p){
+    return p==="granted"?pushSubscribeAndSave():false;
+  }).catch(function(){return false;});
+}
+function pushOnLogin(){
+  if(!pushSupported())return;
+  pushRegister();
+  if(Notification.permission==="granted")pushSubscribeAndSave();
+  pushMaybePrompt();
+}
+/* Prompt sekali setelah login + beranda tampil; "Nanti" (atau
+   "Aktifkan") mencatat timestamp, ditanya lagi paling cepat 7 hari. */
+function pushMaybePrompt(){
+  if(pushPromptShown||!pushSupported()||!session)return;
+  if(Notification.permission!=="default")return;
+  if(game&&!game.over)return;
+  var home=$("page-home");
+  if(!home||!home.classList.contains("active"))return;
+  var asked=0;
+  try{asked=parseInt(localStorage.getItem("iq-battle-push-asked-v1")||"0",10)||0;}
+  catch(e){}
+  if(Date.now()-asked<7*24*3600*1000)return;
+  pushPromptShown=true;
+  $("push-prompt-title").textContent=t("pushPromptTitle");
+  $("push-prompt-body").textContent=t("pushPromptBody");
+  $("push-prompt-yes").textContent=t("pushEnable");
+  $("push-prompt-no").textContent=t("pushLater");
+  $("push-overlay").classList.remove("hidden");
+}
+function pushClosePrompt(){
+  $("push-overlay").classList.add("hidden");
+  try{localStorage.setItem("iq-battle-push-asked-v1",String(Date.now()));}
+  catch(e){}
+}
+function bindPush(){
+  pushRegister();
+  var yes=$("push-prompt-yes"),no=$("push-prompt-no");
+  if(yes)yes.addEventListener("click",function(){
+    playSfx("click");pushClosePrompt();pushEnable();});
+  if(no)no.addEventListener("click",function(){
+    playSfx("click");pushClosePrompt();});
+}
+function pushSettingsHtml(){
+  var state;
+  if(!pushSupported())
+    state="<span>"+t("pushUnsupported")+"</span>";
+  else if(Notification.permission==="granted")
+    state="<span>"+t("pushActive")+"</span>";
+  else if(Notification.permission==="denied")
+    state="<span>"+t("pushBlocked")+"</span>";
+  else
+    state='<button type="button" class="btn-alt" id="btn-push-enable">'
+      +t("pushEnable")+"</button>";
+  return '<div class="set-row" id="push-row"><label><span>'
+    +t("pushLabel")+"</span>"+state+"</label></div>";
+}
+/* Kirim push ke semua perangkat target (maks 5) lewat Worker.
+   Fire-and-forget: tidak memblokir UI, semua error ditelan.
+   Subscription mati (404/410) dibersihkan best-effort. */
+function pushNotify(targetKey,kind){
+  try{
+    if(!targetKey||targetKey===fb.accountKey||!fb.db||!session)
+      return Promise.resolve(false);
+    var fromName=myIdentity().nama;
+    return fb.db.ref("pushSubs/"+targetKey).once("value")
+    .then(function(snap){
+      var map=snap.val()||{};
+      var ids=Object.keys(map).filter(function(id){
+        return map[id]&&map[id].endpoint&&map[id].keys;});
+      if(!ids.length)return false;
+      var subs=ids.slice(0,5).map(function(id){
+        return {endpoint:map[id].endpoint,keys:map[id].keys};});
+      return fetch(PUSH_WORKER_URL,{method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({subs:subs,fromName:fromName,kind:kind})})
+      .then(function(res){return res.json();})
+      .then(function(data){
+        ((data&&data.results)||[]).forEach(function(r,i){
+          if(r&&(r.status===404||r.status===410)&&ids[i])
+            fb.db.ref("pushSubs/"+targetKey+"/"+ids[i])
+              .remove().catch(function(){});
+        });
+        return true;
+      });
+    }).catch(function(){return false;});
+  }catch(e){return Promise.resolve(false);}
 }
 function resetChatState(){
   inboxMap={};chatError=false;chatSeenIds=null;
@@ -11764,7 +11956,7 @@ window.__iqOnline={seededQuestions:seededQuestions,normalizeNameKey:normalizeNam
     connected:fb.connected,error:fb.error,
     searching:searching,presence:Object.keys(presenceMap),
     friends:Object.keys(friendsMap),requests:Object.keys(friendRequestsMap)};}};
-bindSetup();bindHome();bindComicFx();bindFx();bindAuth();bindVisual();initOnline();applyLanguage();
+bindSetup();bindHome();bindComicFx();bindFx();bindAuth();bindVisual();bindPush();initOnline();applyLanguage();
 if(session){restoreCheckinLedger();recordCheckinLedger();}
 renderHome();
 if(isStudent())maybeRefreshStudentData();
