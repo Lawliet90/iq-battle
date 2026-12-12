@@ -1890,7 +1890,7 @@ body.reduce-motion .preview-img-wrap.premium::after{animation:none;opacity:.3}
   transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
   opacity:.38}
 .framed-av.frame-anim-master-olimpiade::before{background:radial-gradient(circle,rgba(255,122,26,.55) 0%,rgba(255,60,0,.28) 45%,transparent 70%)}
-.framed-av.frame-anim-dewan-ilmuwan::before{background:radial-gradient(circle,rgba(45,230,200,.5) 0%,rgba(20,180,160,.26) 45%,transparent 70%)}
+.framed-av.frame-anim-dewan-ilmuwan::before{width:190%;height:190%;background:radial-gradient(circle,rgba(74,222,128,.55) 0%,rgba(34,197,94,.34) 42%,rgba(20,184,166,.16) 62%,transparent 74%);animation:frameGlowPulse 3.2s ease-in-out infinite}
 .framed-av.frame-anim-jenius-abadi::before{background:radial-gradient(circle,rgba(170,80,255,.55) 0%,rgba(60,120,255,.3) 45%,transparent 70%)}
 .framed-av.frame-anim-mahaguru-iq::before{background:radial-gradient(circle,rgba(255,210,31,.65) 0%,rgba(255,170,0,.32) 45%,transparent 72%)}
 @keyframes frameGlowPulse{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
@@ -10285,9 +10285,31 @@ function publishProfileExtras(){
   if(sig===lastProfileExtrasSig)return;
   lastProfileExtrasSig=sig;
   var ref=fb.db.ref("directory/"+fb.accountKey);
-  ref.update({battles:account.battles,wins:account.wins,
-    losses:account.losses||0,skins:account.ownedSkins.slice()})
-    .catch(function(){});
+  /* Statistik tidak boleh menyusut: baca entri directory yang sudah
+     ada, gabung battles/wins/losses ambil terbesar + skins union.
+     Ganti HP / data kehapus membuat statistik lokal kecil; angka
+     lama di directory dipertahankan dan diadopsi balik ke lokal.
+     Gagal baca -> terbitkan lokal seperti sebelumnya. */
+  var publishStats=function(old){
+    old=old&&typeof old==="object"?old:{};
+    var battles=Math.max(account.battles,cleanNum(old.battles,0));
+    var wins=Math.max(account.wins,cleanNum(old.wins,0));
+    var losses=Math.max(account.losses||0,cleanNum(old.losses,0));
+    var skins=account.ownedSkins.slice();
+    (Array.isArray(old.skins)?old.skins:[]).forEach(function(id){
+      if(skins.indexOf(id)<0&&SKINS.some(function(sk){return sk.id===id;}))skins.push(id);});
+    if(battles!==account.battles||wins!==account.wins||losses!==(account.losses||0)){
+      account.battles=battles;account.wins=wins;account.losses=losses;
+      saveAccount();
+    }
+    ref.update({battles:battles,wins:wins,losses:losses,skins:skins})
+      .catch(function(){});
+  };
+  try{
+    ref.once("value").then(function(snap){
+      publishStats(snap&&snap.val());
+    }).catch(function(){publishStats(null);});
+  }catch(e){publishStats(null);}
   /* Bingkai terpasang + jumlah karakter dimiliki diterbitkan terpisah
      supaya bisa diintip akun lain; kalau rules menolak field baru,
      statistik + skin di atas tetap terbit. */
