@@ -1908,18 +1908,18 @@ body.reduce-motion .framed-av[class*="frame-anim-"]::before{animation:none;opaci
 .framed-av .fa-el-api-kiri2{left:-36.5%;top:-42%;width:54%;opacity:.5;transform-origin:50% 77%;animation:frameApi 1.25s ease-in-out -.6s infinite}
 .framed-av .fa-el-api-kanan{left:72.2%;top:-51.7%;width:70%;transform-origin:50% 77%;animation:frameApi 1.05s ease-in-out -.45s infinite}
 .framed-av .fa-el-api-kanan2{left:79%;top:-43.2%;width:52.5%;opacity:.5;transform-origin:50% 77%;animation:frameApi 1.35s ease-in-out -.2s infinite}
-@keyframes frameApi{0%{transform:scaleY(.9) scaleX(1.08) skewX(6deg) rotate(3deg)}18%{transform:scaleY(1.32) scaleX(.92) skewX(-7deg) rotate(-4deg)}38%{transform:scaleY(1.05) scaleX(1.03) skewX(4deg) rotate(2deg)}57%{transform:scaleY(1.42) scaleX(.9) skewX(-9deg) rotate(-5deg)}76%{transform:scaleY(.97) scaleX(1.06) skewX(7deg) rotate(4deg)}100%{transform:scaleY(.9) scaleX(1.08) skewX(6deg) rotate(3deg)}}
+@keyframes frameApi{0%{transform:scaleY(.92) scaleX(1.06) skewX(5deg) rotate(2.5deg)}18%{transform:scaleY(1.22) scaleX(.94) skewX(-6deg) rotate(-3.5deg)}38%{transform:scaleY(1.04) scaleX(1.02) skewX(3.5deg) rotate(2deg)}57%{transform:scaleY(1.3) scaleX(.92) skewX(-7deg) rotate(-4deg)}76%{transform:scaleY(.98) scaleX(1.05) skewX(6deg) rotate(3.5deg)}100%{transform:scaleY(.92) scaleX(1.06) skewX(5deg) rotate(2.5deg)}}
 .framed-av .fa-el-buku{left:55.3%;top:-31.1%;width:73.9%;animation:frameFloat 2.6s ease-in-out infinite alternate}
 .framed-av .fa-el-scroll{left:-28.7%;top:48.4%;width:67.7%;animation:frameFloat 3s ease-in-out -.9s infinite alternate-reverse}
 .framed-av .fa-el-buku-kiri{left:-51.1%;top:53.2%;width:103.7%;animation:frameFloat 2.8s ease-in-out -.5s infinite alternate}
 .framed-av .fa-el-buku-kanan{left:47.6%;top:53.2%;width:103.7%;animation:frameFloat 2.5s ease-in-out -1.2s infinite alternate-reverse}
-@keyframes frameFloat{from{transform:translateY(10%) rotate(-5deg)}to{transform:translateY(-10%) rotate(5deg)}}
+@keyframes frameFloat{from{transform:translateY(7%) rotate(-4deg)}to{transform:translateY(-7%) rotate(4deg)}}
 .framed-av.frame-anim-jenius-abadi .fa-el-sayap-kiri{left:-52.1%;top:51.3%;width:113.1%;transform-origin:74% 40%;animation:frameFlapL 1.6s ease-in-out infinite}
 .framed-av.frame-anim-jenius-abadi .fa-el-sayap-kanan{left:39.6%;top:51.1%;width:112.3%;transform-origin:26% 40%;animation:frameFlapR 1.6s ease-in-out infinite}
 .framed-av.frame-anim-mahaguru-iq .fa-el-sayap-kiri{left:-52.4%;top:-51.9%;width:102.9%;transform-origin:71% 65%;animation:frameFlapL 1.75s ease-in-out infinite}
 .framed-av.frame-anim-mahaguru-iq .fa-el-sayap-kanan{left:49.7%;top:-51.6%;width:102.9%;transform-origin:29% 65%;animation:frameFlapR 1.75s ease-in-out infinite}
-@keyframes frameFlapL{0%,100%{transform:rotate(11deg)}35%{transform:rotate(-11deg)}55%{transform:rotate(-7deg)}75%{transform:rotate(4deg)}}
-@keyframes frameFlapR{0%,100%{transform:rotate(-11deg)}35%{transform:rotate(11deg)}55%{transform:rotate(7deg)}75%{transform:rotate(-4deg)}}
+@keyframes frameFlapL{0%,100%{transform:rotate(8deg)}35%{transform:rotate(-8deg)}55%{transform:rotate(-5deg)}75%{transform:rotate(3deg)}}
+@keyframes frameFlapR{0%,100%{transform:rotate(-8deg)}35%{transform:rotate(8deg)}55%{transform:rotate(5deg)}75%{transform:rotate(-3deg)}}
 .framed-av .fa-smoke{position:absolute;left:89%;top:-8%;width:21%;height:21%;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle,rgba(200,170,255,.85),rgba(140,110,255,.35) 55%,transparent 72%);
   opacity:0;animation:frameSmoke 2.7s ease-out infinite}
@@ -1940,7 +1940,7 @@ body.reduce-motion .framed-av[class*="frame-anim-"]::before{animation:none;opaci
 .framed-av .fa-shine::before{content:"";position:absolute;left:0;top:-10%;width:45%;height:120%;
   background:linear-gradient(105deg,transparent,rgba(255,214,90,.75) 35%,rgba(255,250,220,.95) 50%,rgba(255,214,90,.75) 65%,transparent);
   transform:translateX(-130%) rotate(8deg);animation:frameGoldShine 3.4s ease-in-out infinite}
-@keyframes frameGoldShine{0%,55%{transform:translateX(-130%) rotate(8deg)}90%,100%{transform:translateX(330%) rotate(8deg)}}90%,100%{background-position:-60% 0}}
+@keyframes frameGoldShine{0%,55%{transform:translateX(-130%) rotate(8deg)}90%,100%{transform:translateX(330%) rotate(8deg)}}
 .framed-av .fa-spark{position:absolute;width:16%;height:16%;pointer-events:none;opacity:0;
   background:radial-gradient(circle,#fff8d6 0%,rgba(255,215,80,.9) 28%,transparent 62%);
   clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
@@ -1971,8 +1971,10 @@ body.reduce-motion .framed-av .fa-smoke,body.reduce-motion .framed-av .fa-spark{
 .frames-head{font-family:var(--display);font-size:1.3rem;letter-spacing:.05em;text-transform:uppercase;margin:16px 0 2px}
 .frames-intro{font-family:var(--hand);font-size:1rem;color:var(--muted);margin:0 0 4px;line-height:1.3}
 .frame-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
-.frame-card{border:3px solid var(--ink);background:var(--navy);color:#fff;padding:14px 8px 10px;text-align:center;position:relative}
-.frame-card .framed-av{--av:84px;margin:12px 0 8px}
+.frame-card{border:3px solid var(--ink);background:var(--navy);color:#fff;padding:10px 8px 10px;text-align:center;position:relative}
+.frame-card .framed-av{--av:76px;margin:45px 0 44px}
+.frame-card.not-owned .framed-av{opacity:.5}
+.frame-card.not-owned .nm{color:#b9c4d6}
 .frame-card .nm{font-family:var(--display);font-size:1rem;letter-spacing:.03em;line-height:1.1}
 .frame-card .tier{display:inline-block;font-family:var(--display);font-size:.72rem;letter-spacing:.05em;
   background:#37c8e8;color:var(--ink);border:2px solid var(--ink);padding:0 7px;margin-top:4px}
@@ -4099,6 +4101,7 @@ id:{
   frameFree:"Gratis untuk semua akun",frameWinFree:"Gratis di 100x menang battle (kamu: {n}x)",
   frameBought:"Bingkai {name} terbeli dan langsung dipakai!",frameEquipped:"Bingkai {name} dipakai!",
   frameUnlockedWin:"Selamat! Bingkai {name} terbuka gratis karena kamu sudah menang 100x battle!",
+   framesIntroKoleksi:"Bingkai yang kamu punya. Ketuk Pakai untuk mengganti bingkai foto profilmu.",frameSeeShop:"Lihat di Toko",
   profileLoading:"Memuat profil…",profilePhotoAlt:"Foto profil {name}",
   profileNotFound:"Profil pemain ini belum bisa dibuka. Dia mungkin belum membuka game lagi sejak fitur kunjungi profil ada.",
   profileDataUnknown:"Data battle & skin belum tersedia — pemain ini belum membuka game lagi sejak fitur kunjungi profil ada.",
@@ -4406,6 +4409,7 @@ en:{
   frameFree:"Free for every account",frameWinFree:"Free at 100 battle wins (you: {n})",
   frameBought:"{name} frame bought and equipped!",frameEquipped:"{name} frame equipped!",
   frameUnlockedWin:"Congrats! The {name} frame is unlocked for free — 100 battle wins!",
+   framesIntroKoleksi:"Frames you own. Tap Equip to change your profile photo frame.",frameSeeShop:"See in Shop",
   profileLoading:"Loading profile…",profilePhotoAlt:"{name}'s profile photo",
   profileNotFound:"This player's profile can't be opened yet. They may not have opened the game since the visit-profile feature arrived.",
   profileDataUnknown:"Battle & skin data isn't available yet — this player hasn't opened the game since the visit-profile feature arrived.",
@@ -6561,26 +6565,34 @@ function framePriceText(f){
   if(f.gem)parts.push(f.gem+" "+t("gemLabel"));
   return parts.join(" + ");
 }
-function framesSectionHtml(){
+/* Section bingkai dipakai di Toko (mode "shop": beli) dan Koleksi
+   (mode "inventory": pakai; user 2026-12-13 tombol Pakai muncul di
+   menu Koleksi). Di Toko tombol cukup "Beli" — harga sudah ada di
+   keterangan atasnya (user 2026-12-13). Di Koleksi bingkai yang belum
+   dimiliki tampil redup + harga, tombolnya mengarah ke Toko. */
+function framesSectionHtml(mode){
   var cards=FRAMES.map(function(f){
     var owned=account.ownedFrames.indexOf(f.id)>=0;
     var equipped=account.frameId===f.id;
     var price=owned?t("ownedLabel"):framePriceText(f)
       +(account.level<f.level?' • '+t("lockedLevel",{level:f.level}):"")
       +(f.winUnlock&&!owned?'<br>'+t("frameWinFree",{n:account.wins}):"");
-    var btn=equipped
-      ?'<button type="button" class="claim-btn claimed" disabled>'+t("equippedBtn")+'</button>'
-      :owned
-        ?'<button type="button" class="claim-btn" data-act="equip-frame" data-frame="'+f.id+'">'+t("equipBtn")+'</button>'
-        :'<button type="button" class="claim-btn" data-act="buy-frame" data-frame="'+f.id+'">'
-          +t("buyBtn")+' • '+framePriceText(f)+'</button>';
-    return '<div class="frame-card">'+framedAvatarHtml(avatarSrc(),f.id,frameName(f))
+    var btn;
+    if(equipped)
+      btn='<button type="button" class="claim-btn claimed" disabled>'+t("equippedBtn")+'</button>';
+    else if(owned)
+      btn='<button type="button" class="claim-btn" data-act="equip-frame" data-frame="'+f.id+'">'+t("equipBtn")+'</button>';
+    else if(mode==="inventory")
+      btn='<button type="button" class="claim-btn" data-act="open" data-target="shop">'+t("frameSeeShop")+'</button>';
+    else
+      btn='<button type="button" class="claim-btn" data-act="buy-frame" data-frame="'+f.id+'">'+t("buyBtn")+'</button>';
+    return '<div class="frame-card'+(owned?"":" not-owned")+'">'+framedAvatarHtml(avatarSrc(),f.id,frameName(f))
       +'<div class="nm">'+esc(frameName(f))+'</div>'
       +'<span class="tier">'+esc(f.tier)+'</span>'
       +'<div class="price">'+price+'</div>'+btn+'</div>';
   }).join("");
   return '<div class="frames-head">'+esc(t("framesTitle"))+'</div>'
-    +'<p class="frames-intro">'+esc(t("framesIntro"))+'</p>'
+    +'<p class="frames-intro">'+esc(t(mode==="inventory"?"framesIntroKoleksi":"framesIntro"))+'</p>'
     +'<div class="frame-grid">'+cards+'</div>';
 }
 function buySkin(id){
@@ -7028,6 +7040,7 @@ function inventoryHtml(){
   return '<p>'+t("inventoryIntro")+'</p>'
     +(owned.length?"":'<p><strong>'+t("noOwnedSkin")+'</strong></p>')
     +'<div class="skin-grid">'+owned.map(function(sk){return skinCardHtml(sk,"inventory");}).join("")+defaults+'</div>'
+    +framesSectionHtml("inventory")
     +sheetNavHtml(["shop","convert","account"]);
 }
 /* ---------- preview full body + cerita karakter ----------
