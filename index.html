@@ -2176,7 +2176,7 @@ button.lb-row{width:100%;text-align:left;cursor:pointer;font-family:var(--displa
     <div class="logo-sub" data-i18n="logoSub">Pikir Cepat, Jawab Tepat!</div>
   </div>
   <nav class="home-menu" data-i18n-aria="menuAria" aria-label="Menu utama">
-    <button type="button" class="menu-btn play" id="btn-play" data-i18n-aria="playAria" aria-label="Main — pilih karakter"><span class="menu-in">
+    <button type="button" class="menu-btn play" id="btn-play" data-i18n-aria="playAria" aria-label="Main — pilih mode"><span class="menu-in">
       <svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#141414" stroke-width="2.4" stroke-linejoin="round"><path class="sword sword-r" d="M41 5 L35 7 L17 27 L23 31 L43 11 Z" fill="#e8f1fb"/><path class="sword sword-l" d="M7 5 L13 7 L31 27 L25 31 L5 11 Z" fill="#ffffff"/><path d="M26 34 L34 26" stroke="#ffb400" stroke-width="5" stroke-linecap="round"/><path d="M22 34 L14 26" stroke="#ffb400" stroke-width="5" stroke-linecap="round"/><path d="M31 29 L38 36" stroke="#8a4b16" stroke-width="4.4" stroke-linecap="round"/><path d="M17 29 L10 36" stroke="#8a4b16" stroke-width="4.4" stroke-linecap="round"/><circle cx="40" cy="38" r="3.6" fill="#ffd60a"/><circle cx="8" cy="38" r="3.6" fill="#ffd60a"/></g><path class="sword-spark" d="M24 2 l1.8 4.7 L30.5 8.5 l-4.7 1.8 L24 15 l-1.8 -4.7 L17.5 8.5 l4.7 -1.8 Z" fill="#ffd60a" stroke="#141414" stroke-width="1.6" stroke-linejoin="round"/></svg>
       <span data-i18n="menuPlay">MAIN</span></span></button>
     <button type="button" class="menu-btn shop" data-sheet="shop"><span class="menu-in">
@@ -2220,17 +2220,17 @@ button.lb-row{width:100%;text-align:left;cursor:pointer;font-family:var(--displa
 
 <!-- 1: Karakter Pemain 1 -->
 <section class="page" id="page-char1">
-  <div class="topbar"><span class="brand"><span class="brand-iq">IQ</span> BATTLE</span><span class="step" data-i18n="step1">Langkah 1 dari 4</span></div>
+  <div class="topbar"><span class="brand"><span class="brand-iq">IQ</span> BATTLE</span><span class="step" data-i18n="step2">Langkah 2 dari 4</span></div>
   <h2 class="title" data-i18n="charTitle">Pilih Karakter</h2>
   <p class="sub" data-i18n="charSub1">Pemain 1, pilih karaktermu.</p>
   <div class="grid chars" id="char-grid-0" role="group" data-i18n-aria="charGridAria1" aria-label="Pilih karakter pemain 1"></div>
   <div class="char-detail" id="char-detail-0"></div>
-  <div class="nav"><button type="button" class="btn-back" id="back-char1" data-i18n="homeBtn">Beranda</button><button type="button" class="btn-next" id="next-char1"><span data-i18n="nextBtn">Lanjut</span></button></div>
+  <div class="nav"><button type="button" class="btn-back" id="back-char1" data-i18n="backBtn">Kembali</button><button type="button" class="btn-next" id="next-char1"><span data-i18n="nextBtn">Lanjut</span></button></div>
 </section>
 
 <!-- 2: Mode -->
 <section class="page" id="page-mode">
-  <div class="topbar"><span class="brand"><span class="brand-iq">IQ</span> BATTLE</span><span class="step" data-i18n="step2">Langkah 2 dari 4</span></div>
+  <div class="topbar"><span class="brand"><span class="brand-iq">IQ</span> BATTLE</span><span class="step" data-i18n="step1">Langkah 1 dari 4</span></div>
   <h2 class="title" data-i18n="modeTitle">Pilih Mode</h2>
   <p class="sub" data-i18n="modeSub">Lawan bot, atau mabar berdua di satu HP?</p>
   <div class="menu-layout">
@@ -2242,14 +2242,14 @@ button.lb-row{width:100%;text-align:left;cursor:pointer;font-family:var(--displa
     </div></div>
   </div>
   <div class="nav">
-    <button type="button" class="btn-back" id="back-mode"><span data-i18n="backBtn">Kembali</span></button>
+    <button type="button" class="btn-back" id="back-mode"><span data-i18n="homeBtn">Beranda</span></button>
     <button type="button" class="btn-next" id="next-mode"><span data-i18n="nextBtn">Lanjut</span></button>
   </div>
 </section>
 
 <!-- 2b: Mabar Online — Cari Lawan (random) / Lawan Teman (undang) -->
 <section class="page" id="page-online">
-  <div class="topbar"><span class="brand"><span class="brand-iq">IQ</span> BATTLE</span><span class="step" data-i18n="step3">Langkah 3 dari 4</span></div>
+  <div class="topbar"><span class="brand"><span class="brand-iq">IQ</span> BATTLE</span><span class="step" data-i18n="step2">Langkah 2 dari 4</span></div>
   <h2 class="title" data-i18n="onlineTitle">Mabar Online</h2>
   <p class="sub" id="online-sub"></p>
   <div class="online-actions" role="group" data-i18n-aria="onlineGroupAria" aria-label="Mabar online">
@@ -3663,7 +3663,7 @@ id:{
   homeAria:"Beranda IQ Battle",heroAlt:"Julientius setengah badan berambut panjang hitam dan kemeja coklat menunjuk ke depan",
   avatarAlt:"Foto profil Julientius",xpAria:"XP level {level}",settingsAria:"Pengaturan",langAria:"Bahasa",
   logoAria:"IQ Battle — Pikir Cepat, Jawab Tepat!",logoSub:"Pikir Cepat, Jawab Tepat!",
-  menuAria:"Menu utama",playAria:"Main — pilih karakter",menuPlay:"MAIN",menuShop:"TOKO",menuLeaderboard:"PERINGKAT",
+  menuAria:"Menu utama",playAria:"Main — pilih mode",menuPlay:"MAIN",menuShop:"TOKO",menuLeaderboard:"PERINGKAT",
   menuDaily:"MISI HARIAN",menuRewards:"HADIAH",menuEvent:"EVENT",
   loginAria:"Login Harian — Hadiah Gratis!",login1:"LOGIN HARIAN",login2:"HADIAH GRATIS!",
   ready1:"KAMU",ready2:"SIAP?",closeAria:"Tutup",
@@ -3959,7 +3959,7 @@ en:{
   homeAria:"IQ Battle Home",heroAlt:"Julientius from the waist up, long black hair and a brown shirt, pointing forward",
   avatarAlt:"Julientius profile photo",xpAria:"Level {level} XP",settingsAria:"Settings",langAria:"Language",
   logoAria:"IQ Battle — Think Fast, Answer Right!",logoSub:"Think Fast, Answer Right!",
-  menuAria:"Main menu",playAria:"Play — choose your character",menuPlay:"PLAY",menuShop:"SHOP",menuLeaderboard:"LEADERBOARD",
+  menuAria:"Main menu",playAria:"Play — choose a mode",menuPlay:"PLAY",menuShop:"SHOP",menuLeaderboard:"LEADERBOARD",
   menuDaily:"DAILY MISSION",menuRewards:"REWARDS",menuEvent:"EVENT",
   loginAria:"Daily Login — Get Free Rewards!",login1:"LOGIN DAILY",login2:"GET FREE REWARDS!",
   ready1:"ARE YOU",ready2:"READY?",closeAria:"Close",
@@ -8359,8 +8359,8 @@ function renderSubjectPage(){
 }
 function enterSubjectFresh(){
   setup.votes=[null,null];setup.voteTurn=0;setup.banned=[];
-  /* Tanpa pilih level, lawan bot alurnya 3 langkah (karakter ->
-     mode -> mapel); duo tetap 4 (ada pilih karakter P2). */
+  /* Tanpa pilih level, lawan bot alurnya 3 langkah (mode ->
+     karakter -> mapel); duo tetap 4 (ada pilih karakter P2). */
   var stepKey=setup.mode==="bot"?"step3":"step4";
   ["page-subject","page-tie","page-ban","page-picked"].forEach(function(pid){
     var st=document.querySelector("#"+pid+" .step");
@@ -8525,11 +8525,11 @@ function bindHome(){
     /* Preload musik battle selama layar persiapan, biar crossfade
        mulus begitu battle mulai. */
     try{loadMusic("battle");}catch(e){}
-    if(!motionOn){showPage("page-char1");return;}
+    if(!motionOn){showPage("page-mode");return;}
     this.dataset.busy="1";
     var btn=this,r=btn.getBoundingClientRect();
     spawnSpeedLines();spawnBoom(r.left+r.width/2,r.top+r.height/2,"GO!");spawnFlash();shakeScreen();
-    setTimeout(function(){delete btn.dataset.busy;showPage("page-char1");},480);
+    setTimeout(function(){delete btn.dataset.busy;showPage("page-mode");},480);
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-sheet]"),function(btn){
     btn.addEventListener("click",function(){
@@ -8545,26 +8545,33 @@ function bindHome(){
 }
 function bindSetup(){
   bindChoice(".mode-opt","data-mode",function(v){setup.mode=v;});
-  $("back-char1").addEventListener("click",function(){renderHome();showPage("page-home");setMusic("home");});
-  $("next-char1").addEventListener("click",function(){showPage("page-mode");});
-  $("back-mode").addEventListener("click",function(){showPage("page-char1");});
+  /* Urutan (user 2026-12-12): MAIN -> pilih MODE dulu, baru karakter,
+     baru mapel (bot/duo). Online tidak berubah: mode online -> menu
+     cari/undang teman -> pilih karakter di room -> main. */
+  $("back-mode").addEventListener("click",function(){renderHome();showPage("page-home");setMusic("home");});
   $("next-mode").addEventListener("click",function(){
     if(isSuspended()){showSuspendedNotice();return;}
     /* Mabar Online langsung ke halaman cari lawan — TIDAK lewat
-       pilih mapel dulu. Mapel diputuskan di room setelah lawan
-       ketemu (siswa vs siswa pilih di room, ada publik -> umum). */
+       pilih karakter/mapel dulu. Karakter dipilih di room, mapel
+       diputuskan di room setelah lawan ketemu (siswa vs siswa pilih
+       di room, ada publik -> umum). */
     if(setup.mode==="online"){showPage("page-online");return;}
-    /* Lawan bot TIDAK pilih level lagi: bot selalu Genius (tapi
-       tetap bisa salah), jadi langsung ke pilih mapel. */
-    if(setup.mode==="bot"){enterSubjectFresh();return;}
-    showPage("page-char2");
+    showPage("page-char1");
   });
-  $("back-char2").addEventListener("click",function(){showPage("page-mode");});
+  $("back-char1").addEventListener("click",function(){showPage("page-mode");});
+  $("next-char1").addEventListener("click",function(){
+    if(setup.mode==="online"){showPage("page-online");return;}
+    if(setup.mode==="duo"){showPage("page-char2");return;}
+    /* Lawan bot TIDAK pilih level lagi: bot selalu Genius (tapi
+       tetap bisa salah), jadi habis karakter langsung pilih mapel. */
+    enterSubjectFresh();
+  });
+  $("back-char2").addEventListener("click",function(){showPage("page-char1");});
   $("next-char2").addEventListener("click",function(){enterSubjectFresh();});
   $("back-subject").addEventListener("click",function(){
     if(setup.mode==="duo"&&setup.voteTurn===1){setup.voteTurn=0;renderSubjectPage();}
     else if(setup.mode==="online")showPage("page-mode");
-    else showPage(setup.mode==="duo"?"page-char2":"page-mode");
+    else showPage(setup.mode==="duo"?"page-char2":"page-char1");
   });
   $("next-subject").addEventListener("click",function(){
     if(setup.mode==="bot"){startMatch();return;}
