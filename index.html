@@ -1939,7 +1939,7 @@ body.reduce-motion #page-toko .visual-light,body.reduce-motion #page-toko .visua
 .searching-dots::after{content:"";animation:searchDots 1.2s steps(4) infinite}
 @keyframes searchDots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 body.reduce-motion .searching-dots::after{animation:none;content:"..."}
-.invite-overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+.invite-overlay{position:fixed;inset:0;z-index:68;display:flex;align-items:center;justify-content:center;
   background:rgba(10,18,40,.55);padding:18px}
 .invite-panel{width:min(100%,380px);background:#fff;border:4px solid var(--ink);border-radius:18px;
   box-shadow:7px 7px 0 rgba(20,20,20,.5);padding:18px;text-align:center}
@@ -1947,6 +1947,73 @@ body.reduce-motion .searching-dots::after{animation:none;content:"..."}
 .invite-title{font-family:var(--display);font-size:1.6rem;letter-spacing:.04em;line-height:1.15;margin:10px 0 4px}
 .invite-sub{font-family:var(--hand);font-size:1.05rem;color:var(--muted);margin:0 0 14px}
 .invite-btns{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+/* ===== chat 1:1 antar teman (sheet bawah + toast notifikasi) =====
+   Overlay fixed supaya bisa dibuka dari toast di halaman mana pun,
+   bukan cuma beranda. Scroll HANYA di area pesan; halaman tetap
+   tanpa scroll. */
+.chat-overlay{position:fixed;inset:0;z-index:66;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(10,18,40,.55)}
+.chat-panel{width:min(100%,430px);height:min(88dvh,680px);display:flex;flex-direction:column;
+  background:#fff;border:4px solid var(--ink);border-bottom:none;border-radius:18px 18px 0 0;
+  box-shadow:0 -6px 0 rgba(20,20,20,.35);padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.chat-head{display:flex;align-items:center;gap:10px}
+.chat-head img{width:46px;height:46px;object-fit:cover;border:3px solid var(--ink);background:#a8d8ff;flex:none}
+.chat-head-meta{flex:1;min-width:0}
+.chat-title{font-family:var(--display);font-size:1.35rem;letter-spacing:.04em;line-height:1.1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-status{font-family:var(--hand);font-size:.95rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.chat-invite-btn{flex:none;background:var(--green);color:#fff;border:3px solid var(--ink);border-radius:10px;
+  padding:8px 12px;font-family:var(--display);font-size:1.05rem;letter-spacing:.04em;box-shadow:3px 3px 0 var(--ink)}
+.chat-invite-btn:disabled{opacity:.55;box-shadow:none}
+.chat-close{width:40px;height:40px;min-height:40px;background:var(--red);color:#fff;border:3px solid var(--ink);
+  font-family:var(--display);font-size:1.05rem;box-shadow:3px 3px 0 var(--ink);flex:none}
+.chat-msgs{flex:1;min-height:0;overflow-y:auto;margin-top:10px;padding:4px 2px;
+  display:flex;flex-direction:column;gap:8px;background:#fdf6e3;border:3px solid var(--ink);border-radius:12px}
+.chat-empty{margin:auto 14px;text-align:center;font-family:var(--hand);font-size:1.05rem;color:var(--muted)}
+.chat-bubble{max-width:78%;padding:8px 11px;border:2.5px solid var(--ink);border-radius:13px;
+  font-family:var(--hand);font-size:1.05rem;line-height:1.35;box-shadow:2.5px 2.5px 0 rgba(20,20,20,.35);
+  word-wrap:break-word;overflow-wrap:anywhere;white-space:pre-wrap}
+.chat-bubble.me{align-self:flex-end;background:var(--yellow);border-bottom-right-radius:4px}
+.chat-bubble.them{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.chat-time{display:block;font-size:.78rem;color:var(--muted);margin-top:3px;text-align:right}
+.chat-note{margin:8px 2px 0;font-family:var(--hand);font-size:1rem;color:var(--red-dark)}
+.chat-input-row{display:flex;gap:8px;margin-top:10px}
+.chat-input-row input{flex:1;min-width:0;min-height:48px;border:3px solid var(--ink);border-radius:10px;
+  padding:8px 11px;font-size:16px;background:#fff;color:var(--ink);font-family:var(--hand)}
+.chat-send-btn{flex:none;background:var(--green);color:#fff;border:3px solid var(--ink);border-radius:10px;
+  padding:8px 16px;font-family:var(--display);font-size:1.15rem;letter-spacing:.04em;box-shadow:3px 3px 0 var(--ink)}
+.chat-send-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+/* Tombol 💬 di baris teman + badge unread-nya */
+.friend-act.chat-act{position:relative;padding:7px 9px;font-size:1.05rem;line-height:1}
+.chat-unread-badge{position:absolute;top:-9px;right:-9px;min-width:22px;height:22px;padding:0 5px;
+  border-radius:999px;background:var(--red);color:#fff;border:2.5px solid var(--ink);
+  display:grid;place-items:center;font-family:var(--display);font-size:.85rem;line-height:1;z-index:2}
+/* Baris percakapan di bagian Pesan panel Teman */
+.conv-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:3px solid var(--ink);
+  border-radius:12px;padding:8px 10px;margin-top:9px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+.conv-row img{width:44px;height:44px;object-fit:cover;border:2.5px solid var(--ink);background:#a8d8ff;flex:none}
+.conv-meta{flex:1;min-width:0}
+.conv-name{font-family:var(--display);font-size:1.12rem;letter-spacing:.04em;line-height:1.1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.conv-snip{font-family:var(--hand);font-size:.95rem;color:var(--muted);display:block;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.conv-time{font-family:var(--hand);font-size:.85rem;color:var(--muted)}
+.conv-unread{min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--red);color:#fff;
+  border:2.5px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-size:.9rem;line-height:1}
+/* Toast pesan masuk: kartu komik di atas, ketuk = buka chat-nya */
+.chat-toast{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 8px);left:50%;transform:translateX(-50%);
+  z-index:67;width:min(92vw,380px);display:flex;align-items:center;gap:10px;text-align:left;
+  background:#fff;border:3.5px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 rgba(20,20,20,.5);
+  padding:10px 12px;cursor:pointer;font:inherit;color:inherit;animation:chatToastIn .25s ease}
+.chat-toast img{width:42px;height:42px;object-fit:cover;border:2.5px solid var(--ink);background:#a8d8ff;flex:none}
+.chat-toast-meta{flex:1;min-width:0}
+.chat-toast-name{font-family:var(--display);font-size:1.15rem;letter-spacing:.04em;line-height:1.1;display:block;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-toast-text{font-family:var(--hand);font-size:1rem;color:var(--muted);display:block;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-toast-icon{font-size:1.3rem;flex:none}
+@keyframes chatToastIn{from{transform:translate(-50%,-16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 /* ===== peringatan hukuman keluar battle =====
    Dipakai dua arah: (1) peringatan sebelum keluar dari battle
    (online = akun ditahan, bot = -50 Coin, 2P aman), (2) pemberitahuan
@@ -2414,6 +2481,29 @@ button.lb-row{width:100%;text-align:left;cursor:pointer;font-family:var(--displa
 <div class="invite-overlay hidden" id="invite-overlay" role="dialog" aria-modal="true" aria-labelledby="invite-title">
   <div class="invite-panel" id="invite-panel"></div>
 </div>
+<!-- Chat 1:1 antar teman: sheet bawah, area pesan scroll internal.
+     Input + tombol statis (tidak dirender ulang) supaya fokus dan
+     teks yang sedang diketik tidak hilang saat pesan baru masuk. -->
+<div class="chat-overlay hidden" id="chat-overlay" role="dialog" aria-modal="true" aria-labelledby="chat-title">
+  <div class="chat-panel">
+    <div class="chat-head">
+      <img id="chat-avatar" alt="">
+      <div class="chat-head-meta">
+        <div class="chat-title" id="chat-title"></div>
+        <div class="chat-status" id="chat-status"></div>
+      </div>
+      <button type="button" class="chat-invite-btn" id="chat-invite">Ajak Mabar</button>
+      <button type="button" class="chat-close" id="chat-close" data-i18n-aria="closeAria" aria-label="Tutup">✕</button>
+    </div>
+    <div class="chat-msgs" id="chat-msgs"></div>
+    <p class="chat-note hidden" id="chat-note"></p>
+    <div class="chat-input-row">
+      <input id="chat-input" maxlength="300" autocomplete="off" placeholder="Ketik pesan…" aria-label="Ketik pesan">
+      <button type="button" class="chat-send-btn" id="chat-send">Kirim</button>
+    </div>
+  </div>
+</div>
+<button type="button" class="chat-toast hidden" id="chat-toast"></button>
 <div class="profile-overlay hidden" id="profile-overlay" role="dialog" aria-modal="true" aria-labelledby="profile-view-name">
   <div class="profile-panel" id="profile-panel"></div>
 </div>
@@ -3854,7 +3944,15 @@ id:{
   profileLoading:"Memuat profil…",profilePhotoAlt:"Foto profil {name}",
   profileNotFound:"Profil pemain ini belum bisa dibuka. Dia mungkin belum membuka game lagi sejak fitur kunjungi profil ada.",
   profileDataUnknown:"Data battle & skin belum tersedia — pemain ini belum membuka game lagi sejak fitur kunjungi profil ada.",
-  lbViewHint:"Ketuk nama pemain untuk mengintip profilnya."
+  lbViewHint:"Ketuk nama pemain untuk mengintip profilnya.",
+  chatAria:"Chat dengan {name}",messagesTitle:"Pesan",
+  noMessages:"Belum ada pesan. Ketuk tombol 💬 di daftar teman buat mulai chat.",
+  chatPlaceholder:"Ketik pesan…",chatSend:"Kirim",chatInvite:"Ajak Mabar",
+  chatEmpty:"Belum ada pesan di sini. Sapa {name} dulu yuk!",
+  chatBlocked:"Pesan mengandung kata yang tidak boleh dipakai. Ubah dulu ya.",
+  chatSendFail:"Pesan belum bisa dikirim. Cek koneksi internet, lalu coba lagi ya.",
+  chatUnavailable:"Chat belum bisa dipakai sekarang. Coba lagi nanti ya.",
+  chatYou:"Kamu"
 },
 en:{
   loadingAria:"Loading IQ Battle",loadBarAria:"Loading game",loadingSub:"A comic-style battle of brains",
@@ -4143,7 +4241,15 @@ en:{
   profileLoading:"Loading profile…",profilePhotoAlt:"{name}'s profile photo",
   profileNotFound:"This player's profile can't be opened yet. They may not have opened the game since the visit-profile feature arrived.",
   profileDataUnknown:"Battle & skin data isn't available yet — this player hasn't opened the game since the visit-profile feature arrived.",
-  lbViewHint:"Tap a player's name to peek at their profile."
+  lbViewHint:"Tap a player's name to peek at their profile.",
+  chatAria:"Chat with {name}",messagesTitle:"Messages",
+  noMessages:"No messages yet. Tap the 💬 button in your friends list to start chatting.",
+  chatPlaceholder:"Type a message…",chatSend:"Send",chatInvite:"Invite",
+  chatEmpty:"No messages here yet. Say hi to {name}!",
+  chatBlocked:"That message contains a blocked word. Please rephrase it.",
+  chatSendFail:"Message couldn't be sent. Check your connection and try again.",
+  chatUnavailable:"Chat isn't available right now. Try again later.",
+  chatYou:"You"
 }};
 function t(key,vars){
   var str=(I18N[lang]&&I18N[lang][key])||I18N.id[key]||key;
@@ -4200,6 +4306,7 @@ function applyLanguage(){
   if(lastReward)renderResultReward();
   if(typeof renderPlayerProfile==="function"
     &&!$("profile-overlay").classList.contains("hidden"))renderPlayerProfile();
+  if(typeof refreshChatTexts==="function")refreshChatTexts();
   if(currentSheet&&!$("home-sheet").classList.contains("hidden"))openSheet(currentSheet,true);
 }
 function setLanguage(next){
@@ -9504,6 +9611,7 @@ function attachPresenceListener(){
     if(!$("friends-panel").classList.contains("hidden"))renderFriendsPanel();
     if($("page-online").classList.contains("active")&&onlineView==="friend")
       renderOnlineFriendList();
+    if(chatOpenKey)renderChatHeader();
   },function(){onlineFail();});
 }
 function detachAccountListeners(){
@@ -9516,11 +9624,17 @@ function detachAccountListeners(){
    perangkat mana pun akun itu login. */
 function attachAccountListeners(key){
   detachAccountListeners();
-  function listen(path,handler){
+  function listen(path,handler,onErr){
     var ref=fb.db.ref(path);
     var fn=function(snap){if(fb.accountKey===key)handler(snap);};
-    ref.on("value",fn,function(){
-      if(fb.accountKey===key&&!fb.claimBlocked)onlineFail();});
+    ref.on("value",fn,function(err){
+      if(fb.accountKey!==key)return;
+      /* onErr khusus (chat): node yang rules-nya belum ada di live
+         kena permission-denied — itu TIDAK boleh onlineFail, karena
+         onlineFail mematikan presence/teman/undangan juga. Fitur
+         itu saja yang menampilkan pesan jujur. */
+      if(onErr){onErr(err);return;}
+      if(!fb.claimBlocked)onlineFail();});
     fb.accountListeners.push({ref:ref,fn:fn});
   }
   listen("friends/"+key,function(snap){
@@ -9540,6 +9654,17 @@ function attachAccountListeners(key){
   });
   listen("matchFound/"+key,function(snap){
     handleMatchFound(snap.val());
+  });
+  /* Chat 1:1: seluruh inbox akun ini (thread per lawan bicara).
+     Error-nya ditangani sendiri — rules node inbox belum tentu
+     sudah ditempel di console, dan permission-denied di sini
+     tidak boleh mematikan online lain (lihat listen onErr). */
+  listen("inbox/"+key,function(snap){
+    handleInbox(snap.val()||{});
+  },function(){
+    chatError=true;
+    if(chatOpenKey)showChatNote(t("chatUnavailable"));
+    if(!$("friends-panel").classList.contains("hidden"))renderFriendsPanel();
   });
 }
 /* Pantau klaim akun ini: kalau perangkat lain melepas klaimnya
@@ -9562,7 +9687,7 @@ function watchClaim(key){
       if(fb.claimed||!fb.claimBlocked){
         fb.claimed=false;fb.claimBlocked=true;
         detachAccountListeners();
-        friendsMap={};friendRequestsMap={};updateFriendsBadge();
+        friendsMap={};friendRequestsMap={};resetChatState();updateFriendsBadge();
         updateOnlineCounter();refreshOnlineUi();
       }
     }
@@ -9585,6 +9710,7 @@ function claimAccount(){
   if(switching){
     detachAccountListeners();
     friendsMap={};friendRequestsMap={};sentFriendRequests={};
+    resetChatState();
     updateFriendsBadge();
   }
   fb.claiming=true;
@@ -9987,7 +10113,7 @@ function onlineOnLogin(){
 }
 function onlineOnLogout(){
   cancelSearch();cancelInviteWait(true);closeFriendsPanel();hideInvitePopup();
-  lastProfileExtrasSig="";closePlayerProfile();
+  lastProfileExtrasSig="";closePlayerProfile();resetChatState();
   if(fb.accountKey)releaseClaim(fb.accountKey,fb.claimed);
   friendsMap={};friendRequestsMap={};sentFriendRequests={};
   updateFriendsBadge();updateOnlineCounter();
@@ -10289,7 +10415,7 @@ function enterOnlineRoom(roomId,room){
   if(myCharIdx>=0)setup.chars[0]=myCharIdx;
   setup.mode="online";
   onlineStatusMsg=null;
-  closeFriendsPanel();hideInvitePopup();
+  closeFriendsPanel();hideInvitePopup();closeChat();hideChatToast();
   if(queueRef){queueRef.remove().catch(function(){});queueRef=null;}
   activeRoomId=roomId;
   var myLeftRef=fb.db.ref("rooms/"+roomId+"/players/"+fb.accountKey+"/left");
@@ -10670,6 +10796,9 @@ function maybeHostStartBattle(data){
 function startOnlineBattleFromLobby(data){
   if(lobbyStarted||!lobbyRoomId||!lobbyOppKey)return;
   lobbyStarted=true;
+  /* Chat yang dibuka dari toast selama di lobby tidak boleh
+     menutupi battle yang baru mulai. */
+  closeChat();hideChatToast();
   var roomId=lobbyRoomId,oppKey=lobbyOppKey;
   var opp=cleanPlayerInfo(data.players[oppKey],oppKey);
   var mine=data.players[fb.accountKey]||{};
@@ -10733,6 +10862,7 @@ function onlineLeaveBattle(){
 function sendInvite(friendKey,friendInfo){
   if(!onlineReady()){
     onlineStatusMsg={key:onlineStatusKey(),vars:{}};
+    closeChat();hideChatToast();
     setup.mode="online";showPage("page-online");return;
   }
   cancelSearch();cancelInviteWait(true);
@@ -10774,7 +10904,7 @@ function sendInvite(friendKey,friendInfo){
     if($("page-online").classList.contains("active"))renderOnlinePage();
   },30000);
   setup.mode="online";onlineView="friend";
-  closeFriendsPanel();
+  closeFriendsPanel();closeChat();hideChatToast();
   showPage("page-online");
 }
 function cancelInviteWait(silent){
@@ -10859,7 +10989,9 @@ function declineInvite(){
 function updateFriendsBadge(){
   var badge=$("friends-badge");
   if(!badge)return;
-  var n=Object.keys(friendRequestsMap).length+(currentInvite?1:0);
+  /* Total: permintaan teman + undangan battle + pesan chat belum
+     dibaca (hanya dari teman — lihat totalChatUnread). */
+  var n=Object.keys(friendRequestsMap).length+(currentInvite?1:0)+totalChatUnread();
   badge.textContent=n>9?"9+":String(n);
   badge.classList.toggle("hidden",n<=0);
 }
@@ -10994,6 +11126,15 @@ function renderFriendsPanel(){
         return friendRowHtml(fromKey,req,action);
       }).join("");
     }
+    /* Bagian Pesan: percakapan chat yang sudah ada (siapa pun yang
+       pernah kirim/terima), terbaru di atas. Ketuk = buka chat. */
+    html+='<div class="friends-req-title">'+esc(t("messagesTitle"))+'</div>';
+    if(chatError)html+='<p class="friends-note">'+esc(t("chatUnavailable"))+'</p>';
+    else{
+      var convs=chatConversations();
+      if(!convs.length)html+='<p class="friends-empty">'+esc(t("noMessages"))+'</p>';
+      else html+=convs.map(function(cv){return convRowHtml(cv);}).join("");
+    }
   }else if(friendsView==="search"){
     html='<button type="button" class="btn-alt friends-back" id="friends-back">'+esc(t("backBtn"))+'</button>'
       +'<p class="friends-note" style="margin-top:0">'+esc(t("searchHint"))+'</p>'
@@ -11007,7 +11148,10 @@ function renderFriendsPanel(){
       else html+=friendSearchResults.map(function(entry){
         var action;
         if(friendsMap[entry.key])
-          action='<button type="button" class="friend-act" disabled>'+esc(t("alreadyFriend"))+'</button>';
+          /* Sudah teman: boleh chat (💬). Non-teman tidak dapat
+             tombol chat — chat hanya antar teman. */
+          action=chatButtonHtml(entry.key,entry.nama)
+            +'<button type="button" class="friend-act" disabled>'+esc(t("alreadyFriend"))+'</button>';
         else if(sentFriendRequests[entry.key])
           action='<button type="button" class="friend-act" disabled>'+esc(t("requestSent"))+'</button>';
         else
@@ -11021,7 +11165,8 @@ function renderFriendsPanel(){
     if(!keys.length)html+='<p class="friends-empty">'+esc(t("noFriends"))+'</p>';
     else html+=keys.map(function(key){
       var online=!!presenceMap[key];
-      var action='<button type="button" class="friend-act go" data-invite-key="'+esc(key)+'"'
+      var action=chatButtonHtml(key,(friendsMap[key]||{}).nama||"")
+        +'<button type="button" class="friend-act go" data-invite-key="'+esc(key)+'"'
         +(online?"":" disabled")+'>'+esc(t("inviteBattle"))+'</button>';
       return friendRowHtml(key,friendsMap[key],action);
     }).join("");
@@ -11161,8 +11306,323 @@ function declineFriendRequest(fromKey){
   if(!fb.db||!fb.accountKey)return;
   fb.db.ref("friendRequests/"+fb.accountKey+"/"+fromKey).remove().catch(function(){});
 }
+/* ---------- chat 1:1 antar teman ----------
+   Node Firebase: inbox/{ownerKey}/{otherKey}/{pushId}
+   = {text,ts,fromKey,fromName,mine?,toName?}. Kirim = dua tulisan:
+   ke inbox penerima + salinan mine:true ke inbox sendiri, jadi
+   thread tiap sisi utuh di inbox/{myKey}/{friendKey}. Satu listener
+   inbox/{myKey} menggerakkan unread, badge, toast, daftar
+   percakapan, dan thread yang sedang dibuka.
+   Chat hanya dimulai dari tombol 💬 baris teman; percakapan yang
+   sudah ada (termasuk dari non-teman) tetap bisa dibuka dari
+   bagian Pesan, tapi unread non-teman tidak dihitung di badge
+   dan tidak memunculkan toast (anti-spam orang asing). */
+var inboxMap={},chatError=false,chatOpenKey=null,chatLastSentAt=0,
+  chatToastTimer=null,chatToastKey=null,chatSeenIds=null;
+function chatLastReadMap(){
+  try{
+    var raw=window.localStorage.getItem("iq-battle-chat-read-v1:"+(fb.accountKey||""));
+    var obj=raw?JSON.parse(raw):null;
+    return obj&&typeof obj==="object"?obj:{};
+  }catch(e){return {};}
+}
+function threadMessages(otherKey){
+  var thread=(inboxMap&&inboxMap[otherKey])||{};
+  return Object.keys(thread).map(function(id){
+    var m=thread[id]||{};
+    return {id:id,text:String(m.text||""),ts:typeof m.ts==="number"?m.ts:0,
+      fromKey:m.fromKey||"",fromName:String(m.fromName||""),
+      toName:String(m.toName||""),mine:!!m.mine};
+  }).filter(function(m){
+    /* Hanya pesan dari lawan bicara thread ini atau dari saya —
+       tulisan pihak ketiga yang nyasar ke thread ini tidak tampil. */
+    return m.text&&(m.fromKey===otherKey||m.fromKey===fb.accountKey);
+  }).sort(function(a,b){
+    return a.ts-b.ts||(a.id<b.id?-1:a.id>b.id?1:0);
+  });
+}
+function isChatIncoming(m,otherKey){return !m.mine&&m.fromKey===otherKey;}
+function chatUnreadFor(otherKey){
+  var read=chatLastReadMap()[otherKey]||0;
+  return threadMessages(otherKey).filter(function(m){
+    return isChatIncoming(m,otherKey)&&m.ts>read;
+  }).length;
+}
+function totalChatUnread(){
+  /* Hanya teman yang dihitung: pesan orang asing tidak boleh
+     membuat badge nyangkut. Percakapannya tetap ada di daftar. */
+  var total=0;
+  Object.keys(friendsMap).forEach(function(key){total+=chatUnreadFor(key);});
+  return total;
+}
+function markChatRead(otherKey){
+  var msgs=threadMessages(otherKey);
+  if(!msgs.length)return;
+  var maxTs=msgs[msgs.length-1].ts;
+  var map=chatLastReadMap();
+  if((map[otherKey]||0)>=maxTs)return;
+  map[otherKey]=maxTs;
+  try{window.localStorage.setItem(
+    "iq-battle-chat-read-v1:"+(fb.accountKey||""),JSON.stringify(map));}catch(e){}
+}
+function chatNameFor(key){
+  var presence=presenceMap[key],info=friendsMap[key];
+  if(presence&&presence.nama)return presence.nama;
+  if(info&&info.nama)return info.nama;
+  var msgs=threadMessages(key),i;
+  for(i=msgs.length-1;i>=0;i--)
+    if(isChatIncoming(msgs[i],key)&&msgs[i].fromName)return msgs[i].fromName;
+  for(i=msgs.length-1;i>=0;i--)
+    if(msgs[i].mine&&msgs[i].toName)return msgs[i].toName;
+  var parts=String(key||"").split(":");
+  return parts[parts.length-1]||"";
+}
+function chatAvatarFor(key){
+  var presence=presenceMap[key],info=friendsMap[key]||{};
+  var photo=validAvatarSrc(directoryAvatarMap[key])||validAvatarSrc(info.avatar);
+  if(photo)return photo;
+  var charId=(presence&&presence.karakter)||info.karakter||"arka";
+  if(!CHARACTERS.some(function(c){return c.id===charId;}))charId="arka";
+  var skinId=(presence&&presence.skinAktif)||info.skinAktif||"";
+  return skinImgById(skinId,charId)||("assets/"+charId+"-determined.webp");
+}
+function chatTimeLabel(ts){
+  if(!ts)return "";
+  var d=new Date(ts),now=new Date();
+  function pad(n){return (n<10?"0":"")+n;}
+  if(d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()
+    &&d.getDate()===now.getDate())
+    return pad(d.getHours())+":"+pad(d.getMinutes());
+  return d.getDate()+"/"+(d.getMonth()+1);
+}
+function chatConversations(){
+  return Object.keys(inboxMap||{}).map(function(key){
+    var msgs=threadMessages(key);
+    if(!msgs.length)return null;
+    return {key:key,last:msgs[msgs.length-1],unread:chatUnreadFor(key)};
+  }).filter(function(cv){return !!cv;})
+    .sort(function(a,b){return b.last.ts-a.last.ts;});
+}
+function chatButtonHtml(key,name){
+  var unread=chatUnreadFor(key);
+  return '<button type="button" class="friend-act chat-act" data-chat-key="'+esc(key)+'"'
+    +' aria-label="'+esc(t("chatAria",{name:name||chatNameFor(key)}))+'">💬'
+    +(unread?'<span class="chat-unread-badge" aria-hidden="true">'
+      +(unread>9?"9+":unread)+'</span>':"")
+    +'</button>';
+}
+function convRowHtml(cv){
+  var name=chatNameFor(cv.key);
+  var snip=(cv.last.mine?t("chatYou")+": ":"")+cv.last.text;
+  return '<button type="button" class="conv-row" data-conv-key="'+esc(cv.key)+'"'
+    +' aria-label="'+esc(t("chatAria",{name:name}))+'">'
+    +'<img src="'+esc(chatAvatarFor(cv.key))+'" alt="">'
+    +'<span class="conv-meta"><span class="conv-name">'+esc(name)+'</span>'
+    +'<span class="conv-snip">'+esc(snip)+'</span></span>'
+    +'<span class="conv-side"><span class="conv-time">'+esc(chatTimeLabel(cv.last.ts))+'</span>'
+    +(cv.unread?'<span class="conv-unread" aria-hidden="true">'
+      +(cv.unread>9?"9+":cv.unread)+'</span>':"")
+    +'</span></button>';
+}
+function handleInbox(map){
+  inboxMap=map||{};
+  chatError=false;
+  /* Deteksi pesan masuk BARU untuk toast: snapshot pertama sesudah
+     listener terpasang = baseline (pesan lama cukup ditunjukkan
+     badge), sesudahnya id yang belum pernah terlihat = baru. */
+  var fresh=[];
+  var baseline=!chatSeenIds;
+  if(baseline)chatSeenIds={};
+  Object.keys(inboxMap).forEach(function(otherKey){
+    threadMessages(otherKey).forEach(function(m){
+      var seenKey=otherKey+"/"+m.id;
+      if(!baseline&&!chatSeenIds[seenKey]&&isChatIncoming(m,otherKey))
+        fresh.push({key:otherKey,msg:m});
+      chatSeenIds[seenKey]=true;
+    });
+  });
+  if(chatOpenKey){
+    renderChatThread(false);
+    markChatRead(chatOpenKey);
+  }
+  updateFriendsBadge();
+  if(!$("friends-panel").classList.contains("hidden"))renderFriendsPanel();
+  /* Toast hanya untuk teman, bukan thread yang sedang dibuka, dan
+     tidak di tengah battle (badge tetap menghitung; pesan menunggu
+     di panel — sama seperti undangan yang ditolak otomatis saat
+     battle supaya pemain tidak terganggu). */
+  var toastable=fresh.filter(function(f){
+    return friendsMap[f.key]&&f.key!==chatOpenKey;
+  }).sort(function(a,b){return b.msg.ts-a.msg.ts;});
+  if(toastable.length&&!(game&&!game.over)){
+    showChatToast(toastable[0].key,toastable[0].msg);
+    playSfx("notify");
+  }
+}
+function showChatToast(key,msg){
+  var toast=$("chat-toast");
+  if(!toast)return;
+  chatToastKey=key;
+  toast.innerHTML='<img src="'+esc(chatAvatarFor(key))+'" alt="">'
+    +'<span class="chat-toast-meta"><span class="chat-toast-name">'
+    +esc(chatNameFor(key))+'</span>'
+    +'<span class="chat-toast-text">'+esc(msg.text)+'</span></span>'
+    +'<span class="chat-toast-icon" aria-hidden="true">💬</span>';
+  toast.setAttribute("aria-label",t("chatAria",{name:chatNameFor(key)}));
+  toast.classList.remove("hidden");
+  if(chatToastTimer)clearTimeout(chatToastTimer);
+  chatToastTimer=setTimeout(hideChatToast,4500);
+}
+function hideChatToast(){
+  var toast=$("chat-toast");
+  if(toast)toast.classList.add("hidden");
+  if(chatToastTimer){clearTimeout(chatToastTimer);chatToastTimer=null;}
+  chatToastKey=null;
+}
+function openChat(key){
+  if(!key||key===fb.accountKey)return;
+  chatOpenKey=key;
+  if(chatToastKey===key)hideChatToast();
+  hideChatNote();
+  renderChatHeader();
+  renderChatThread(true);
+  markChatRead(key);
+  updateFriendsBadge();
+  if(!$("friends-panel").classList.contains("hidden"))renderFriendsPanel();
+  $("chat-overlay").classList.remove("hidden");
+  if(chatError)showChatNote(t("chatUnavailable"));
+  else if(!onlineReady())showChatNote(t(onlineStatusKey()));
+}
+function closeChat(){
+  chatOpenKey=null;
+  var overlay=$("chat-overlay");
+  if(overlay)overlay.classList.add("hidden");
+}
+function renderChatHeader(){
+  if(!chatOpenKey)return;
+  var name=chatNameFor(chatOpenKey);
+  var online=!!presenceMap[chatOpenKey];
+  $("chat-avatar").src=chatAvatarFor(chatOpenKey);
+  $("chat-title").textContent=name;
+  $("chat-status").innerHTML='<span class="presence-dot'+(online?" on":"")+'"></span>'
+    +esc(online?t("friendOnline"):t("friendOffline"));
+  var inviteBtn=$("chat-invite");
+  inviteBtn.textContent=t("chatInvite");
+  inviteBtn.disabled=!online;
+  $("chat-send").textContent=t("chatSend");
+  var input=$("chat-input");
+  input.placeholder=t("chatPlaceholder");
+  input.setAttribute("aria-label",t("chatPlaceholder"));
+}
+function refreshChatTexts(){
+  if(!chatOpenKey)return;
+  renderChatHeader();
+  renderChatThread(false);
+}
+function renderChatThread(forceBottom){
+  if(!chatOpenKey)return;
+  var box=$("chat-msgs");
+  if(!box)return;
+  var nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<90;
+  var msgs=threadMessages(chatOpenKey).slice(-50);
+  if(!msgs.length){
+    box.innerHTML='<p class="chat-empty">'
+      +esc(t("chatEmpty",{name:chatNameFor(chatOpenKey)}))+'</p>';
+    return;
+  }
+  box.innerHTML=msgs.map(function(m){
+    var mine=m.mine||m.fromKey===fb.accountKey;
+    var d=new Date(m.ts);
+    function pad(n){return (n<10?"0":"")+n;}
+    var time=m.ts?pad(d.getHours())+":"+pad(d.getMinutes()):"";
+    return '<div class="chat-bubble '+(mine?"me":"them")+'">'
+      +esc(m.text)
+      +(time?'<span class="chat-time">'+esc(time)+'</span>':"")
+      +'</div>';
+  }).join("");
+  if(forceBottom||nearBottom)box.scrollTop=box.scrollHeight;
+}
+function showChatNote(text){
+  var note=$("chat-note");
+  if(!note)return;
+  note.textContent=text;
+  note.classList.remove("hidden");
+}
+function hideChatNote(){
+  var note=$("chat-note");
+  if(note)note.classList.add("hidden");
+}
+function sendChatMessage(){
+  if(!chatOpenKey||chatOpenKey===fb.accountKey)return;
+  var input=$("chat-input");
+  var text=input.value.trim().slice(0,300);
+  if(!text)return;
+  /* Filter kata kasar yang sama dengan filter nama: pesan kotor
+     diblokir sebelum kirim, teks tetap di input supaya bisa
+     diubah. Perilaku filter untuk nama tidak diubah. */
+  if(isBlockedName(text)){
+    showChatNote(t("chatBlocked"));
+    playSfx("error",{volMul:.9});
+    return;
+  }
+  var now=Date.now();
+  if(now-chatLastSentAt<500)return;
+  if(!onlineReady()||!fb.db||!fb.accountKey){
+    showChatNote(t("chatSendFail"));
+    return;
+  }
+  chatLastSentAt=now;
+  var id=myIdentity();
+  var data={text:text,ts:firebase.database.ServerValue.TIMESTAMP,
+    fromKey:fb.accountKey,fromName:id.nama};
+  var mineData={text:text,ts:firebase.database.ServerValue.TIMESTAMP,
+    fromKey:fb.accountKey,fromName:id.nama,mine:true,
+    toName:chatNameFor(chatOpenKey)};
+  input.value="";
+  hideChatNote();
+  playSfx("click");
+  var toFriend=fb.db.ref("inbox/"+chatOpenKey+"/"+fb.accountKey).push().set(data);
+  var toMine=fb.db.ref("inbox/"+fb.accountKey+"/"+chatOpenKey).push().set(mineData);
+  Promise.all([toFriend,toMine]).catch(function(){
+    /* Permission-denied (rules inbox belum ditempel) atau gagal
+       tulis lain: jujur di UI, bukan diam seolah terkirim. */
+    chatError=true;
+    showChatNote(t("chatSendFail"));
+    if(!$("friends-panel").classList.contains("hidden"))renderFriendsPanel();
+  });
+}
+function resetChatState(){
+  inboxMap={};chatError=false;chatSeenIds=null;
+  closeChat();hideChatToast();
+}
+function bindChatUi(){
+  $("chat-close").addEventListener("click",function(){
+    playSfx("click");closeChat();
+  });
+  $("chat-send").addEventListener("click",sendChatMessage);
+  $("chat-input").addEventListener("keydown",function(ev){
+    if(ev.key==="Enter"){ev.preventDefault();sendChatMessage();}
+  });
+  $("chat-invite").addEventListener("click",function(){
+    if(!chatOpenKey||this.disabled)return;
+    playSfx("click");
+    sendInvite(chatOpenKey,friendsMap[chatOpenKey]||{nama:chatNameFor(chatOpenKey)});
+  });
+  $("chat-overlay").addEventListener("click",function(ev){
+    if(ev.target===this)closeChat();
+  });
+  $("chat-overlay").addEventListener("keydown",function(ev){
+    if(ev.key==="Escape")closeChat();
+  });
+  $("chat-toast").addEventListener("click",function(){
+    if(!chatToastKey)return;
+    playSfx("click");
+    openChat(chatToastKey);
+  });
+}
 function bindOnlineUi(){
   bindPlayerProfile();
+  bindChatUi();
   $("online-friend-list").addEventListener("click",function(ev){
     if(!ev.target.closest)return;
     var viewBtn=ev.target.closest("[data-view-key]");
@@ -11242,7 +11702,15 @@ function bindOnlineUi(){
     if(inviteBtn&&!inviteBtn.disabled){
       var inviteKey=inviteBtn.getAttribute("data-invite-key");
       sendInvite(inviteKey,friendsMap[inviteKey]||{});
+      return;
     }
+    /* Tombol 💬 baris teman + baris percakapan bagian Pesan.
+       Keduanya di bawah ghost-click guard di atas, sama seperti
+       tombol lain di panel ini. */
+    var chatBtn=ev.target.closest("[data-chat-key]");
+    if(chatBtn){playSfx("click");openChat(chatBtn.getAttribute("data-chat-key"));return;}
+    var convBtn=ev.target.closest("[data-conv-key]");
+    if(convBtn){playSfx("click");openChat(convBtn.getAttribute("data-conv-key"));}
   });
   friendsBody.addEventListener("keydown",function(ev){
     if(ev.key==="Enter"&&ev.target.id==="friend-search-input"){
@@ -11252,8 +11720,13 @@ function bindOnlineUi(){
   document.addEventListener("click",function(ev){
     var panel=$("friends-panel");
     if(panel.classList.contains("hidden"))return;
+    /* Klik di overlay chat / toast bukan klik-luar panel: panel
+       tetap terbuka di belakang chat, jadi tutup chat = balik ke
+       daftar teman/pesan. */
     if(ev.target.closest&&!ev.target.closest("#friends-panel")
-      &&!ev.target.closest("#btn-friends"))closeFriendsPanel();
+      &&!ev.target.closest("#btn-friends")
+      &&!ev.target.closest("#chat-overlay")
+      &&!ev.target.closest("#chat-toast"))closeFriendsPanel();
   });
   $("btn-find-opponent").addEventListener("click",findOpponent);
   $("btn-vs-friend").addEventListener("click",function(){
