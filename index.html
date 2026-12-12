@@ -4439,10 +4439,11 @@ if(!motionOn)document.body.classList.add("reduce-motion");
    localStorage; struktur studentId/pin disiapkan untuk login
    Nama + PIN ala Cek Nilai nanti. */
 var ACCOUNT_KEY="iq-battle-account-v1";
-/* Skin reguler: 2 per karakter, skin premium: 1 per karakter.
-   Semuanya gambar karakternya sendiri pakai outfit/aksesoris itu (img),
+/* Skin: karakter lama 2 reguler + 1 premium per karakter, karakter baru
+   (Anya/Rian/Nisa/Gani/Raja/Kenzo) 1 reguler per karakter. Semuanya
+   gambar karakternya sendiri pakai outfit/aksesoris itu (img),
    wajah tetap sama — bukan tint/filter warna. Premium 5 Berlian,
-   terkunci sampai Lv. 3. */
+   terkunci sampai Lv. 3. Skin karakter baru 3.000 Coin. */
 var SKINS=[
   {id:"arka-hoodie",charId:"arka",name:"Hoodie Merah",nameEn:"Red Hoodie",premium:false,price:300,level:1,color:"#e63946",img:"arka-skin-hoodie.webp",filter:""},
   {id:"arka-topi",charId:"arka",name:"Topi Baseball Biru",nameEn:"Blue Baseball Cap",premium:false,price:300,level:1,color:"#2f6fb2",img:"arka-skin-cap.webp",filter:""},
@@ -4455,7 +4456,13 @@ var SKINS=[
   {id:"arka-emas",charId:"arka",name:"Jaket Emas",nameEn:"Golden Jacket",premium:true,price:5,level:3,color:"#ffb400",img:"arka-skin-gold.webp",filter:""},
   {id:"bima-neon",charId:"bima",name:"Neon Cyber",nameEn:"Cyber Neon",premium:true,price:5,level:3,color:"#37c8e8",img:"bima-skin-neon.webp",filter:""},
   {id:"kirana-panggung",charId:"kirana",name:"Bintang Panggung",nameEn:"Stage Star",premium:true,price:5,level:3,color:"#b04dff",img:"kirana-skin-star.webp",filter:""},
-  {id:"nara-galaxy",charId:"nara",name:"Galaxy",nameEn:"Galaxy",premium:true,price:5,level:3,color:"#5b2ee5",img:"nara-skin-galaxy.webp",filter:""}
+  {id:"nara-galaxy",charId:"nara",name:"Galaxy",nameEn:"Galaxy",premium:true,price:5,level:3,color:"#5b2ee5",img:"nara-skin-galaxy.webp",filter:""},
+  {id:"anya-pastel",charId:"anya",name:"Pastel Ceria",nameEn:"Cheerful Pastel",premium:false,price:3000,level:1,color:"#ef7fa5",img:"anya-skin-pastel.webp",filter:""},
+  {id:"rian-sporty",charId:"rian",name:"Sporty Semangat",nameEn:"Spirited Sporty",premium:false,price:3000,level:1,color:"#ff7a1a",img:"rian-skin-sporty.webp",filter:""},
+  {id:"nisa-sakura",charId:"nisa",name:"Pastel Sakura",nameEn:"Sakura Pastel",premium:false,price:3000,level:1,color:"#f2a7c3",img:"nisa-skin-sakura.webp",filter:""},
+  {id:"gani-varsity",charId:"gani",name:"Jaket Varsity",nameEn:"Varsity Jacket",premium:false,price:3000,level:1,color:"#2f6fb2",img:"gani-skin-varsity.webp",filter:""},
+  {id:"raja-naga",charId:"raja",name:"Jaket Naga",nameEn:"Dragon Jacket",premium:false,price:3000,level:1,color:"#b91c2e",img:"raja-skin-naga.webp",filter:""},
+  {id:"kenzo-gamer",charId:"kenzo",name:"Gamer Neon",nameEn:"Neon Gamer",premium:false,price:3000,level:1,color:"#7c3aed",img:"kenzo-skin-gamer.webp",filter:""}
 ];
 var CHECKIN_REWARDS=[{coins:50,gems:0},{coins:60,gems:0},{coins:70,gems:0},{coins:80,gems:0},
   {coins:90,gems:0},{coins:100,gems:0},{coins:150,gems:1}];
