@@ -4953,7 +4953,7 @@ var FRAME_ELEMS={};
 function frameReduceMotion(){return document.body.classList.contains("reduce-motion")
   ||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);}
 function frameBaseSrc(id){var f=frameById(id);
-  return "assets/frame-"+id+((f&&f.anim&&!frameReduceMotion())?"-base":"")+".webp";}
+  return "assets/frame-"+id+((f&&f.anim&&!frameReduceMotion())?"-base.webp?v=pingpong1":".webp");}
 function frameLayersHtml(id){
   var els=FRAME_ELEMS[id];if(!els)return "";
   var h=els.map(function(e){
