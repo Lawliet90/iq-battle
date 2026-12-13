@@ -4213,6 +4213,8 @@ id:{
   koleksiChangeSkin:"Ganti Skin",koleksiSkinTitle:"Skin {name}",
   koleksiSkinIntro:"Ketuk Pakai untuk mengganti skin {name}.",
   koleksiCharsIntro:"Karakter yang kamu punya. Ketuk karakter untuk ganti skin.",
+  tokoPickIntro:"Pilih mau belanja apa.",
+  tokoCharsDesc:"Beli karakter & skin",tokoFramesDesc:"Beli bingkai avatar",
   buyBtn:"Beli",equipBtn:"Pakai",equippedBtn:"Dipakai",defaultSkin:"Skin bawaan",
   lockedLevel:"Buka di Lv. {level}",regularLabel:"Reguler",premiumLabel:"Premium",
   forChar:"untuk {name}",notEnoughCoin:"Coin tidak cukup!",notEnoughGem:"Berlian tidak cukup!",
@@ -4528,6 +4530,8 @@ en:{
   koleksiChangeSkin:"Change Skin",koleksiSkinTitle:"{name}'s Skins",
   koleksiSkinIntro:"Tap Equip to change {name}'s skin.",
   koleksiCharsIntro:"Characters you own. Tap a character to change its skin.",
+  tokoPickIntro:"Choose what to shop for.",
+  tokoCharsDesc:"Buy characters & skins",tokoFramesDesc:"Buy avatar frames",
   buyBtn:"Buy",equipBtn:"Equip",equippedBtn:"Equipped",defaultSkin:"Default skin",
   lockedLevel:"Unlocks at Lv. {level}",regularLabel:"Regular",premiumLabel:"Premium",
   forChar:"for {name}",notEnoughCoin:"Not enough Coins!",notEnoughGem:"Not enough Gems!",
@@ -7463,13 +7467,40 @@ function skinCardHtml(sk,mode){
     +'<div class="skin-price">'+(owned?t("ownedLabel"):sk.price+' '+(skinPakaiBerlian(sk)?t("gemLabel"):t("coinLabel")))+'</div>'
     +btn+'</div>';
 }
+/* Toko dipisah Karakter | Bingkai (user 2026-12-13): masuk Toko
+   muncul dua pilihan besar, pola sama seperti Koleksi. Karakter =
+   beli karakter + skin (alur Toko Karakter yang sekarang).
+   Bingkai = beli bingkai (grid Bingkai Avatar yang sekarang).
+   Logika beli/equip/sync/scene tidak berubah. */
+var tokoView="";
+function tokoBackHtml(){
+  return '<button type="button" class="btn-alt koleksi-back" data-act="toko-back">'
+    +'\u2039 '+t("backBtn")+'</button>';
+}
+function tokoPickHtml(){
+  var cid=account.charId||CHARACTERS[0].id;
+  var eq=account.equipped[cid]||"";
+  return '<p>'+t("tokoPickIntro")+'</p>'
+    +'<div class="koleksi-pick">'
+    +'<button type="button" class="koleksi-pick-btn" data-act="toko-view" data-view="chars">'
+    +'<img src="'+fullBodySrc(cid,eq)+'" alt="">'
+    +'<div class="kp-nm">'+t("koleksiChars")+'</div>'
+    +'<div class="kp-desc">'+t("tokoCharsDesc")+'</div></button>'
+    +'<button type="button" class="koleksi-pick-btn" data-act="toko-view" data-view="frames">'
+    +framedAvatarHtml(avatarSrc(),account.frameId,t("koleksiFrames"))
+    +'<div class="kp-nm">'+t("koleksiFrames")+'</div>'
+    +'<div class="kp-desc">'+t("tokoFramesDesc")+'</div></button>'
+    +'</div>';
+}
 function shopHtml(){
-  return '<p>'+t("shopIntro")+'</p>'+balanceHtml()
+  var head='<p>'+t("shopIntro")+'</p>'+balanceHtml()
     +'<button type="button" class="claim-btn convert-entry" data-act="open" data-target="convert">'
-    +t("convertTitle")+' • 500 '+t("coinLabel")+' → 1 '+t("gemLabel")+'</button>'
-    +visualEntryHtml()
-    +framesSectionHtml()
-    +sheetNavHtml(["inventory","convert","account"]);
+    +t("convertTitle")+' \u2022 500 '+t("coinLabel")+' \u2192 1 '+t("gemLabel")+'</button>';
+  var body;
+  if(tokoView==="chars")body=tokoBackHtml()+visualEntryHtml();
+  else if(tokoView==="frames")body=tokoBackHtml()+framesSectionHtml();
+  else body=tokoPickHtml();
+  return head+body+sheetNavHtml(["inventory","convert","account"]);
 }
 /* Kartu masuk Layar Visuals: grid 12 kartu skin diganti layar
    Visuals (ruang ganti + panggung premium). Gambarnya skin yang
@@ -8312,12 +8343,16 @@ function bindSheetActions(){
       }
       if(act==="koleksi-view"){playSfx("click");koleksiView=btn.getAttribute("data-view")||"";koleksiSkinChar="";openSheet("inventory",true);return;}
       if(act==="koleksi-back"){playSfx("click");koleksiView="";koleksiSkinChar="";openSheet("inventory",true);return;}
+      if(act==="toko-view"){playSfx("click");tokoView=btn.getAttribute("data-view")||"";openSheet("shop",true);return;}
+      if(act==="toko-back"){playSfx("click");tokoView="";openSheet("shop",true);return;}
       if(act==="koleksi-char"){playSfx("click");koleksiSkinChar=btn.getAttribute("data-char")||"";openSheet("inventory",true);return;}
       if(act==="koleksi-skin-close"){playSfx("click");koleksiSkinChar="";openSheet("inventory",true);return;}
       if(act==="preview-skin"){playSfx("click");openSkinPreview(btn.getAttribute("data-skin"));return;}
       if(act==="preview-default"){playSfx("click");openDefaultPreview(btn.getAttribute("data-char"));return;}
       if(act==="open"){sheetMsg=null;
         if(btn.getAttribute("data-target")==="inventory"){koleksiView="";koleksiSkinChar="";}
+        if(btn.getAttribute("data-target")==="shop")
+          tokoView=btn.getAttribute("data-scroll")==="frames"?"frames":"";
         openSheet(btn.getAttribute("data-target"),true);
         if(btn.getAttribute("data-scroll")==="frames"){
           var fh=$("sheet-body").querySelector(".frames-head"),pn2=document.querySelector(".sheet-panel");
@@ -9487,6 +9522,7 @@ function bindHome(){
         var r=btn.getBoundingClientRect();
         spawnBoom(r.left+r.width/2,r.top+r.height/2,"★",true);
       }
+      if(btn.getAttribute("data-sheet")==="shop")tokoView="";
       openSheet(btn.getAttribute("data-sheet"));
     });
   });
