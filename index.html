@@ -1654,6 +1654,7 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
   animation:revealPop .75s cubic-bezier(.18,1.35,.36,1) both}
 @keyframes revealPop{0%{transform:translate(-50%,-46%) scale(.45);opacity:0}
   55%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.reveal-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;background:#0a0522}
 .reveal-frame{position:absolute;left:50%;top:44%;pointer-events:none;
   filter:drop-shadow(0 0 14px var(--reveal-neon)) drop-shadow(0 0 42px var(--reveal-neon));
   animation:revealPop .75s cubic-bezier(.18,1.35,.36,1) both}
@@ -2809,6 +2810,7 @@ body.tema-natal .home .profile{position:relative}
   <div class="reveal-rays"></div>
   <div class="reveal-aura"></div>
   <div class="reveal-ring"></div>
+  <video class="reveal-video hidden" id="reveal-video" playsinline preload="auto"></video>
   <img class="reveal-char" id="reveal-char" alt="">
   <div class="reveal-frame hidden" id="reveal-frame"></div>
   <div id="reveal-sparks"></div>
@@ -4130,7 +4132,7 @@ id:{
   lockedLevel:"Buka di Lv. {level}",regularLabel:"Reguler",premiumLabel:"Premium",
   forChar:"untuk {name}",notEnoughCoin:"Coin tidak cukup!",notEnoughGem:"Berlian tidak cukup!",
   skinBought:"Skin {name} terbeli dan dipakai!",skinEquipped:"Skin {name} dipakai!",
-  revealPremium:"SKIN PREMIUM",revealRegular:"SKIN BARU",revealFrame:"BINGKAI BARU",revealBought:"BERHASIL DIBELI!",revealTap:"Ketuk untuk lanjut",
+  revealPremium:"SKIN PREMIUM",revealRegular:"SKIN BARU",revealFrame:"BINGKAI BARU",revealBought:"BERHASIL DIBELI!",revealSelected:"SKIN DIPILIH!",revealTap:"Ketuk untuk lanjut",
   noOwnedSkin:"Belum punya skin. Beli di Toko!",
   convertTitle:"Tukar Coin & Berlian",
   convertIntro:"Coin → Berlian → S-Points, satu arah, tidak bisa dibalik. 500 Coin = 1 Berlian, 10 Berlian = 1 S-Point.",
@@ -4438,7 +4440,7 @@ en:{
   lockedLevel:"Unlocks at Lv. {level}",regularLabel:"Regular",premiumLabel:"Premium",
   forChar:"for {name}",notEnoughCoin:"Not enough Coins!",notEnoughGem:"Not enough Gems!",
   skinBought:"{name} skin bought and equipped!",skinEquipped:"{name} skin equipped!",
-  revealPremium:"PREMIUM SKIN",revealRegular:"NEW SKIN",revealFrame:"NEW FRAME",revealBought:"PURCHASED!",revealTap:"Tap to continue",
+  revealPremium:"PREMIUM SKIN",revealRegular:"NEW SKIN",revealFrame:"NEW FRAME",revealBought:"PURCHASED!",revealSelected:"SKIN SELECTED!",revealTap:"Tap to continue",
   noOwnedSkin:"No skins yet. Buy one in the Shop!",
   convertTitle:"Convert Coins & Gems",
   convertIntro:"Coins → Gems → S-Points, one way only. 500 Coins = 1 Gem, 10 Gems = 1 S-Point.",
@@ -6828,13 +6830,14 @@ function playRevealSound(){
 }
 function closeSkinReveal(){
   var ov=$("skin-reveal");if(!ov)return;
+  var v=$("reveal-video");if(v){try{v.pause();}catch(e){}}
   ov.classList.add("hidden");
   if(skinRevealTimer){clearTimeout(skinRevealTimer);skinRevealTimer=null;}
 }
-function showRevealCommon(neon){
+function showRevealCommon(neon,mode,durMs){
   var ov=$("skin-reveal");if(!ov)return false;
   ov.style.setProperty("--reveal-neon",revealNeonColor(neon));
-  $ ("reveal-bought").textContent=t("revealBought");
+  $("reveal-bought").textContent=t(mode==="selected"?"revealSelected":"revealBought");
   $("reveal-hint").textContent=t("revealTap");
   var sparks="";
   for(var i=0;i<26;i++){
@@ -6850,22 +6853,39 @@ function showRevealCommon(neon){
   ov.classList.remove("hidden");
   playRevealSound();
   if(skinRevealTimer)clearTimeout(skinRevealTimer);
-  skinRevealTimer=setTimeout(closeSkinReveal,3500);
+  skinRevealTimer=setTimeout(closeSkinReveal,durMs||3500);
   ov.onclick=function(){closeSkinReveal();};
   ov.onkeydown=function(ev){if(ev.key==="Escape"||ev.key==="Enter")closeSkinReveal();};
   return true;
 }
-function showSkinReveal(sk){
+var REVEAL_VIDEO={"anya-pastel":"assets/reveal-anya.mp4","kenzo-gamer":"assets/reveal-kenzo.mp4","gani-varsity":"assets/reveal-gani.mp4","rian-sporty":"assets/reveal-rian.mp4","raja-naga":"assets/reveal-raja.mp4","nisa-sakura":"assets/reveal-nisa.mp4"};
+function showSkinReveal(sk,mode){
   var ov=$("skin-reveal");if(!ov||!sk)return;
   var c=CHARACTERS.filter(function(x){return x.id===sk.charId;})[0];
-  var img=$("reveal-char");
-  img.classList.remove("hidden");
+  var img=$("reveal-char"),vid=$("reveal-video"),src=REVEAL_VIDEO[sk.id];
   $("reveal-frame").classList.add("hidden");
-  img.src=fullBodyTSrc(sk.charId,sk.id);
-  img.alt=t("fullBodyAlt",{name:c?c.name:sk.charId,skin:skinName(sk)});
   $("reveal-tier").textContent=t(sk.premium?"revealPremium":"revealRegular");
   $("reveal-name").textContent=(c?c.name+" \u2014 ":"")+skinName(sk);
-  if(showRevealCommon(sk.color))playVoice(sk.charId,"happy",700);
+  if(src&&vid){
+    /* Scene video pose 60fps + background music + suara karakter
+       (user 2026-12-13): keluar saat kebeli DAN saat skin dipilih/
+       digeser, gaya Mobile Legends. Ketuk untuk tutup kapan saja. */
+    img.classList.add("hidden");
+    vid.classList.remove("hidden");
+    if(vid.getAttribute("src")!==src)vid.src=src;
+    try{vid.currentTime=0;}catch(e){}
+    vid.muted=(typeof sfxGain==="function"&&sfxGain()<=0);
+    vid.onended=function(){closeSkinReveal();};
+    if(showRevealCommon(sk.color,mode,7200)){
+      var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){vid.muted=true;vid.play().catch(function(){});});
+    }
+    return;
+  }
+  if(vid){vid.classList.add("hidden");try{vid.pause();}catch(e){}}
+  img.classList.remove("hidden");
+  img.src=fullBodyTSrc(sk.charId,sk.id);
+  img.alt=t("fullBodyAlt",{name:c?c.name:sk.charId,skin:skinName(sk)});
+  if(showRevealCommon(sk.color,mode))playVoice(sk.charId,"happy",700);
 }
 /* Scene reveal berhasil beli BINGKAI (user 2026-12-13): gaya sama
    dengan reveal skin, isinya bingkai besar + foto profil user di
@@ -6874,6 +6894,7 @@ function showSkinReveal(sk){
    sesudah tutup pemain tetap di sheet Toko bagian Bingkai. */
 function showFrameReveal(f){
   var ov=$("skin-reveal");if(!ov||!f)return;
+  var rv=$("reveal-video");if(rv){rv.classList.add("hidden");try{rv.pause();}catch(e){}}
   $("reveal-char").classList.add("hidden");
   var box=$("reveal-frame");
   box.innerHTML=framedAvatarHtml(avatarSrc(),f.id,frameName(f));
@@ -6906,7 +6927,8 @@ function equipSkin(id){
   var sk=skinById(id);
   if(!sk||account.ownedSkins.indexOf(id)<0)return null;
   account.equipped[sk.charId]=id;saveAccount();
-  return {key:"skinEquipped",vars:{name:skinName(sk)}};
+  if(REVEAL_VIDEO[sk.id]&&typeof showSkinReveal==="function")showSkinReveal(sk,"selected");
+  return {key:"skinEquipped",vars:{name:skinName(sk)},reveal:REVEAL_VIDEO[sk.id]?sk.id:null};
 }
 function equipDefault(charId){
   delete account.equipped[charId];saveAccount();
@@ -7417,6 +7439,7 @@ function openSkinPreview(skinId){
   overlay.onkeydown=function(ev){if(ev.key==="Escape")closeSkinPreview();};
   var closeBtn=$("preview-close");
   if(closeBtn)closeBtn.focus();
+  if(REVEAL_VIDEO[sk.id])showSkinReveal(sk,"selected");
 }
 function openDefaultPreview(charId){
   var c=CHARACTERS.filter(function(x){return x.id===charId;})[0];
@@ -7652,6 +7675,8 @@ function bindVisual(){
       if(list.length<2)return;
       visualSkinIdx=(visualSkinIdx+pair[1]+list.length)%list.length;
       visualMsg=null;renderVisual();
+      var landed=skinById(list[visualSkinIdx].id);
+      if(landed&&REVEAL_VIDEO[landed.id])showSkinReveal(landed,"selected");
     });
   });
   $("toko-back").addEventListener("click",function(){
