@@ -1654,6 +1654,11 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
   animation:revealPop .75s cubic-bezier(.18,1.35,.36,1) both}
 @keyframes revealPop{0%{transform:translate(-50%,-46%) scale(.45);opacity:0}
   55%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.reveal-frame{position:absolute;left:50%;top:44%;pointer-events:none;
+  filter:drop-shadow(0 0 14px var(--reveal-neon)) drop-shadow(0 0 42px var(--reveal-neon));
+  animation:revealPop .75s cubic-bezier(.18,1.35,.36,1) both}
+.reveal-frame .framed-av{--av:min(52vw,210px)}
+.reveal-frame .framed-av[class*="frame-anim-"]{--av:min(37vw,150px)}
 .reveal-flash{position:absolute;inset:0;background:#fff;pointer-events:none;opacity:0;
   animation:revealFlash .7s ease-out .12s both}
 @keyframes revealFlash{0%{opacity:0}18%{opacity:.85}100%{opacity:0}}
@@ -1677,16 +1682,16 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
   pointer-events:none;animation:revealHint 1.6s ease-in-out 1s infinite}
 @keyframes revealHint{0%,100%{opacity:.45}50%{opacity:.95}}
 body.reduce-motion .reveal-rays,body.reduce-motion .reveal-aura,
-body.reduce-motion .reveal-ring,body.reduce-motion .reveal-char,
+body.reduce-motion .reveal-ring,body.reduce-motion .reveal-char,body.reduce-motion .reveal-frame,
 body.reduce-motion .reveal-spark,body.reduce-motion .reveal-text,
 body.reduce-motion .reveal-hint{animation:none!important}
 body.reduce-motion .reveal-flash{display:none}
-body.reduce-motion .reveal-char{transform:translate(-50%,-50%)}
+body.reduce-motion .reveal-char,body.reduce-motion .reveal-frame{transform:translate(-50%,-50%)}
 @media (prefers-reduced-motion:reduce){
-  .reveal-rays,.reveal-aura,.reveal-ring,.reveal-char,.reveal-spark,
+  .reveal-rays,.reveal-aura,.reveal-ring,.reveal-char,.reveal-frame,.reveal-spark,
   .reveal-text,.reveal-hint{animation:none!important}
   .reveal-flash{display:none}
-  .reveal-char{transform:translate(-50%,-50%)}
+  .reveal-char,.reveal-frame{transform:translate(-50%,-50%)}
 }
 
 @media(max-height:700px){.preview-img{height:min(42dvh,380px)}}
@@ -2738,6 +2743,7 @@ button.lb-row{width:100%;text-align:left;cursor:pointer;font-family:var(--displa
   <div class="reveal-aura"></div>
   <div class="reveal-ring"></div>
   <img class="reveal-char" id="reveal-char" alt="">
+  <div class="reveal-frame hidden" id="reveal-frame"></div>
   <div id="reveal-sparks"></div>
   <div class="reveal-flash"></div>
   <div class="reveal-text">
@@ -4057,7 +4063,7 @@ id:{
   lockedLevel:"Buka di Lv. {level}",regularLabel:"Reguler",premiumLabel:"Premium",
   forChar:"untuk {name}",notEnoughCoin:"Coin tidak cukup!",notEnoughGem:"Berlian tidak cukup!",
   skinBought:"Skin {name} terbeli dan dipakai!",skinEquipped:"Skin {name} dipakai!",
-  revealPremium:"SKIN PREMIUM",revealRegular:"SKIN BARU",revealBought:"BERHASIL DIBELI!",revealTap:"Ketuk untuk lanjut",
+  revealPremium:"SKIN PREMIUM",revealRegular:"SKIN BARU",revealFrame:"BINGKAI BARU",revealBought:"BERHASIL DIBELI!",revealTap:"Ketuk untuk lanjut",
   noOwnedSkin:"Belum punya skin. Beli di Toko!",
   convertTitle:"Tukar Coin & Berlian",
   convertIntro:"Coin → Berlian → S-Points, satu arah, tidak bisa dibalik. 500 Coin = 1 Berlian, 10 Berlian = 1 S-Point.",
@@ -4365,7 +4371,7 @@ en:{
   lockedLevel:"Unlocks at Lv. {level}",regularLabel:"Regular",premiumLabel:"Premium",
   forChar:"for {name}",notEnoughCoin:"Not enough Coins!",notEnoughGem:"Not enough Gems!",
   skinBought:"{name} skin bought and equipped!",skinEquipped:"{name} skin equipped!",
-  revealPremium:"PREMIUM SKIN",revealRegular:"NEW SKIN",revealBought:"PURCHASED!",revealTap:"Tap to continue",
+  revealPremium:"PREMIUM SKIN",revealRegular:"NEW SKIN",revealFrame:"NEW FRAME",revealBought:"PURCHASED!",revealTap:"Tap to continue",
   noOwnedSkin:"No skins yet. Buy one in the Shop!",
   convertTitle:"Convert Coins & Gems",
   convertIntro:"Coins → Gems → S-Points, one way only. 500 Coins = 1 Gem, 10 Gems = 1 S-Point.",
@@ -4766,16 +4772,16 @@ function dateLabel(key){
    Mahaguru IQ juga gratis di total 100x menang battle semua mode.
    anim:true = glow tema di sekeliling bingkai (Master Olimpiade ke atas). */
 var FRAMES=[
-  {id:"calon-siswa",name:"Calon Siswa",nameEn:"Prospective Student",tier:"Common",coin:0,gem:0,level:1,anim:false},
-  {id:"siswa-aktif",name:"Siswa Aktif",nameEn:"Active Student",tier:"Uncommon",coin:500,gem:0,level:1,anim:false},
-  {id:"ketua-kelas",name:"Ketua Kelas",nameEn:"Class Leader",tier:"Rare",coin:1000,gem:0,level:1,anim:false},
-  {id:"bintang-sekolah",name:"Bintang Sekolah",nameEn:"School Star",tier:"Epic",coin:1500,gem:0,level:1,anim:false},
-  {id:"juara-kelas",name:"Juara Kelas",nameEn:"Class Champion",tier:"Super Rare",coin:2000,gem:0,level:1,anim:false},
-  {id:"teladan-utama",name:"Teladan Utama",nameEn:"Prime Role Model",tier:"Elite",coin:5000,gem:0,level:7,anim:false},
-  {id:"master-olimpiade",name:"Master Olimpiade",nameEn:"Olympiad Master",tier:"Master",coin:5000,gem:0,level:7,anim:true},
-  {id:"dewan-ilmuwan",name:"Dewan Ilmuwan",nameEn:"Council of Scientists",tier:"Grandmaster",coin:2500,gem:5,level:10,anim:true},
-  {id:"jenius-abadi",name:"Jenius Abadi",nameEn:"Eternal Genius",tier:"Legendary",coin:2500,gem:5,level:10,anim:true},
-  {id:"mahaguru-iq",name:"Mahaguru IQ",nameEn:"IQ Grandmaster",tier:"Mythic/Supreme",coin:2500,gem:5,level:10,anim:true,winUnlock:100}
+  {id:"calon-siswa",color:"#9fb7c9",name:"Calon Siswa",nameEn:"Prospective Student",tier:"Common",coin:0,gem:0,level:1,anim:false},
+  {id:"siswa-aktif",color:"#37c8e8",name:"Siswa Aktif",nameEn:"Active Student",tier:"Uncommon",coin:500,gem:0,level:1,anim:false},
+  {id:"ketua-kelas",color:"#ffd21f",name:"Ketua Kelas",nameEn:"Class Leader",tier:"Rare",coin:1000,gem:0,level:1,anim:false},
+  {id:"bintang-sekolah",color:"#ef7fa5",name:"Bintang Sekolah",nameEn:"School Star",tier:"Epic",coin:1500,gem:0,level:1,anim:false},
+  {id:"juara-kelas",color:"#ff7a1a",name:"Juara Kelas",nameEn:"Class Champion",tier:"Super Rare",coin:2000,gem:0,level:1,anim:false},
+  {id:"teladan-utama",color:"#2fbf71",name:"Teladan Utama",nameEn:"Prime Role Model",tier:"Elite",coin:5000,gem:0,level:7,anim:false},
+  {id:"master-olimpiade",color:"#ff8c1a",name:"Master Olimpiade",nameEn:"Olympiad Master",tier:"Master",coin:5000,gem:0,level:7,anim:true},
+  {id:"dewan-ilmuwan",color:"#2ee66b",name:"Dewan Ilmuwan",nameEn:"Council of Scientists",tier:"Grandmaster",coin:2500,gem:5,level:10,anim:true},
+  {id:"jenius-abadi",color:"#a855f7",name:"Jenius Abadi",nameEn:"Eternal Genius",tier:"Legendary",coin:2500,gem:5,level:10,anim:true},
+  {id:"mahaguru-iq",color:"#ffd21f",name:"Mahaguru IQ",nameEn:"IQ Grandmaster",tier:"Mythic/Supreme",coin:2500,gem:5,level:10,anim:true,winUnlock:100}
 ];
 function frameById(id){return FRAMES.filter(function(f){return f.id===id;})[0]||null;}
 function frameName(f){return f?(lang==="en"?f.nameEn:f.name):"";}
@@ -6636,7 +6642,9 @@ function buyFrame(id){
   account.coins-=f.coin;account.gems-=f.gem;
   account.ownedFrames.push(id);account.frameId=id;
   saveAccount();renderProfile();
-  return {key:"frameBought",vars:{name:frameName(f)}};
+  /* Scene reveal hanya pembelian BERHASIL (equip/gagal tidak). */
+  if(typeof showFrameReveal==="function")showFrameReveal(f);
+  return {key:"frameBought",vars:{name:frameName(f)},reveal:f.id};
 }
 function equipFrame(id){
   var f=frameById(id);
@@ -6669,7 +6677,7 @@ function framesSectionHtml(mode){
     else if(owned)
       btn='<button type="button" class="claim-btn" data-act="equip-frame" data-frame="'+f.id+'">'+t("equipBtn")+'</button>';
     else if(mode==="inventory")
-      btn='<button type="button" class="claim-btn" data-act="open" data-target="shop">'+t("frameSeeShop")+'</button>';
+      btn='<button type="button" class="claim-btn" data-act="open" data-target="shop" data-scroll="frames">'+t("frameSeeShop")+'</button>';
     else
       btn='<button type="button" class="claim-btn" data-act="buy-frame" data-frame="'+f.id+'">'+t("buyBtn")+'</button>';
     return '<div class="frame-card'+(owned?"":" not-owned")+'">'+framedAvatarHtml(avatarSrc(),f.id,frameName(f))
@@ -6756,23 +6764,17 @@ function closeSkinReveal(){
   ov.classList.add("hidden");
   if(skinRevealTimer){clearTimeout(skinRevealTimer);skinRevealTimer=null;}
 }
-function showSkinReveal(sk){
-  var ov=$("skin-reveal");if(!ov||!sk)return;
-  var c=CHARACTERS.filter(function(x){return x.id===sk.charId;})[0];
-  ov.style.setProperty("--reveal-neon",revealNeonColor(sk.color));
-  var img=$("reveal-char");
-  img.src=fullBodyTSrc(sk.charId,sk.id);
-  img.alt=t("fullBodyAlt",{name:c?c.name:sk.charId,skin:skinName(sk)});
-  $("reveal-tier").textContent=t(sk.premium?"revealPremium":"revealRegular");
-  $("reveal-name").textContent=(c?c.name+" — ":"")+skinName(sk);
-  $("reveal-bought").textContent=t("revealBought");
+function showRevealCommon(neon){
+  var ov=$("skin-reveal");if(!ov)return false;
+  ov.style.setProperty("--reveal-neon",revealNeonColor(neon));
+  $ ("reveal-bought").textContent=t("revealBought");
   $("reveal-hint").textContent=t("revealTap");
   var sparks="";
   for(var i=0;i<26;i++){
     sparks+='<span class="reveal-spark" style="left:'+(4+Math.random()*92).toFixed(1)
       +'%;top:'+(4+Math.random()*88).toFixed(1)+'%;font-size:'
       +(10+Math.random()*16).toFixed(0)+'px;animation-delay:'
-      +(Math.random()*1.8).toFixed(2)+'s">✦</span>';
+      +(Math.random()*1.8).toFixed(2)+'s">\u2726</span>';
   }
   $("reveal-sparks").innerHTML=sparks;
   /* Restart animasi CSS tiap pembelian. */
@@ -6780,11 +6782,38 @@ function showSkinReveal(sk){
   void ov.offsetWidth;
   ov.classList.remove("hidden");
   playRevealSound();
-  playVoice(sk.charId,"happy",700);
   if(skinRevealTimer)clearTimeout(skinRevealTimer);
   skinRevealTimer=setTimeout(closeSkinReveal,3500);
   ov.onclick=function(){closeSkinReveal();};
   ov.onkeydown=function(ev){if(ev.key==="Escape"||ev.key==="Enter")closeSkinReveal();};
+  return true;
+}
+function showSkinReveal(sk){
+  var ov=$("skin-reveal");if(!ov||!sk)return;
+  var c=CHARACTERS.filter(function(x){return x.id===sk.charId;})[0];
+  var img=$("reveal-char");
+  img.classList.remove("hidden");
+  $("reveal-frame").classList.add("hidden");
+  img.src=fullBodyTSrc(sk.charId,sk.id);
+  img.alt=t("fullBodyAlt",{name:c?c.name:sk.charId,skin:skinName(sk)});
+  $("reveal-tier").textContent=t(sk.premium?"revealPremium":"revealRegular");
+  $("reveal-name").textContent=(c?c.name+" \u2014 ":"")+skinName(sk);
+  if(showRevealCommon(sk.color))playVoice(sk.charId,"happy",700);
+}
+/* Scene reveal berhasil beli BINGKAI (user 2026-12-13): gaya sama
+   dengan reveal skin, isinya bingkai besar + foto profil user di
+   tengah (animasi elemen Master ke atas jalan, hawa hijau Dewan).
+   Tanpa voice karakter — fanfare saja. Overlay hanya menimpa, jadi
+   sesudah tutup pemain tetap di sheet Toko bagian Bingkai. */
+function showFrameReveal(f){
+  var ov=$("skin-reveal");if(!ov||!f)return;
+  $("reveal-char").classList.add("hidden");
+  var box=$("reveal-frame");
+  box.innerHTML=framedAvatarHtml(avatarSrc(),f.id,frameName(f));
+  box.classList.remove("hidden");
+  $("reveal-tier").textContent=t("revealFrame");
+  $("reveal-name").textContent=frameName(f)+" \u2022 "+f.tier;
+  showRevealCommon(f.color);
 }
 function buySkin(id){
   var sk=skinById(id);
@@ -7973,7 +8002,12 @@ function bindSheetActions(){
       }
       if(act==="preview-skin"){playSfx("click");openSkinPreview(btn.getAttribute("data-skin"));return;}
       if(act==="preview-default"){playSfx("click");openDefaultPreview(btn.getAttribute("data-char"));return;}
-      if(act==="open"){sheetMsg=null;openSheet(btn.getAttribute("data-target"),true);return;}
+      if(act==="open"){sheetMsg=null;openSheet(btn.getAttribute("data-target"),true);
+        if(btn.getAttribute("data-scroll")==="frames"){
+          var fh=$("sheet-body").querySelector(".frames-head"),pn2=document.querySelector(".sheet-panel");
+          if(fh&&pn2)pn2.scrollTop=Math.max(0,fh.offsetTop-12);
+        }
+        return;}
       if(act==="open-visual"){playSfx("click");openToko();return;}
       if(act==="logout"){logoutAccount();return;}
       if(act==="convert-mapel"){
@@ -8104,8 +8138,11 @@ function bindSheetActions(){
       if(result&&result.error){sheetMsg={key:result.error,vars:result.vars||{}};playSfx("error",{volMul:.9});}
       else if(result){sheetMsg=result;if(!result.reveal)playSfx("rewardCoin");}
       else sheetMsg=null;
+      var pnKeep=document.querySelector(".sheet-panel");
+      var keepScroll=pnKeep?pnKeep.scrollTop:0;
       renderProfile();
       openSheet(currentSheet,true);
+      if(pnKeep&&!(result&&result.error))pnKeep.scrollTop=keepScroll;
     });
   });
   var acctNameInput=$("acct-name");
