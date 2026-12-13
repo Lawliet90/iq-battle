@@ -2326,8 +2326,17 @@ body:has(#page-battle.active) .natal-garland{display:none}
 /* Beranda: background didinginkan sore bersalju */
 body.tema-natal .home{background:#16265c url("assets/bg-natal.webp") center/cover no-repeat}
 body.tema-natal .home::before{background:linear-gradient(180deg,rgba(10,20,60,.28),transparent 30%,transparent 66%,rgba(10,16,50,.34));z-index:0}
-body.tema-natal .home .home-hero{height:min(52dvh,88cqw);bottom:10.4%;left:0;
+body.tema-natal .home .home-hero{height:min(62dvh,106cqw);bottom:0;left:0;z-index:6;
   filter:drop-shadow(4px 6px 6px rgba(0,0,0,.35))}
+/* Hero Kenzo Natal: paha mentok tepi bawah, di depan area bawah kiri;
+   LOGIN HARIAN pindah kanan bawah supaya paha tidak tertutup,
+   menu tetap paling depan dan bisa diklik (hero pointer-events:none). */
+body.tema-natal .home-menu{top:30%;z-index:8}
+body.tema-natal .login-banner{left:auto;right:3cqw;width:48.5cqw;z-index:8}
+body.tema-natal .login-in svg{width:8.2cqw;height:8.2cqw}
+body.tema-natal .login-line1{font-size:4.05cqw}
+body.tema-natal .login-line2{font-size:3.65cqw}
+body.tema-natal .home-ready{bottom:calc(3% + clamp(64px,9.6dvh,88px) + 8px);z-index:8}
 body.tema-natal .home-bang{display:none}
 /* Logo: mahkota diganti permen + salju + ornamen gantung */
 body.tema-natal .logo-crown{display:none}
@@ -12723,7 +12732,7 @@ var TEMA_NATAL=true;
 
   /* --- hero sweater Natal (ekstrak desain user, wajah tidak diubah) --- */
   var hero=document.getElementById("home-hero");
-  if(hero)hero.src="assets/hero-santa.webp";
+  if(hero)hero.src="assets/hero-kenzo-natal.webp";
 
   /* --- dekorasi logo: salju + permen + ornamen --- */
   var logo=document.querySelector(".home-logo");
