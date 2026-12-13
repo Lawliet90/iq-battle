@@ -2468,14 +2468,17 @@ body.tema-natal .home .profile{position:relative}
 /* Top bar beranda (2026-12-13): bingkai animasi desain user harus kelihatan
    utuh. Avatar dibesarkan 10.2->12.5cqw dan digeser masuk (margin kiri
    10.5cqw) supaya sayap/api bingkai 280% tidak kepotong tepi layar;
-   kotak nama+XP digeser ke kanan sesudah ujung sayap (margin-left 9.5cqw)
-   dan bingkai di layer atas, jadi tidak ada yang menutupi animasinya.
+   kotak nama+XP digeser ke kanan sesudah ujung sayap dan bingkai di layer
+   atas, jadi tidak ada yang menutupi animasinya. 2026-12-14 user: jarak
+   avatar ke kotak XP terlalu jauh, dirapatkan (margin-left 9.5->4cqw,
+   padding kiri 2->3.5cqw) — ujung sayap boleh menutupi sedikit tepi
+   kotak, nama+Lv+bar XP tetap terbaca penuh.
    Coin di atas, Berlian di bawahnya (tumpuk vertikal kanan), ikon teman
    dan gear di kolom sampingnya. */
 .home .home-top{top:max(14px,env(safe-area-inset-top));left:2cqw;right:2.5cqw}
 .home .profile{align-items:center}
 .home .profile .framed-av{--av:12.5cqw;margin:2cqw 0 2cqw 10.5cqw;position:relative;z-index:3}
-.home .profile-box{margin-left:9.5cqw;padding:.9cqw 3cqw 1.4cqw 2cqw}
+.home .profile-box{margin-left:4cqw;padding:.9cqw 3cqw 1.4cqw 3.5cqw}
 .home .profile-name{font-size:3.6cqw;max-width:30cqw}
 .home .xp-track{width:11.5cqw}
 .home .wallet{display:grid;grid-template-areas:"coin friends" "gem gear";
