@@ -1620,6 +1620,75 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
 .preview-msg{background:var(--yellow);border:3px solid var(--ink);padding:8px 12px;
   font-family:var(--display);letter-spacing:.04em;margin:12px 0 0;
   clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+/* ===== Scene reveal berhasil beli skin (user 2026-12-13, dari video
+   contoh WhatsApp): background gelap ungu, sinar berputar, ring emas,
+   neon aura glow menyebar halus keliling karakter (blur besar, tidak
+   kepangkas di pinggir), flash putih + karakter pop ease-out-back,
+   sparkle, teks SKIN PREMIUM/BERHASIL DIBELI. Overlay fullscreen
+   overflow hidden; semua animasi transform/opacity. */
+.reveal-overlay{position:fixed;inset:0;z-index:72;overflow:hidden;cursor:pointer;
+  background:radial-gradient(120% 90% at 50% 42%,#2a1454 0%,#170a38 52%,#0a0522 100%)}
+.reveal-rays{position:absolute;left:50%;top:44%;width:170vmax;height:170vmax;
+  transform:translate(-50%,-50%);pointer-events:none;opacity:.5;
+  background:repeating-conic-gradient(from 0deg,rgba(255,214,120,.13) 0deg 9deg,transparent 9deg 24deg);
+  -webkit-mask-image:radial-gradient(closest-side,#000 0%,transparent 72%);
+  mask-image:radial-gradient(closest-side,#000 0%,transparent 72%);
+  animation:revealRays 26s linear infinite}
+@keyframes revealRays{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.reveal-aura{position:absolute;left:50%;top:44%;width:min(88vw,430px);aspect-ratio:1;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,var(--reveal-neon) 0%,transparent 70%);
+  opacity:.55;filter:blur(38px);animation:revealAura 2.6s ease-in-out infinite}
+@keyframes revealAura{0%,100%{opacity:.42;transform:translate(-50%,-50%) scale(1)}
+  50%{opacity:.62;transform:translate(-50%,-50%) scale(1.07)}}
+.reveal-ring{position:absolute;left:50%;top:44%;width:min(80vw,380px);aspect-ratio:1;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  border:3px solid rgba(255,205,92,.85);
+  box-shadow:0 0 26px rgba(255,205,92,.45),inset 0 0 26px rgba(255,205,92,.25);
+  animation:revealRing .8s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes revealRing{from{transform:translate(-50%,-50%) scale(.55);opacity:0}
+  to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.reveal-char{position:absolute;left:50%;top:44%;height:min(62dvh,560px);max-width:86vw;
+  object-fit:contain;pointer-events:none;
+  filter:drop-shadow(0 0 14px var(--reveal-neon)) drop-shadow(0 0 42px var(--reveal-neon));
+  animation:revealPop .75s cubic-bezier(.18,1.35,.36,1) both}
+@keyframes revealPop{0%{transform:translate(-50%,-46%) scale(.45);opacity:0}
+  55%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.reveal-flash{position:absolute;inset:0;background:#fff;pointer-events:none;opacity:0;
+  animation:revealFlash .7s ease-out .12s both}
+@keyframes revealFlash{0%{opacity:0}18%{opacity:.85}100%{opacity:0}}
+.reveal-spark{position:absolute;pointer-events:none;color:#ffe9a8;line-height:1;
+  text-shadow:0 0 8px rgba(255,220,130,.95);animation:revealSpark 1.9s ease-in-out infinite}
+@keyframes revealSpark{0%,100%{opacity:.15;transform:scale(.6) rotate(0deg)}
+  50%{opacity:1;transform:scale(1.15) rotate(35deg)}}
+.reveal-text{position:absolute;left:0;right:0;bottom:calc(7dvh + env(safe-area-inset-bottom,0px));
+  text-align:center;pointer-events:none;padding:0 16px;
+  animation:revealText .6s cubic-bezier(.2,1.4,.4,1) .38s both}
+@keyframes revealText{from{transform:translateY(26px) scale(.85);opacity:0}
+  to{transform:none;opacity:1}}
+.reveal-tier{font-family:var(--display);font-size:clamp(2rem,9.5vw,3.1rem);letter-spacing:.04em;
+  line-height:1.05;color:#ffd65c;text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 26px rgba(255,190,60,.55)}
+.reveal-name{font-family:var(--display);font-size:clamp(1.15rem,5vw,1.6rem);letter-spacing:.05em;
+  color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55);margin-top:2px}
+.reveal-bought{font-family:var(--hand);font-weight:700;font-size:clamp(1rem,4.4vw,1.3rem);
+  letter-spacing:.14em;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55);margin-top:4px}
+.reveal-hint{position:absolute;left:0;right:0;bottom:calc(2.2dvh + env(safe-area-inset-bottom,0px));
+  text-align:center;font-family:var(--hand);font-size:.95rem;color:rgba(255,255,255,.75);
+  pointer-events:none;animation:revealHint 1.6s ease-in-out 1s infinite}
+@keyframes revealHint{0%,100%{opacity:.45}50%{opacity:.95}}
+body.reduce-motion .reveal-rays,body.reduce-motion .reveal-aura,
+body.reduce-motion .reveal-ring,body.reduce-motion .reveal-char,
+body.reduce-motion .reveal-spark,body.reduce-motion .reveal-text,
+body.reduce-motion .reveal-hint{animation:none!important}
+body.reduce-motion .reveal-flash{display:none}
+body.reduce-motion .reveal-char{transform:translate(-50%,-50%)}
+@media (prefers-reduced-motion:reduce){
+  .reveal-rays,.reveal-aura,.reveal-ring,.reveal-char,.reveal-spark,
+  .reveal-text,.reveal-hint{animation:none!important}
+  .reveal-flash{display:none}
+  .reveal-char{transform:translate(-50%,-50%)}
+}
+
 @media(max-height:700px){.preview-img{height:min(42dvh,380px)}}
 .result-reward{display:inline-block;margin-top:8px;background:var(--yellow);color:var(--ink);
   border:3px solid var(--ink);font-family:var(--display);letter-spacing:.05em;font-size:1.05rem;
@@ -2662,6 +2731,21 @@ button.lb-row{width:100%;text-align:left;cursor:pointer;font-family:var(--displa
 </div>
 <div class="profile-overlay hidden" id="profile-overlay" role="dialog" aria-modal="true" aria-labelledby="profile-view-name">
   <div class="profile-panel" id="profile-panel"></div>
+</div>
+<!-- Scene reveal berhasil beli skin (fullscreen, ketuk untuk tutup). -->
+<div class="reveal-overlay hidden" id="skin-reveal" role="dialog" aria-modal="true" aria-labelledby="reveal-tier">
+  <div class="reveal-rays"></div>
+  <div class="reveal-aura"></div>
+  <div class="reveal-ring"></div>
+  <img class="reveal-char" id="reveal-char" alt="">
+  <div id="reveal-sparks"></div>
+  <div class="reveal-flash"></div>
+  <div class="reveal-text">
+    <div class="reveal-tier" id="reveal-tier"></div>
+    <div class="reveal-name" id="reveal-name"></div>
+    <div class="reveal-bought" id="reveal-bought"></div>
+  </div>
+  <div class="reveal-hint" id="reveal-hint"></div>
 </div>
 <!-- Peringatan hukuman keluar battle (lihat CSS .penalty-overlay). -->
 <div class="penalty-overlay hidden" id="penalty-overlay" role="dialog" aria-modal="true" aria-labelledby="penalty-title">
@@ -3973,6 +4057,7 @@ id:{
   lockedLevel:"Buka di Lv. {level}",regularLabel:"Reguler",premiumLabel:"Premium",
   forChar:"untuk {name}",notEnoughCoin:"Coin tidak cukup!",notEnoughGem:"Berlian tidak cukup!",
   skinBought:"Skin {name} terbeli dan dipakai!",skinEquipped:"Skin {name} dipakai!",
+  revealPremium:"SKIN PREMIUM",revealRegular:"SKIN BARU",revealBought:"BERHASIL DIBELI!",revealTap:"Ketuk untuk lanjut",
   noOwnedSkin:"Belum punya skin. Beli di Toko!",
   convertTitle:"Tukar Coin & Berlian",
   convertIntro:"Coin → Berlian → S-Points, satu arah, tidak bisa dibalik. 500 Coin = 1 Berlian, 10 Berlian = 1 S-Point.",
@@ -4280,6 +4365,7 @@ en:{
   lockedLevel:"Unlocks at Lv. {level}",regularLabel:"Regular",premiumLabel:"Premium",
   forChar:"for {name}",notEnoughCoin:"Not enough Coins!",notEnoughGem:"Not enough Gems!",
   skinBought:"{name} skin bought and equipped!",skinEquipped:"{name} skin equipped!",
+  revealPremium:"PREMIUM SKIN",revealRegular:"NEW SKIN",revealBought:"PURCHASED!",revealTap:"Tap to continue",
   noOwnedSkin:"No skins yet. Buy one in the Shop!",
   convertTitle:"Convert Coins & Gems",
   convertIntro:"Coins → Gems → S-Points, one way only. 500 Coins = 1 Gem, 10 Gems = 1 S-Point.",
@@ -6595,6 +6681,111 @@ function framesSectionHtml(mode){
     +'<p class="frames-intro">'+esc(t(mode==="inventory"?"framesIntroKoleksi":"framesIntro"))+'</p>'
     +'<div class="frame-grid">'+cards+'</div>';
 }
+
+/* ---------- Scene reveal berhasil beli skin ----------
+   Meniru video contoh user (2026-12-13) sebagai overlay CSS/JS, bukan
+   file video: background gelap ungu, sinar berputar, ring emas, neon
+   aura warna skin menyebar halus (blur, tidak kepangkas), flash putih,
+   karakter full-body pop ease-out-back, sparkle, teks tier + nama skin
+   + BERHASIL DIBELI. Suara synth: whoosh saat muncul, dentuman +
+   fanfare + sparkle, lalu voice senang karakter (musik ducking lewat
+   playVoice seperti biasa). Ketuk/tombol apa pun menutup, auto-tutup
+   3,5 detik; sesudah tutup kembali ke Toko/Shop apa adanya karena
+   overlay hanya menimpa di atas. Reduce-motion: statis, tanpa
+   putaran/flash (CSS). */
+var skinRevealTimer=null;
+function revealNeonColor(hex){
+  /* Warna skin yang terlalu gelap (mis. Jaket Hitam) diganti biru neon
+     supaya aura tetap kelihatan di background gelap. */
+  var m=/^#?([0-9a-f]{6})$/i.exec(hex||"");
+  if(!m)return "#b04dff";
+  var n=parseInt(m[1],16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  return (0.299*r+0.587*g+0.114*b)<70?"#37c8e8":hex;
+}
+function playRevealSound(){
+  var gain=sfxGain();if(gain<=0)return;
+  try{
+    var ctx=ensureCtx(),t=ctx.currentTime;
+    /* Whoosh: noise lewat bandpass yang menyapu naik. */
+    var len=Math.floor(ctx.sampleRate*.45),buf=ctx.createBuffer(1,len,ctx.sampleRate);
+    var d=buf.getChannelData(0);
+    for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    var src=ctx.createBufferSource();src.buffer=buf;
+    var bp=ctx.createBiquadFilter();bp.type="bandpass";bp.Q.value=1.1;
+    bp.frequency.setValueAtTime(320,t);
+    bp.frequency.exponentialRampToValueAtTime(2600,t+.38);
+    var wg=ctx.createGain();
+    wg.gain.setValueAtTime(0,t);
+    wg.gain.linearRampToValueAtTime(.5*gain,t+.16);
+    wg.gain.exponentialRampToValueAtTime(.0001,t+.46);
+    src.connect(bp);bp.connect(wg);wg.connect(ctx.destination);
+    src.start(t);src.stop(t+.5);
+    /* Dentuman lembut saat karakter mendarat. */
+    var bo=ctx.createOscillator(),bg=ctx.createGain();
+    bo.type="sine";
+    bo.frequency.setValueAtTime(130,t+.18);
+    bo.frequency.exponentialRampToValueAtTime(42,t+.62);
+    bg.gain.setValueAtTime(0,t+.18);
+    bg.gain.linearRampToValueAtTime(.55*gain,t+.22);
+    bg.gain.exponentialRampToValueAtTime(.0001,t+.7);
+    bo.connect(bg);bg.connect(ctx.destination);
+    bo.start(t+.18);bo.stop(t+.72);
+    /* Fanfare naik + sparkle tinggi menyusul. */
+    [523.25,659.25,783.99,1046.5].forEach(function(f,i){
+      var o=ctx.createOscillator(),g=ctx.createGain(),st=t+.3+i*.13;
+      o.type="triangle";o.frequency.value=f;
+      g.gain.setValueAtTime(0,st);
+      g.gain.linearRampToValueAtTime(.22*gain,st+.02);
+      g.gain.exponentialRampToValueAtTime(.0001,st+.55);
+      o.connect(g);g.connect(ctx.destination);
+      o.start(st);o.stop(st+.6);
+    });
+    [1567.98,2093,2637,3135.96].forEach(function(f,i){
+      var o=ctx.createOscillator(),g=ctx.createGain(),st=t+.85+i*.11;
+      o.type="sine";o.frequency.value=f;
+      g.gain.setValueAtTime(0,st);
+      g.gain.linearRampToValueAtTime(.09*gain,st+.015);
+      g.gain.exponentialRampToValueAtTime(.0001,st+.4);
+      o.connect(g);g.connect(ctx.destination);
+      o.start(st);o.stop(st+.45);
+    });
+  }catch(e){}
+}
+function closeSkinReveal(){
+  var ov=$("skin-reveal");if(!ov)return;
+  ov.classList.add("hidden");
+  if(skinRevealTimer){clearTimeout(skinRevealTimer);skinRevealTimer=null;}
+}
+function showSkinReveal(sk){
+  var ov=$("skin-reveal");if(!ov||!sk)return;
+  var c=CHARACTERS.filter(function(x){return x.id===sk.charId;})[0];
+  ov.style.setProperty("--reveal-neon",revealNeonColor(sk.color));
+  var img=$("reveal-char");
+  img.src=fullBodyTSrc(sk.charId,sk.id);
+  img.alt=t("fullBodyAlt",{name:c?c.name:sk.charId,skin:skinName(sk)});
+  $("reveal-tier").textContent=t(sk.premium?"revealPremium":"revealRegular");
+  $("reveal-name").textContent=(c?c.name+" — ":"")+skinName(sk);
+  $("reveal-bought").textContent=t("revealBought");
+  $("reveal-hint").textContent=t("revealTap");
+  var sparks="";
+  for(var i=0;i<26;i++){
+    sparks+='<span class="reveal-spark" style="left:'+(4+Math.random()*92).toFixed(1)
+      +'%;top:'+(4+Math.random()*88).toFixed(1)+'%;font-size:'
+      +(10+Math.random()*16).toFixed(0)+'px;animation-delay:'
+      +(Math.random()*1.8).toFixed(2)+'s">✦</span>';
+  }
+  $("reveal-sparks").innerHTML=sparks;
+  /* Restart animasi CSS tiap pembelian. */
+  ov.classList.add("hidden");
+  void ov.offsetWidth;
+  ov.classList.remove("hidden");
+  playRevealSound();
+  playVoice(sk.charId,"happy",700);
+  if(skinRevealTimer)clearTimeout(skinRevealTimer);
+  skinRevealTimer=setTimeout(closeSkinReveal,3500);
+  ov.onclick=function(){closeSkinReveal();};
+  ov.onkeydown=function(ev){if(ev.key==="Escape"||ev.key==="Enter")closeSkinReveal();};
+}
 function buySkin(id){
   var sk=skinById(id);
   if(!sk)return null;
@@ -6610,7 +6801,10 @@ function buySkin(id){
   account.ownedSkins.push(id);
   account.equipped[sk.charId]=id;
   saveAccount();
-  return {key:"skinBought",vars:{name:skinName(sk)}};
+  /* Scene reveal hanya untuk pembelian BERHASIL (bukan equip skin yang
+     sudah dimiliki, bukan beli gagal). Logika beli/equip tidak berubah. */
+  if(typeof showSkinReveal==="function")showSkinReveal(sk);
+  return {key:"skinBought",vars:{name:skinName(sk)},reveal:sk.id};
 }
 function equipSkin(id){
   var sk=skinById(id);
@@ -7107,7 +7301,7 @@ function renderSkinPreview(){
     if(result&&result.error){
       previewMsg={key:result.error,vars:result.vars||{}};playSfx("error",{volMul:.9});
     }else if(result){
-      previewMsg=result;playSfx("rewardCoin");
+      previewMsg=result;if(!result.reveal)playSfx("rewardCoin");
     }else previewMsg=null;
     renderProfile();
     /* Segarkan sheet asal di belakang modal (saldo + status kartu
@@ -7258,7 +7452,7 @@ function renderVisual(){
     else if(owned)res=equipSkin(sk.id);
     else res=buySkin(sk.id);
     if(res&&res.error){visualMsg={error:res.error,vars:res.vars||{}};playSfx("error",{volMul:.9});}
-    else if(res){visualMsg={key:res.key,vars:res.vars||{}};playSfx("rewardCoin");}
+    else if(res){visualMsg={key:res.key,vars:res.vars||{}};if(!res.reveal)playSfx("rewardCoin");}
     renderVisual();
   };
   /* Tombol KARAKTER AKTIF / BELI: terkunci = beli, dimiliki belum aktif =
@@ -7908,7 +8102,7 @@ function bindSheetActions(){
       else if(act==="convert-coin")result=convertCoin(false);
       else if(act==="convert-all")result=convertCoin(true);
       if(result&&result.error){sheetMsg={key:result.error,vars:result.vars||{}};playSfx("error",{volMul:.9});}
-      else if(result){sheetMsg=result;playSfx("rewardCoin");}
+      else if(result){sheetMsg=result;if(!result.reveal)playSfx("rewardCoin");}
       else sheetMsg=null;
       renderProfile();
       openSheet(currentSheet,true);
