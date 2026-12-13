@@ -12747,15 +12747,15 @@ else if(publicSyncReady())fetchPublicProfil().catch(function(){});
 <script id="tema-natal-js">
 /* ===== TEMA NATAL (musiman) — JS =====
    Cabut tema: hapus blok CSS+JS tema-natal, atau set TEMA_NATAL=false.
-   Musik: Jingle Bells (public domain) synth lonceng WebAudio, loop di
-   menu/beranda menggantikan BGM home; battle tetap musik battle.
+   Musik: file Natal user (assets/musik-natal.mp3) loop di beranda +
+   semua menu non-battle menggantikan BGM home; battle tetap musik battle.
    Ikut setting Suara/BGM/volume/mute + ducking voice yang sudah ada. */
 var TEMA_NATAL=true;
 (function(){
   if(!TEMA_NATAL)return;
   document.body.classList.add("tema-natal");
 
-  /* --- hero sweater Natal (ekstrak desain user, wajah tidak diubah) --- */
+  /* --- hero Kenzo kostum Natal bawa kado (desain user transparan, wajah tidak diubah) --- */
   var hero=document.getElementById("home-hero");
   if(hero)hero.src="assets/hero-kenzo-natal.webp";
 
@@ -12819,134 +12819,22 @@ var TEMA_NATAL=true;
     else{(function tick(t){draw(t||0,true);requestAnimationFrame(tick);})(0);}
   }
 
-  /* --- musik Natal: Jingle Bells synth lonceng --- */
-  var NATAL_VOL=.5;
-  /* [midi, ketuk] — melodi Jingle Bells (public domain) */
-  var MELODY=[
-    [64,1],[64,1],[64,2],[64,1],[64,1],[64,2],
-    [64,1],[67,1],[60,1.5],[62,.5],[64,4],
-    [65,1],[65,1],[65,1],[65,1],[65,1],[64,1],[64,1],[64,1],
-    [64,1],[62,1],[62,1],[64,1],[62,2],[67,2],
-    [64,1],[64,1],[64,2],[64,1],[64,1],[64,2],
-    [64,1],[67,1],[60,1.5],[62,.5],[64,4],
-    [65,1],[65,1],[65,1],[65,1],[65,1],[64,1],[64,1],[64,1],
-    [67,1],[67,1],[65,1],[62,1],[60,4]
-  ];
-  var BEAT=.42,LOOP_PAUSE=1.2;
-  var natal={playing:false,timer:null,gain:null,idx:0,nextAt:0,notes:0,noiseBuf:null};
-  window.__natalMusic=natal;
-  function natalTargetGain(){
-    if(typeof soundOn!=="undefined"&&!soundOn)return 0;
-    var f=(typeof musicGainFactor==="function")?musicGainFactor():1;
-    var duck=(typeof duckCount!=="undefined"&&duckCount>0)?DUCK_FACTOR:1;
-    return NATAL_VOL*f*duck;
-  }
-  function natalRefreshGain(ramp){
-    if(!natal.gain||!window.audioCtx&&typeof audioCtx==="undefined")return;
-    try{
-      var t=audioCtx.currentTime;
-      natal.gain.gain.cancelScheduledValues(t);
-      natal.gain.gain.setValueAtTime(natal.gain.gain.value,t);
-      natal.gain.gain.linearRampToValueAtTime(natalTargetGain(),t+(ramp||.15));
-    }catch(e){}
-  }
-  function bell(midi,at,dur){
-    var freq=440*Math.pow(2,(midi-69)/12);
-    [[1,.9],[2,.45],[3.01,.18],[4.16,.07]].forEach(function(part){
-      var osc=audioCtx.createOscillator(),g=audioCtx.createGain();
-      osc.type="sine";osc.frequency.value=freq*part[0];
-      var peak=.32*part[1],dec=Math.max(.5,dur*1.4);
-      g.gain.setValueAtTime(0,at);
-      g.gain.linearRampToValueAtTime(peak,at+.008);
-      g.gain.exponentialRampToValueAtTime(.0001,at+dec);
-      osc.connect(g);g.connect(natal.gain);
-      osc.start(at);osc.stop(at+dec+.05);
-    });
-    natal.notes++;
-  }
-  function sleigh(at){
-    /* gemerincing lonceng kereta salju: noise highpass sangat lembut */
-    try{
-      if(!natal.noiseBuf){
-        var len=audioCtx.sampleRate*.12;
-        natal.noiseBuf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
-        var d=natal.noiseBuf.getChannelData(0);
-        for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
-      }
-      var src=audioCtx.createBufferSource();src.buffer=natal.noiseBuf;
-      var hp=audioCtx.createBiquadFilter();hp.type="highpass";hp.frequency.value=6500;
-      var g=audioCtx.createGain();g.gain.value=.05;
-      src.connect(hp);hp.connect(g);g.connect(natal.gain);
-      src.start(at);
-    }catch(e){}
-  }
-  function schedule(){
-    if(!natal.playing)return;
-    var ahead=audioCtx.currentTime+.35;
-    while(natal.nextAt<ahead){
-      var note=MELODY[natal.idx],dur=note[1]*BEAT;
-      bell(note[0],Math.max(natal.nextAt,audioCtx.currentTime+.01),dur);
-      sleigh(Math.max(natal.nextAt,audioCtx.currentTime+.01)+BEAT/2);
-      natal.nextAt+=dur;natal.idx++;
-      if(natal.idx>=MELODY.length){natal.idx=0;natal.nextAt+=LOOP_PAUSE;}
+  /* --- musik Natal: file user (no copyright kata user) untuk beranda +
+     semua menu non-battle, loop. Battle tetap musik battle lama.
+     Cukup ganti sumber MUSIC.home: loop/volume/mute/ducking voice/
+     unlock sesudah interaksi pertama semua ditangani sistem musik game. --- */
+  if(typeof MUSIC!=="undefined"&&MUSIC.home){
+    MUSIC.home.src="assets/musik-natal.mp3";
+    if(typeof musicBuffers!=="undefined")delete musicBuffers.home;
+    if(typeof musicLoading!=="undefined")delete musicLoading.home;
+    window.__natalMusic={src:MUSIC.home.src};
+    /* Kalau BGM home lama sudah bunyi sebelum tema dipasang, restart. */
+    if(typeof musicNodes!=="undefined"&&musicNodes.home
+       &&typeof setMusic==="function"){
+      if(typeof fadeOutMusicNode==="function")fadeOutMusicNode("home");
+      setMusic("home");
     }
   }
-  function startNatal(){
-    if(natal.playing){natalRefreshGain(.15);return;}
-    if(typeof soundOn!=="undefined"&&!soundOn)return;
-    if(typeof musicUnlocked!=="undefined"&&!musicUnlocked)return;
-    try{
-      ensureCtx();
-      if(!natal.gain){
-        natal.gain=audioCtx.createGain();natal.gain.gain.value=0;
-        natal.gain.connect(audioCtx.destination);
-      }
-      natal.playing=true;natal.idx=0;
-      natal.nextAt=audioCtx.currentTime+.08;
-      natalRefreshGain(.6);
-      schedule();
-      natal.timer=setInterval(function(){
-        natalRefreshGain(.12);schedule();
-      },160);
-    }catch(e){natal.playing=false;}
-  }
-  function stopNatal(){
-    if(!natal.playing)return;
-    natal.playing=false;
-    if(natal.timer){clearInterval(natal.timer);natal.timer=null;}
-    try{
-      var t=audioCtx.currentTime;
-      natal.gain.gain.cancelScheduledValues(t);
-      natal.gain.gain.setValueAtTime(natal.gain.gain.value,t);
-      natal.gain.gain.linearRampToValueAtTime(0,t+.5);
-    }catch(e){}
-  }
-  natal.start=startNatal;natal.stop=stopNatal;natal.melody=MELODY;
-
-  /* Bungkus setMusic: "home" -> Jingle Bells, selain itu musik biasa. */
-  if(typeof setMusic==="function"){
-    var origSetMusic=setMusic;
-    setMusic=function(name){
-      if(name==="home"){
-        musicDesired="home";
-        if(typeof fadeOutMusicNode==="function")
-          Object.keys(musicNodes).forEach(fadeOutMusicNode);
-        startNatal();
-        return;
-      }
-      stopNatal();
-      origSetMusic(name);
-    };
-  }
-  if(typeof refreshMusicVolume==="function"){
-    var origRefresh=refreshMusicVolume;
-    refreshMusicVolume=function(ramp){
-      origRefresh(ramp);
-      if(natal.playing)natalRefreshGain(ramp||.15);
-    };
-  }
-  /* Sudah di beranda/menu saat tema dipasang + audio sudah unlock */
-  if(typeof musicDesired!=="undefined"&&musicDesired==="home")startNatal();
 })();
 </script>
 </body>
