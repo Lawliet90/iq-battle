@@ -6859,6 +6859,10 @@ function framesSectionHtml(mode){
    overlay hanya menimpa di atas. Reduce-motion: statis, tanpa
    putaran/flash (CSS). */
 var skinRevealTimer=null;
+/* Ducking keras BGM selama scene reveal (user 2026-12-13: suara
+   scene ketutupan musik menu). revealDuckHeld menjaga duckMusic/
+   unduckMusic seimbang walau scene dibuka-tutup beruntun. */
+var revealDuck=false,revealDuckHeld=false;
 function revealNeonColor(hex){
   /* Warna skin yang terlalu gelap (mis. Jaket Hitam) diganti biru neon
      supaya aura tetap kelihatan di background gelap. */
@@ -6921,8 +6925,17 @@ function closeSkinReveal(){
   var v=$("reveal-video");if(v){try{v.pause();}catch(e){}v.classList.remove("playing");}
   ov.classList.add("hidden");
   if(skinRevealTimer){clearTimeout(skinRevealTimer);skinRevealTimer=null;}
+  /* BGM balik normal sesudah scene tutup. */
+  if(revealDuckHeld){
+    revealDuckHeld=false;revealDuck=false;
+    if(typeof unduckMusic==="function")unduckMusic();
+    /* Kalau duck lain (voice) masih jalan, naikkan ke level duck
+       biasa sekarang; kalau tidak, unduckMusic menaikkan penuh. */
+    if(typeof duckCount!=="undefined"&&duckCount>0
+      &&typeof refreshMusicVolume==="function")refreshMusicVolume(.3);
+  }
 }
-function showRevealCommon(neon,mode,durMs){
+function showRevealCommon(neon,mode,durMs,opts){
   var ov=$("skin-reveal");if(!ov)return false;
   ov.style.setProperty("--reveal-neon",revealNeonColor(neon));
   $("reveal-bought").textContent=t(mode==="selected"?"revealSelected":"revealBought");
@@ -6939,9 +6952,18 @@ function showRevealCommon(neon,mode,durMs){
   ov.classList.add("hidden");
   void ov.offsetWidth;
   ov.classList.remove("hidden");
-  playRevealSound();
+  /* Musik menu auto-low keras selama scene supaya suara scene
+     (BGM+voice video / fanfare+voice) terdengar jelas. */
+  if(!revealDuckHeld){
+    revealDuckHeld=true;revealDuck=true;
+    if(typeof duckMusic==="function")duckMusic();
+    if(typeof refreshMusicVolume==="function")refreshMusicVolume(.08);
+  }
+  if(!(opts&&opts.noSynth))playRevealSound();
   if(skinRevealTimer)clearTimeout(skinRevealTimer);
-  skinRevealTimer=setTimeout(closeSkinReveal,durMs||3500);
+  /* durMs===0: TANPA auto-close (scene skin — user 2026-12-13:
+     tunggu diklik baru tertutup). Default 3,5 dtk untuk bingkai. */
+  skinRevealTimer=durMs===0?null:setTimeout(closeSkinReveal,durMs||3500);
   ov.onclick=function(){closeSkinReveal();};
   ov.onkeydown=function(ev){if(ev.key==="Escape"||ev.key==="Enter")closeSkinReveal();};
   return true;
@@ -6955,9 +6977,12 @@ function showSkinReveal(sk,mode){
   $("reveal-tier").textContent=t(sk.premium?"revealPremium":"revealRegular");
   $("reveal-name").textContent=(c?c.name+" \u2014 ":"")+skinName(sk);
   if(src&&vid){
-    /* Scene video pose 60fps + background music + suara karakter
-       (user 2026-12-13): keluar saat kebeli DAN saat skin dipilih/
-       digeser, gaya Mobile Legends. Ketuk untuk tutup kapan saja. */
+    /* Scene video pose 60fps + background music + suara karakter.
+       DUA scene, trigger jangan ketuker (koreksi user 2026-12-13
+       sore): mode bought = BERHASIL DIBELI hanya saat beli di Toko;
+       mode selected = SKIN DIPILIH hanya saat dipakai/diganti/
+       dipilih/digeser. Ketuk untuk tutup, tidak tertutup otomatis,
+       BGM menu auto-low selama scene. */
     /* Gambar karakter tampil duluan; video baru dimunculkan sesudah
        event playing. Selama video loading/pause, WebView Android
        menggambar ikon play hitam raksasa di atas video (laporan
@@ -6972,13 +6997,19 @@ function showSkinReveal(sk,mode){
     try{vid.currentTime=0;}catch(e){}
     var wantSound=!(typeof sfxGain==="function"&&sfxGain()<=0);
     vid.muted=true; /* autoplay muted dulu supaya pasti jalan */
+    vid.volume=1;
     vid.onplaying=function(){
       vid.classList.add("playing");
       img.classList.add("hidden");
-      if(wantSound)setTimeout(function(){try{vid.muted=false;}catch(e){}},60);
+      if(wantSound){
+        var unmute=function(){try{vid.muted=false;vid.volume=1;}catch(e){}};
+        unmute();setTimeout(unmute,60);setTimeout(unmute,300);
+      }
     };
-    vid.onended=function(){closeSkinReveal();};
-    if(showRevealCommon(sk.color,mode,7200)){
+    /* Video selesai: TAHAN frame terakhir + teks Ketuk untuk lanjut,
+       tutup hanya saat diklik (user 2026-12-13). */
+    vid.onended=function(){try{vid.pause();}catch(e){}};
+    if(showRevealCommon(sk.color,mode,0,{noSynth:true})){
       var tryPlay=function(){
         var pr=vid.play();
         if(pr&&pr.catch)pr.catch(function(){
@@ -6997,7 +7028,7 @@ function showSkinReveal(sk,mode){
   img.classList.remove("hidden");
   img.src=fullBodyTSrc(sk.charId,sk.id);
   img.alt=t("fullBodyAlt",{name:c?c.name:sk.charId,skin:skinName(sk)});
-  if(showRevealCommon(sk.color,mode))playVoice(sk.charId,"happy",700);
+  if(showRevealCommon(sk.color,mode,0))playVoice(sk.charId,"happy",700);
 }
 /* Scene reveal berhasil beli BINGKAI (user 2026-12-13): gaya sama
    dengan reveal skin, isinya bingkai besar + foto profil user di
@@ -7039,6 +7070,9 @@ function equipSkin(id){
   var sk=skinById(id);
   if(!sk||account.ownedSkins.indexOf(id)<0)return null;
   account.equipped[sk.charId]=id;saveAccount();
+  /* Scene DIPAKAI (SKIN DIPILIH) hanya saat skin dipakai/diganti;
+     scene KEBELI hanya saat beli di Toko — jangan ketuker
+     (koreksi user 2026-12-13 sore, dua scene tetap ada). */
   if(REVEAL_VIDEO[sk.id]&&typeof showSkinReveal==="function")showSkinReveal(sk,"selected");
   return {key:"skinEquipped",vars:{name:skinName(sk)},reveal:REVEAL_VIDEO[sk.id]?sk.id:null};
 }
@@ -7619,6 +7653,7 @@ function openSkinPreview(skinId){
   overlay.onkeydown=function(ev){if(ev.key==="Escape")closeSkinPreview();};
   var closeBtn=$("preview-close");
   if(closeBtn)closeBtn.focus();
+  /* Tap kartu/preview = memilih skin: scene DIPAKAI, bukan kebeli. */
   if(REVEAL_VIDEO[sk.id])showSkinReveal(sk,"selected");
 }
 function openDefaultPreview(charId){
@@ -7855,6 +7890,7 @@ function bindVisual(){
       if(list.length<2)return;
       visualSkinIdx=(visualSkinIdx+pair[1]+list.length)%list.length;
       visualMsg=null;renderVisual();
+      /* Geser panah ke skin = memilih: scene DIPAKAI, bukan kebeli. */
       var landed=skinById(list[visualSkinIdx].id);
       if(landed&&REVEAL_VIDEO[landed.id])showSkinReveal(landed,"selected");
     });
@@ -8864,7 +8900,11 @@ var musicDesired="home",musicUnlocked=false;
 var musicBuffers={},musicLoading={},musicNodes={};
 var duckCount=0,duckReleaseTimer=null,resultDuckTimer=null;
 function musicTargetVol(name){
-  return MUSIC[name].vol*musicGainFactor()*(duckCount>0?DUCK_FACTOR:1);
+  /* Selama scene reveal BGM turun ke 12% (lebih keras dari duck
+     voice 25%) supaya suara scene tidak ketutupan musik menu. */
+  var f=(typeof revealDuck!=="undefined"&&revealDuck)?0.12
+    :(duckCount>0?DUCK_FACTOR:1);
+  return MUSIC[name].vol*musicGainFactor()*f;
 }
 /* Terapkan volume musik terkini (setting + ducking) ke node yang
    sedang bunyi, dengan ramp halus. */
