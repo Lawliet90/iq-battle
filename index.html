@@ -2339,40 +2339,49 @@ body.tema-natal .home .home-hero{height:min(62dvh,106cqw);bottom:0;left:0;z-inde
    .home-menu supaya ikut grid; paha hero tetap mentok bawah dan
    tidak tertutup tombol. */
 body.tema-natal .home-logo{top:16.5%}
-body.tema-natal .home-menu{top:52.5%;right:2.5cqw;width:61cqw;z-index:8;
-  display:grid;grid-template-columns:1fr 1fr;
-  gap:min(7px,.9dvh) 2.2cqw}
-body.tema-natal .menu-btn.play,
-body.tema-natal .menu-btn.shop,
-body.tema-natal .menu-btn.leaderboard{grid-column:1/-1}
+/* Grid submenu di PALING BAWAH layar sesuai kotak merah user
+   (2026-12-13): baris grid ~81-98% tinggi, kolom kiri di atas paha
+   kiri Kenzo, kolom kanan berhenti sebelum KAMU SIAP di pojok kanan
+   bawah. MAIN/TOKO/PERINGKAT tetap kanan setinggi kepala Kenzo. */
+body.tema-natal .home-menu{position:absolute;left:0;right:0;top:0;bottom:0;width:auto;z-index:8;
+  display:grid;align-content:start;gap:0;pointer-events:none;
+  grid-template-columns:2.5% 34% 4% 38% 19% 2.5%;
+  grid-template-rows:51dvh auto .9dvh auto .9dvh auto 1fr auto 1dvh auto 2.5dvh}
+body.tema-natal .home-menu>*{pointer-events:auto;min-width:0;max-width:100%}
+body.tema-natal .menu-btn.play{grid-column:3/6;grid-row:2}
+body.tema-natal .menu-btn.shop{grid-column:3/6;grid-row:4}
+body.tema-natal .menu-btn.leaderboard{grid-column:3/6;grid-row:6}
+body.tema-natal .menu-btn.daily{grid-column:2;grid-row:8}
+body.tema-natal .menu-btn.rewards{grid-column:4;grid-row:8}
+body.tema-natal .menu-btn.event{grid-column:2;grid-row:10}
 body.tema-natal .menu-btn.play{height:clamp(54px,7.2dvh,68px)}
 body.tema-natal .menu-btn.shop,
 body.tema-natal .menu-btn.leaderboard{height:clamp(42px,5.6dvh,52px)}
 body.tema-natal .menu-btn.daily,
 body.tema-natal .menu-btn.rewards,
-body.tema-natal .menu-btn.event{height:clamp(44px,5.8dvh,54px)}
+body.tema-natal .menu-btn.event{height:clamp(52px,7.6dvh,66px)}
 body.tema-natal .menu-btn.daily .menu-in,
 body.tema-natal .menu-btn.rewards .menu-in,
 body.tema-natal .menu-btn.event .menu-in{
-  padding:0 2cqw 0 3.2cqw;gap:1.3cqw;font-size:3.15cqw}
+  padding:0 1.6cqw 0 2.8cqw;gap:1.2cqw;font-size:3cqw}
 body.tema-natal .menu-btn.daily .menu-in svg,
 body.tema-natal .menu-btn.rewards .menu-in svg,
-body.tema-natal .menu-btn.event .menu-in svg{width:5.2cqw;height:5.2cqw}
+body.tema-natal .menu-btn.event .menu-in svg{width:5cqw;height:5cqw}
 body.tema-natal .menu-btn.daily .natal-deco,
 body.tema-natal .menu-btn.rewards .natal-deco,
 body.tema-natal .menu-btn.event .natal-deco{display:none}
-body.tema-natal .login-banner{position:relative;left:auto;right:auto;bottom:auto;
-  width:auto;height:clamp(44px,5.8dvh,54px);z-index:8}
+body.tema-natal .login-banner{grid-column:4;grid-row:10;position:relative;left:auto;right:auto;bottom:auto;
+  width:auto;height:clamp(52px,7.6dvh,66px);z-index:8}
 body.tema-natal .login-in{padding:0 1.6cqw 0 2.6cqw;gap:1.1cqw}
-body.tema-natal .login-in svg{width:5.2cqw;height:5.2cqw}
+body.tema-natal .login-in svg{width:5cqw;height:5cqw}
 body.tema-natal .login-line1{font-size:2.72cqw}
 body.tema-natal .login-line2{font-size:2.42cqw}
 body.tema-natal .login-chev{display:none}
 body.tema-natal .menu-btn .badge,
 body.tema-natal .login-banner .badge{top:3px;right:6px;width:19px;height:19px;
   font-size:.8rem;border-width:2px}
-body.tema-natal .home-ready{bottom:3.2%;z-index:8;font-size:5.8cqw}
-body.tema-natal .home-ready span{font-size:8.8cqw}
+body.tema-natal .home-ready{right:2.5cqw;bottom:2.5dvh;z-index:8;font-size:4.6cqw}
+body.tema-natal .home-ready span{font-size:7cqw}
 body.tema-natal .home-bang{display:none}
 /* Logo: mahkota diganti permen + salju + ornamen gantung */
 body.tema-natal .logo-crown{display:none}
