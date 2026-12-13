@@ -2453,6 +2453,30 @@ body.tema-natal .home-ready::after{content:"";position:absolute;top:-13%;left:6%
   filter:drop-shadow(1px 1px 0 rgba(0,0,0,.5))}
 body.tema-natal .home .profile{position:relative}
 @media(prefers-reduced-motion:reduce){.natal-garland{filter:none}}
+
+/* Top bar beranda (2026-12-13): bingkai animasi desain user harus kelihatan
+   utuh. Avatar dibesarkan 10.2->12.5cqw dan digeser masuk (margin kiri
+   10.5cqw) supaya sayap/api bingkai 280% tidak kepotong tepi layar;
+   kotak nama+XP digeser ke kanan sesudah ujung sayap (margin-left 9.5cqw)
+   dan bingkai di layer atas, jadi tidak ada yang menutupi animasinya.
+   Coin di atas, Berlian di bawahnya (tumpuk vertikal kanan), ikon teman
+   dan gear di kolom sampingnya. */
+.home .home-top{top:max(14px,env(safe-area-inset-top));left:2cqw;right:2.5cqw}
+.home .profile{align-items:center}
+.home .profile .framed-av{--av:12.5cqw;margin:2cqw 0 2cqw 10.5cqw;position:relative;z-index:3}
+.home .profile-box{margin-left:9.5cqw;padding:.9cqw 3cqw 1.4cqw 2cqw}
+.home .profile-name{font-size:3.6cqw;max-width:30cqw}
+.home .xp-track{width:11.5cqw}
+.home .wallet{display:grid;grid-template-areas:"coin friends" "gem gear";
+  grid-template-columns:auto auto;align-items:center;justify-items:end;
+  column-gap:1.6cqw;row-gap:1.5cqw;padding-top:1cqw}
+.home .wallet .currency:first-child{grid-area:coin}
+.home .wallet .currency:nth-child(2){grid-area:gem}
+.home .wallet .friends-btn{grid-area:friends}
+.home .wallet .gear-btn{grid-area:gear}
+.home .currency{font-size:3.6cqw}
+.online-pill{top:calc(max(14px,env(safe-area-inset-top)) + max(72px,17.5cqw) + 6px)}
+.friends-panel{top:calc(max(14px,env(safe-area-inset-top)) + 19cqw)}
 </style>
 </head>
 <body>
