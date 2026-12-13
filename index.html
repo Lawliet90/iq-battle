@@ -8909,7 +8909,14 @@ var VOICE_KINDS=["select","happy","sad","win","lose"];
 var VOICE_VARIANTS={happy:4,sad:4};
 var currentVoice=null,lastVoiceVariant={};
 function voiceSrc(key){return "assets/voice-"+key+".mp3";}
+/* Suara Raja dan Kenzo ditukar atas permintaan user (2026-12-14):
+   set VOICEVOX yang berat/dewasa (file voice-kenzo-*) sekarang untuk
+   Raja, set ElevenLabs (file voice-raja-*) untuk Kenzo. File audio
+   tidak diubah, hanya pemetaan charId-nya. */
+var VOICE_SWAP={raja:"kenzo",kenzo:"raja"};
+function voiceCharId(charId){return VOICE_SWAP[charId]||charId;}
 function preloadVoice(charId,kind,front){
+  charId=voiceCharId(charId);
   var count=VOICE_VARIANTS[kind]||1;
   for(var v=1;v<=count;v++)
     loadClip(voiceSrc(charId+"-"+kind+(v===1?"":String(v))),front);
@@ -8926,7 +8933,7 @@ function playVoice(charId,kind,delay,guardPageId){
     if(guardPageId&&!$(guardPageId).classList.contains("active"))return;
     try{
       if(currentVoice){currentVoice.stop();currentVoice=null;}
-      var key=charId+"-"+kind;
+      var key=voiceCharId(charId)+"-"+kind;
       /* happy / sad: pilih acak 1 dari 4 varian, jangan mengulang
          varian terakhir karakter + jenis suara ini. */
       var variantCount=VOICE_VARIANTS[kind]||1;
@@ -9461,10 +9468,10 @@ var SHEETS={
     +'<div class="set-row"><label>'+t("languageLabel")+'</label></div>'
     +'<p class="set-btns"><button type="button" class="btn-alt lang-opt" data-lang-set="id" aria-pressed="'+(lang==="id")+'">ID — Bahasa Indonesia</button><button type="button" class="btn-alt lang-opt" data-lang-set="en" aria-pressed="'+(lang==="en")+'">EN — English</button></p>'
     +pushSettingsHtml()
-    /* Kredit lisensi VOICEVOX (suara Kenzo) — dipindah dari layar loading
+    /* Kredit lisensi VOICEVOX (suara Raja) — dipindah dari layar loading
        ke Settings atas permintaan user 2026-12-12; lisensi gratisnya
        mewajibkan kredit ini tetap ditampilkan selama klipnya dipakai. */
-    +'<p class="set-credit">Voice Kenzo: VOICEVOX:青山龍星</p>'};}
+    +'<p class="set-credit">Voice Raja: VOICEVOX:青山龍星</p>'};}
 };
 function openSheet(key,silent){
   if(!SHEETS[key])return;
