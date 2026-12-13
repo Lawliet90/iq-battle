@@ -6972,11 +6972,13 @@ function playRevealSound(){
     });
   }catch(e){}
 }
+var revealVoiceTimer=null;
 function closeSkinReveal(){
   var ov=$("skin-reveal");if(!ov)return;
   var v=$("reveal-video");if(v){try{v.pause();}catch(e){}v.classList.remove("playing");}
   ov.classList.add("hidden");
   if(skinRevealTimer){clearTimeout(skinRevealTimer);skinRevealTimer=null;}
+  if(revealVoiceTimer){clearTimeout(revealVoiceTimer);revealVoiceTimer=null;}
   /* BGM balik normal sesudah scene tutup. */
   if(revealDuckHeld){
     revealDuckHeld=false;revealDuck=false;
@@ -7050,7 +7052,15 @@ function showSkinReveal(sk,mode){
     var wantSound=!(typeof sfxGain==="function"&&sfxGain()<=0);
     vid.muted=true; /* autoplay muted dulu supaya pasti jalan */
     vid.volume=1;
+    var voiceScheduled=false;
     vid.onplaying=function(){
+      if(sk.id!=="anya-pastel"&&!voiceScheduled){
+        voiceScheduled=true;
+        revealVoiceTimer=setTimeout(function(){
+          revealVoiceTimer=null;
+          if(!ov.classList.contains("hidden"))playVoice(sk.charId,"happy");
+        },4200);
+      }
       vid.classList.add("playing");
       img.classList.add("hidden");
       if(wantSound){
