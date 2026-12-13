@@ -1995,6 +1995,17 @@ body.reduce-motion .preview-img-wrap.premium::after{animation:none;opacity:.3}
 .frame-card .framed-av[class*="frame-anim-"]{--av:64px}
 .koleksi-pick-btn .framed-av[class*="frame-anim-"]{--av:60px}
 .profile-head .framed-av[class*="frame-anim-"]{--av:80px}
+/* Bingkai animasi desain user (280% lebar avatar) di konteks daftar:
+   cadangkan ruang sayap kiri-kanan supaya tidak kepotong tepi dan
+   tidak menutupi nama — pola yang sama dengan top bar beranda. */
+.lb-row .framed-av[class*="frame-anim-"]{margin:2px 36px 2px 34px}
+.friend-row .framed-av[class*="frame-anim-"],
+.conv-row .framed-av[class*="frame-anim-"]{margin-left:42px;margin-right:32px}
+.chat-head .framed-av[class*="frame-anim-"]{margin-left:44px;margin-right:34px}
+.acct-head .framed-av[class*="frame-anim-"]{margin:8px 46px 8px 54px}
+.profile-head .framed-av[class*="frame-anim-"]{margin:34px 64px 26px 74px}
+.chat-toast .framed-av[class*="frame-anim-"]{margin-left:40px;margin-right:30px}
+.frame-toast .framed-av[class*="frame-anim-"]{margin-left:34px;margin-right:28px}
 .framed-av[class*="frame-anim-"]::before{content:"";position:absolute;left:50%;top:50%;width:165%;height:165%;
   transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
   opacity:.38}
