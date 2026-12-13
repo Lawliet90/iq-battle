@@ -564,6 +564,24 @@ button:disabled{cursor:default}
 .set-btns{display:flex;gap:10px}
 .set-btns .btn-alt{flex:1;font-size:1rem;padding:10px 4px}
 .skin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+/* Koleksi dipisah Karakter | Bingkai (user 2026-12-13): dua pilihan
+   besar, grid karakter saja (tampilan = skin terpakai), popup ganti
+   skin per karakter, grid bingkai. */
+.koleksi-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.koleksi-pick-btn{border:3px solid var(--ink);background:var(--navy);color:#fff;
+  padding:14px 10px;text-align:center;cursor:pointer;font:inherit;
+  clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.koleksi-pick-btn img{width:100%;height:150px;object-fit:contain;object-position:bottom;display:block}
+.koleksi-pick-btn .kp-nm{font-family:var(--display);font-size:1.35rem;letter-spacing:.05em;margin-top:6px}
+.koleksi-pick-btn .kp-desc{font-size:.85rem;opacity:.85}
+.koleksi-pick-btn .framed-av{--av:84px;margin:24px auto 34px}
+.koleksi-back{margin:4px 0 2px}
+.char-card.locked img{filter:grayscale(1);opacity:.55}
+.koleksi-popup{position:fixed;inset:0;z-index:70;background:rgba(10,5,34,.72);
+  display:flex;align-items:center;justify-content:center;padding:16px}
+.koleksi-popup-panel{width:100%;max-width:430px;max-height:92dvh;overflow:auto;
+  background:#fff;border:4px solid var(--ink);box-shadow:6px 6px 0 rgba(20,20,20,.55);padding:14px}
+.koleksi-popup .skin-card img{width:100%;height:130px;object-fit:contain;object-position:bottom;display:block}
 .skin-card{border:3px solid var(--ink);background:var(--navy);color:#fff;padding:8px;text-align:center;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
 .skin-card img{width:100%;height:104px;object-fit:cover;object-position:50% 0;background:#fff;border:2.5px solid var(--ink)}
 .skin-card .nm{font-family:var(--display);letter-spacing:.05em;margin-top:5px}
@@ -1654,7 +1672,19 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
   animation:revealPop .75s cubic-bezier(.18,1.35,.36,1) both}
 @keyframes revealPop{0%{transform:translate(-50%,-46%) scale(.45);opacity:0}
   55%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
-.reveal-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;background:#0a0522}
+.reveal-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;background:#0a0522;opacity:0;transition:opacity .25s ease}
+.reveal-video.playing{opacity:1}
+/* Ikon play raksasa + controls bawaan WebView Android (laporan user
+   2026-12-13): sembunyikan semua media controls video scene. Video
+   juga opacity 0 sampai event playing, jadi overlay play bawaan
+   tidak pernah kelihatan; selama loading yang tampil gambar
+   karakter + teks scene. */
+.reveal-video::-webkit-media-controls,
+.reveal-video::-webkit-media-controls-enclosure,
+.reveal-video::-webkit-media-controls-panel,
+.reveal-video::-webkit-media-controls-play-button,
+.reveal-video::-webkit-media-controls-overlay-play-button,
+.reveal-video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
 .reveal-frame{position:absolute;left:50%;top:44%;pointer-events:none;
   filter:drop-shadow(0 0 14px var(--reveal-neon)) drop-shadow(0 0 42px var(--reveal-neon));
   animation:revealPop .75s cubic-bezier(.18,1.35,.36,1) both}
@@ -2854,7 +2884,7 @@ body.tema-natal .home .profile{position:relative}
   <div class="reveal-rays"></div>
   <div class="reveal-aura"></div>
   <div class="reveal-ring"></div>
-  <video class="reveal-video hidden" id="reveal-video" playsinline preload="auto"></video>
+  <video class="reveal-video hidden" id="reveal-video" autoplay muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
   <img class="reveal-char" id="reveal-char" alt="">
   <div class="reveal-frame hidden" id="reveal-frame"></div>
   <div id="reveal-sparks"></div>
@@ -4172,6 +4202,13 @@ id:{
   fullBodyAlt:"{name} full body memakai {skin}",
   storyOf:"Cerita {name}",
   inventoryIntro:"Skin yang kamu punya. Pakai sebelum battle!",
+  koleksiChars:"Karakter",koleksiFrames:"Bingkai",
+  koleksiPickIntro:"Pilih mau lihat apa di koleksimu.",
+  koleksiCharsDesc:"{n}/{total} karakter dimiliki",
+  koleksiFramesDesc:"{n}/{total} bingkai dimiliki",
+  koleksiChangeSkin:"Ganti Skin",koleksiSkinTitle:"Skin {name}",
+  koleksiSkinIntro:"Ketuk Pakai untuk mengganti skin {name}.",
+  koleksiCharsIntro:"Karakter yang kamu punya. Ketuk karakter untuk ganti skin.",
   buyBtn:"Beli",equipBtn:"Pakai",equippedBtn:"Dipakai",defaultSkin:"Skin bawaan",
   lockedLevel:"Buka di Lv. {level}",regularLabel:"Reguler",premiumLabel:"Premium",
   forChar:"untuk {name}",notEnoughCoin:"Coin tidak cukup!",notEnoughGem:"Berlian tidak cukup!",
@@ -4480,6 +4517,13 @@ en:{
   fullBodyAlt:"{name} full body wearing {skin}",
   storyOf:"{name}'s Story",
   inventoryIntro:"Skins you own. Equip one before battle!",
+  koleksiChars:"Characters",koleksiFrames:"Frames",
+  koleksiPickIntro:"Choose what to view in your collection.",
+  koleksiCharsDesc:"{n}/{total} characters owned",
+  koleksiFramesDesc:"{n}/{total} frames owned",
+  koleksiChangeSkin:"Change Skin",koleksiSkinTitle:"{name}'s Skins",
+  koleksiSkinIntro:"Tap Equip to change {name}'s skin.",
+  koleksiCharsIntro:"Characters you own. Tap a character to change its skin.",
   buyBtn:"Buy",equipBtn:"Equip",equippedBtn:"Equipped",defaultSkin:"Default skin",
   lockedLevel:"Unlocks at Lv. {level}",regularLabel:"Regular",premiumLabel:"Premium",
   forChar:"for {name}",notEnoughCoin:"Not enough Coins!",notEnoughGem:"Not enough Gems!",
@@ -6874,7 +6918,7 @@ function playRevealSound(){
 }
 function closeSkinReveal(){
   var ov=$("skin-reveal");if(!ov)return;
-  var v=$("reveal-video");if(v){try{v.pause();}catch(e){}}
+  var v=$("reveal-video");if(v){try{v.pause();}catch(e){}v.classList.remove("playing");}
   ov.classList.add("hidden");
   if(skinRevealTimer){clearTimeout(skinRevealTimer);skinRevealTimer=null;}
 }
@@ -6914,18 +6958,42 @@ function showSkinReveal(sk,mode){
     /* Scene video pose 60fps + background music + suara karakter
        (user 2026-12-13): keluar saat kebeli DAN saat skin dipilih/
        digeser, gaya Mobile Legends. Ketuk untuk tutup kapan saja. */
-    img.classList.add("hidden");
+    /* Gambar karakter tampil duluan; video baru dimunculkan sesudah
+       event playing. Selama video loading/pause, WebView Android
+       menggambar ikon play hitam raksasa di atas video (laporan
+       user 2026-12-13) — dengan video opacity 0 + controls
+       disembunyikan CSS, ikon itu tidak pernah kelihatan. */
+    img.classList.remove("hidden");
+    img.src=fullBodyTSrc(sk.charId,sk.id);
+    img.alt=t("fullBodyAlt",{name:c?c.name:sk.charId,skin:skinName(sk)});
     vid.classList.remove("hidden");
+    vid.classList.remove("playing");
     if(vid.getAttribute("src")!==src)vid.src=src;
     try{vid.currentTime=0;}catch(e){}
-    vid.muted=(typeof sfxGain==="function"&&sfxGain()<=0);
+    var wantSound=!(typeof sfxGain==="function"&&sfxGain()<=0);
+    vid.muted=true; /* autoplay muted dulu supaya pasti jalan */
+    vid.onplaying=function(){
+      vid.classList.add("playing");
+      img.classList.add("hidden");
+      if(wantSound)setTimeout(function(){try{vid.muted=false;}catch(e){}},60);
+    };
     vid.onended=function(){closeSkinReveal();};
     if(showRevealCommon(sk.color,mode,7200)){
-      var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){vid.muted=true;vid.play().catch(function(){});});
+      var tryPlay=function(){
+        var pr=vid.play();
+        if(pr&&pr.catch)pr.catch(function(){
+          /* Ditolak autoplay: coba lagi sesudah sentuhan pertama.
+             Gambar karakter tetap tampil, scene tidak kosong. */
+          var retry=function(){document.removeEventListener("pointerdown",retry,true);
+            vid.muted=true;var p2=vid.play();if(p2&&p2.catch)p2.catch(function(){});};
+          document.addEventListener("pointerdown",retry,true);
+        });
+      };
+      tryPlay();
     }
     return;
   }
-  if(vid){vid.classList.add("hidden");try{vid.pause();}catch(e){}}
+  if(vid){vid.classList.add("hidden");vid.classList.remove("playing");try{vid.pause();}catch(e){}}
   img.classList.remove("hidden");
   img.src=fullBodyTSrc(sk.charId,sk.id);
   img.alt=t("fullBodyAlt",{name:c?c.name:sk.charId,skin:skinName(sk)});
@@ -6938,7 +7006,7 @@ function showSkinReveal(sk,mode){
    sesudah tutup pemain tetap di sheet Toko bagian Bingkai. */
 function showFrameReveal(f){
   var ov=$("skin-reveal");if(!ov||!f)return;
-  var rv=$("reveal-video");if(rv){rv.classList.add("hidden");try{rv.pause();}catch(e){}}
+  var rv=$("reveal-video");if(rv){rv.classList.add("hidden");rv.classList.remove("playing");try{rv.pause();}catch(e){}}
   $("reveal-char").classList.add("hidden");
   var box=$("reveal-frame");
   box.innerHTML=framedAvatarHtml(avatarSrc(),f.id,frameName(f));
@@ -7380,24 +7448,92 @@ function visualEntryHtml(){
     +'<p>'+esc(t("tokoShopCard"))+'</p>'
     +'<button type="button" class="claim-btn" data-act="open-visual">'+esc(t("tokoOpen"))+'</button></div></div>';
 }
-function inventoryHtml(){
-  var owned=SKINS.filter(function(sk){return account.ownedSkins.indexOf(sk.id)>=0;});
-  var defaults=CHARACTERS.map(function(c){
-    var equipped=!equippedSkin(c.id);
-    return '<div class="skin-card">'
-      +'<button type="button" class="skin-preview-btn" data-act="preview-default" data-char="'+c.id+'" '
-      +'aria-label="'+esc(t("previewAria",{name:c.name,skin:t("uniformLabel")}))+'">'
-      +'<img src="'+fullBodySrc(c.id,"")+'" alt="'+esc(c.name)+'">'
-      +'<span class="skin-preview-badge" aria-hidden="true">'+t("previewBadge")+' \u203a</span></button>'
-      +'<div class="nm">'+t("defaultSkin")+'</div><div class="soon">'+esc(c.name)+'</div>'
-      +'<button type="button" class="claim-btn'+(equipped?" claimed":"")+'" data-act="equip-default" data-char="'+c.id+'"'
-      +(equipped?" disabled":"")+'>'+t(equipped?"equippedBtn":"equipBtn")+'</button></div>';
+/* Koleksi dipisah Karakter | Bingkai (user 2026-12-13): klik Koleksi
+   muncul dua pilihan besar. Karakter = grid 10 karakter saja,
+   tampilan tiap karakter mengikuti skin yang sedang dipakai; klik
+   karakter membuka popup ganti skin (bawaan + skin dimiliki; belum
+   dimiliki terkunci + jalan ke Toko). Bingkai = grid bingkai seperti
+   sebelumnya. Logika beli/equip/sync tidak berubah. */
+var koleksiView="",koleksiSkinChar="";
+function koleksiBackHtml(){
+  return '<button type="button" class="btn-alt koleksi-back" data-act="koleksi-back">'
+    +'\u2039 '+t("backBtn")+'</button>';
+}
+function koleksiPickHtml(){
+  var cid=account.charId||CHARACTERS[0].id;
+  var eq=account.equipped[cid]||"";
+  var nChars=CHARACTERS.filter(function(c){return isCharOwned(c.id);}).length;
+  return '<p>'+t("koleksiPickIntro")+'</p>'
+    +'<div class="koleksi-pick">'
+    +'<button type="button" class="koleksi-pick-btn" data-act="koleksi-view" data-view="chars">'
+    +'<img src="'+fullBodySrc(cid,eq)+'" alt="">'
+    +'<div class="kp-nm">'+t("koleksiChars")+'</div>'
+    +'<div class="kp-desc">'+t("koleksiCharsDesc",{n:nChars,total:CHARACTERS.length})+'</div></button>'
+    +'<button type="button" class="koleksi-pick-btn" data-act="koleksi-view" data-view="frames">'
+    +framedAvatarHtml(avatarSrc(),account.frameId,t("koleksiFrames"))
+    +'<div class="kp-nm">'+t("koleksiFrames")+'</div>'
+    +'<div class="kp-desc">'+t("koleksiFramesDesc",{n:account.ownedFrames.length,total:FRAMES.length})+'</div></button>'
+    +'</div>';
+}
+function koleksiCharsHtml(){
+  var cards=CHARACTERS.map(function(c){
+    var owned=isCharOwned(c.id);
+    var sk=equippedSkin(c.id);
+    var btn=owned
+      ?'<button type="button" class="claim-btn" data-act="koleksi-char" data-char="'+c.id+'">'+t("koleksiChangeSkin")+'</button>'
+      :'<button type="button" class="claim-btn" data-act="open-visual">'+t("frameSeeShop")+'</button>';
+    return '<div class="skin-card char-card'+(owned?"":" locked")+'">'
+      +'<img src="'+fullBodySrc(c.id,sk?sk.id:"")+'" alt="'+esc(c.name)+'">'
+      +'<div class="nm">'+esc(c.name)+'</div>'
+      +'<div class="soon">'+esc(owned?(sk?skinName(sk):t("defaultSkin")):charPriceLabel(c.id))+'</div>'
+      +btn+'</div>';
   }).join("");
-  return '<p>'+t("inventoryIntro")+'</p>'
-    +(owned.length?"":'<p><strong>'+t("noOwnedSkin")+'</strong></p>')
-    +'<div class="skin-grid">'+owned.map(function(sk){return skinCardHtml(sk,"inventory");}).join("")+defaults+'</div>'
-    +framesSectionHtml("inventory")
-    +sheetNavHtml(["shop","convert","account"]);
+  return koleksiBackHtml()+'<p>'+t("koleksiCharsIntro")+'</p>'
+    +'<div class="skin-grid">'+cards+'</div>';
+}
+function koleksiSkinPopupHtml(){
+  var c=CHARACTERS.filter(function(x){return x.id===koleksiSkinChar;})[0];
+  if(!c)return "";
+  var eqDefault=!equippedSkin(c.id);
+  var cards='<div class="skin-card">'
+    +'<img src="'+fullBodySrc(c.id,"")+'" alt="'+esc(c.name)+'">'
+    +'<div class="nm">'+t("defaultSkin")+'</div><div class="soon">'+t("uniformLabel")+'</div>'
+    +'<button type="button" class="claim-btn'+(eqDefault?" claimed":"")+'" data-act="equip-default" data-char="'+c.id+'"'
+    +(eqDefault?" disabled":"")+'>'+t(eqDefault?"equippedBtn":"equipBtn")+'</button></div>';
+  cards+=SKINS.filter(function(sk){return sk.charId===c.id;}).map(function(sk){
+    var owned=account.ownedSkins.indexOf(sk.id)>=0;
+    var equipped=account.equipped[c.id]===sk.id;
+    var btn;
+    if(owned)
+      btn='<button type="button" class="claim-btn'+(equipped?" claimed":"")+'" data-act="equip-skin" data-skin="'+sk.id+'"'
+        +(equipped?" disabled":"")+'>'+t(equipped?"equippedBtn":"equipBtn")+'</button>';
+    else
+      btn='<button type="button" class="claim-btn" data-act="open-visual">'+t("frameSeeShop")+'</button>';
+    return '<div class="skin-card'+(sk.premium?" premium":"")+(owned?"":" char-card locked")+'">'
+      +'<img src="'+fullBodySrc(c.id,sk.id)+'" alt="'+esc(c.name)+' \u2014 '+esc(skinName(sk))+'"'
+      +' style="background:linear-gradient(160deg,#ffffff,'+sk.color+')">'
+      +'<div class="nm">'+esc(skinName(sk))+'</div>'
+      +'<span class="skin-tag">'+t(sk.premium?"premiumLabel":"regularLabel")+'</span>'
+      +'<div class="skin-price">'+(owned?t("ownedLabel")
+        :"\ud83d\udd12 "+sk.price+' '+(skinPakaiBerlian(sk)?t("gemLabel"):t("coinLabel"))
+        +(account.level<sk.level?' \u2022 '+t("lockedLevel",{level:sk.level}):""))+'</div>'
+      +btn+'</div>';
+  }).join("");
+  return '<div class="koleksi-popup" data-koleksi-popup="1"><div class="koleksi-popup-panel">'
+    +'<div class="preview-head"><div>'
+    +'<div class="preview-title">'+esc(t("koleksiSkinTitle",{name:c.name}))+'</div>'
+    +'<div class="preview-sub">'+esc(t("koleksiSkinIntro",{name:c.name}))+'</div></div>'
+    +'<button type="button" class="sheet-close" data-act="koleksi-skin-close" aria-label="'+esc(t("closeAria"))+'">\u2715</button></div>'
+    +'<div class="skin-grid">'+cards+'</div>'
+    +'</div></div>';
+}
+function inventoryHtml(){
+  var body;
+  if(koleksiView==="chars")body=koleksiCharsHtml();
+  else if(koleksiView==="frames")body=koleksiBackHtml()+framesSectionHtml("inventory");
+  else body=koleksiPickHtml();
+  return body+sheetNavHtml(["shop","convert","account"])
+    +(koleksiSkinChar?koleksiSkinPopupHtml():"");
 }
 /* ---------- preview full body + cerita karakter ----------
    Gambar full body 16 desain final di assets/fullbody/:
@@ -8136,9 +8272,15 @@ function bindSheetActions(){
         playSfx("click");
         return;
       }
+      if(act==="koleksi-view"){playSfx("click");koleksiView=btn.getAttribute("data-view")||"";koleksiSkinChar="";openSheet("inventory",true);return;}
+      if(act==="koleksi-back"){playSfx("click");koleksiView="";koleksiSkinChar="";openSheet("inventory",true);return;}
+      if(act==="koleksi-char"){playSfx("click");koleksiSkinChar=btn.getAttribute("data-char")||"";openSheet("inventory",true);return;}
+      if(act==="koleksi-skin-close"){playSfx("click");koleksiSkinChar="";openSheet("inventory",true);return;}
       if(act==="preview-skin"){playSfx("click");openSkinPreview(btn.getAttribute("data-skin"));return;}
       if(act==="preview-default"){playSfx("click");openDefaultPreview(btn.getAttribute("data-char"));return;}
-      if(act==="open"){sheetMsg=null;openSheet(btn.getAttribute("data-target"),true);
+      if(act==="open"){sheetMsg=null;
+        if(btn.getAttribute("data-target")==="inventory"){koleksiView="";koleksiSkinChar="";}
+        openSheet(btn.getAttribute("data-target"),true);
         if(btn.getAttribute("data-scroll")==="frames"){
           var fh=$("sheet-body").querySelector(".frames-head"),pn2=document.querySelector(".sheet-panel");
           if(fh&&pn2)pn2.scrollTop=Math.max(0,fh.offsetTop-12);
@@ -9221,6 +9363,9 @@ function openSheet(key,silent){
      2026-12-09 20:24 WIB: tombol abu->kuning, tanpa tulisan apa pun. */
   if(sheetMsg){var pn=document.querySelector(".sheet-panel");if(pn)pn.scrollTop=0;}
   bindSheetActions();
+  var kpop=$("sheet-body").querySelector("[data-koleksi-popup]");
+  if(kpop)kpop.addEventListener("click",function(ev){
+    if(ev.target===kpop){koleksiSkinChar="";openSheet("inventory",true);}});
   $("home-sheet").classList.remove("hidden");
   Array.prototype.forEach.call($("sheet-body").querySelectorAll("[data-lang-set]"),function(btn){
     btn.addEventListener("click",function(){setLanguage(btn.getAttribute("data-lang-set"));});
