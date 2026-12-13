@@ -1689,7 +1689,7 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
   filter:drop-shadow(0 0 14px var(--reveal-neon)) drop-shadow(0 0 42px var(--reveal-neon));
   animation:revealPop .75s cubic-bezier(.18,1.35,.36,1) both}
 .reveal-frame .framed-av{--av:min(52vw,210px)}
-.reveal-frame .framed-av[class*="frame-anim-"]{--av:min(37vw,150px)}
+.reveal-frame .framed-av[class*="frame-anim-"]{--av:min(33vw,130px)}
 .reveal-flash{position:absolute;inset:0;background:#fff;pointer-events:none;opacity:0;
   animation:revealFlash .7s ease-out .12s both}
 @keyframes revealFlash{0%{opacity:0}18%{opacity:.85}100%{opacity:0}}
@@ -1990,7 +1990,11 @@ body.reduce-motion .preview-img-wrap.premium::after{animation:none;opacity:.3}
 .framed-av>img.fa-frame{position:absolute;left:50%;top:50%;width:150%;height:150%;transform:translate(-50%,-50%);
   pointer-events:none;border:none;background:transparent;object-fit:contain}
 .framed-av{overflow:visible}
-.framed-av[class*="frame-anim-"]>img.fa-frame{width:213.3%;height:213.3%}
+.framed-av[class*="frame-anim-"]>img.fa-frame{width:280%;height:auto}
+.framed-av[class*="frame-anim-"]>img.fa-photo{width:63%;height:63%}
+.frame-card .framed-av[class*="frame-anim-"]{--av:64px}
+.koleksi-pick-btn .framed-av[class*="frame-anim-"]{--av:60px}
+.profile-head .framed-av[class*="frame-anim-"]{--av:80px}
 .framed-av[class*="frame-anim-"]::before{content:"";position:absolute;left:50%;top:50%;width:165%;height:165%;
   transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
   opacity:.38}
@@ -4945,13 +4949,11 @@ function frameName(f){return f?(lang==="en"?f.nameEn:f.name):"";}
 function frameSrc(id){return "assets/frame-"+(frameById(id)?id:"calon-siswa")+".webp";}
 function validFrameId(id){return frameById(id)?id:"calon-siswa";}
 
-var FRAME_ELEMS={
-  "master-olimpiade":["api-kiri","api-kanan"],
-  "dewan-ilmuwan":["buku","scroll"],
-  "jenius-abadi":["sayap-kiri","sayap-kanan"],
-  "mahaguru-iq":["sayap-kiri","sayap-kanan","buku-kiri","buku-kanan"]
-};
-function frameBaseSrc(id){return "assets/frame-"+id+(FRAME_ELEMS[id]?"-base":"")+".webp";}
+var FRAME_ELEMS={};
+function frameReduceMotion(){return document.body.classList.contains("reduce-motion")
+  ||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);}
+function frameBaseSrc(id){var f=frameById(id);
+  return "assets/frame-"+id+((f&&f.anim&&!frameReduceMotion())?"-base":"")+".webp";}
 function frameLayersHtml(id){
   var els=FRAME_ELEMS[id];if(!els)return "";
   var h=els.map(function(e){
