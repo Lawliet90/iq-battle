@@ -2332,12 +2332,46 @@ body.tema-natal .home .home-hero{height:min(62dvh,106cqw);bottom:0;left:0;z-inde
 /* Hero Kenzo Natal: paha mentok tepi bawah, di depan area bawah kiri;
    LOGIN HARIAN pindah kanan bawah supaya paha tidak tertutup,
    menu tetap paling depan dan bisa diklik (hero pointer-events:none). */
-body.tema-natal .home-menu{top:30%;z-index:8}
-body.tema-natal .login-banner{left:auto;right:3cqw;width:48.5cqw;z-index:8}
-body.tema-natal .login-in svg{width:8.2cqw;height:8.2cqw}
-body.tema-natal .login-line1{font-size:4.05cqw}
-body.tema-natal .login-line2{font-size:3.65cqw}
-body.tema-natal .home-ready{bottom:calc(3% + clamp(64px,9.6dvh,88px) + 8px);z-index:8}
+/* Layout Natal (user 2026-12-13): logo turun dikit, MAIN/TOKO/PERINGKAT
+   turun, sub-menu MISI HARIAN/HADIAH/EVENT/LOGIN HARIAN jadi grid
+   2 kolom x 2 baris di kanan bawah (di bawah tangan Kenzo pegang kado),
+   jarak kecil antar kolom. LOGIN HARIAN dipindah JS tema ke dalam
+   .home-menu supaya ikut grid; paha hero tetap mentok bawah dan
+   tidak tertutup tombol. */
+body.tema-natal .home-logo{top:15.2%}
+body.tema-natal .home-menu{top:38%;right:2.5cqw;width:61cqw;z-index:8;
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:min(8px,1dvh) 2.2cqw}
+body.tema-natal .menu-btn.play,
+body.tema-natal .menu-btn.shop,
+body.tema-natal .menu-btn.leaderboard{grid-column:1/-1}
+body.tema-natal .menu-btn.play{height:clamp(58px,8dvh,76px)}
+body.tema-natal .menu-btn.shop,
+body.tema-natal .menu-btn.leaderboard{height:clamp(44px,6.2dvh,58px)}
+body.tema-natal .menu-btn.daily,
+body.tema-natal .menu-btn.rewards,
+body.tema-natal .menu-btn.event{height:clamp(46px,6.4dvh,60px)}
+body.tema-natal .menu-btn.daily .menu-in,
+body.tema-natal .menu-btn.rewards .menu-in,
+body.tema-natal .menu-btn.event .menu-in{
+  padding:0 2cqw 0 3.2cqw;gap:1.3cqw;font-size:3.15cqw}
+body.tema-natal .menu-btn.daily .menu-in svg,
+body.tema-natal .menu-btn.rewards .menu-in svg,
+body.tema-natal .menu-btn.event .menu-in svg{width:5.2cqw;height:5.2cqw}
+body.tema-natal .menu-btn.daily .natal-deco,
+body.tema-natal .menu-btn.rewards .natal-deco,
+body.tema-natal .menu-btn.event .natal-deco{display:none}
+body.tema-natal .login-banner{position:relative;left:auto;right:auto;bottom:auto;
+  width:auto;height:clamp(46px,6.4dvh,60px);z-index:8}
+body.tema-natal .login-in{padding:0 1.6cqw 0 2.6cqw;gap:1.1cqw}
+body.tema-natal .login-in svg{width:5.2cqw;height:5.2cqw}
+body.tema-natal .login-line1{font-size:2.72cqw}
+body.tema-natal .login-line2{font-size:2.42cqw}
+body.tema-natal .login-chev{display:none}
+body.tema-natal .menu-btn .badge,
+body.tema-natal .login-banner .badge{top:3px;right:6px;width:19px;height:19px;
+  font-size:.8rem;border-width:2px}
+body.tema-natal .home-ready{bottom:10.5%;z-index:8}
 body.tema-natal .home-bang{display:none}
 /* Logo: mahkota diganti permen + salju + ornamen gantung */
 body.tema-natal .logo-crown{display:none}
@@ -8730,10 +8764,17 @@ function releaseResultDuck(){
 function loadMusic(name){
   if(musicBuffers[name])return Promise.resolve(musicBuffers[name]);
   if(musicLoading[name])return musicLoading[name];
-  musicLoading[name]=fetch(MUSIC[name].src)
+  /* Snapshot src: kalau sumber diganti selagi fetch/decode jalan
+     (tema Natal mengganti BGM home sesudah preload lama mulai),
+     hasil lama TIDAK boleh menimpa buffer — itu penyebab musik
+     Natal tidak bunyi, yang bunyi BGM lama dari preload. */
+  var src=MUSIC[name].src;
+  musicLoading[name]=fetch(src)
     .then(function(r){return r.arrayBuffer();})
     .then(function(buf){return decodeBuf(buf);})
-    .then(function(decoded){musicBuffers[name]=decoded;return decoded;})
+    .then(function(decoded){
+      if(MUSIC[name].src!==src)return null;
+      musicBuffers[name]=decoded;return decoded;})
     .catch(function(){delete musicLoading[name];return null;});
   return musicLoading[name];
 }
@@ -12755,6 +12796,13 @@ var TEMA_NATAL=true;
   if(!TEMA_NATAL)return;
   document.body.classList.add("tema-natal");
 
+  /* --- layout grid sub-menu: LOGIN HARIAN masuk .home-menu jadi sel
+     kanan-bawah grid 2x2 (MISI|HADIAH / EVENT|LOGIN). Node dipindah,
+     listener klik + badge tetap nempel. --- */
+  var menu=document.querySelector(".home-menu");
+  var loginBtn=document.querySelector(".login-banner");
+  if(menu&&loginBtn&&loginBtn.parentNode!==menu)menu.appendChild(loginBtn);
+
   /* --- hero Kenzo kostum Natal bawa kado (desain user transparan, wajah tidak diubah) --- */
   var hero=document.getElementById("home-hero");
   if(hero)hero.src="assets/hero-kenzo-natal.webp";
@@ -12824,13 +12872,20 @@ var TEMA_NATAL=true;
      Cukup ganti sumber MUSIC.home: loop/volume/mute/ducking voice/
      unlock sesudah interaksi pertama semua ditangani sistem musik game. --- */
   if(typeof MUSIC!=="undefined"&&MUSIC.home){
-    MUSIC.home.src="assets/musik-natal.mp3";
+    /* ?v= cache-buster: HP yang sudah cache index/aset lama langsung
+       ambil file Natal baru. Guard di loadMusic() memastikan decode
+       preload BGM lama yang masih in-flight tidak menimpa buffer. */
+    MUSIC.home.src="assets/musik-natal.mp3?v=20261213-2";
     if(typeof musicBuffers!=="undefined")delete musicBuffers.home;
     if(typeof musicLoading!=="undefined")delete musicLoading.home;
     window.__natalMusic={src:MUSIC.home.src};
-    /* Kalau BGM home lama sudah bunyi sebelum tema dipasang, restart. */
-    if(typeof musicNodes!=="undefined"&&musicNodes.home
-       &&typeof setMusic==="function"){
+    /* Preload file Natal sekarang juga (ganti preload BGM lama). */
+    if(typeof loadMusic==="function"){try{loadMusic("home");}catch(e){}}
+    /* Kalau BGM lama sudah bunyi / audio sudah unlock, restart ke Natal. */
+    if(typeof setMusic==="function"
+       &&((typeof musicNodes!=="undefined"&&musicNodes.home)
+          ||(typeof musicUnlocked!=="undefined"&&musicUnlocked
+             &&typeof musicDesired!=="undefined"&&musicDesired==="home"))){
       if(typeof fadeOutMusicNode==="function")fadeOutMusicNode("home");
       setMusic("home");
     }
