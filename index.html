@@ -653,6 +653,7 @@ button:disabled{cursor:default}
 .battle-bottom .timer-wrap{height:20px;border:3px solid var(--ink);border-radius:0;background:var(--navy);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
 .battle-bottom .timer-fill{background-color:var(--yellow)}
 .battle-bottom .timer-fill.low{background-color:var(--red)}
+.timer-fill.frozen{background-color:#37c8e8;background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.55) 0 7px,transparent 7px 14px);box-shadow:inset 0 0 8px #bdf3ff}
 .good-luck{font-family:var(--display);color:var(--yellow);font-size:1.3rem;letter-spacing:.03em;text-shadow:2px 2px 0 var(--ink);transform:rotate(-3deg);white-space:nowrap}
 .battle-page .quit-row{margin-top:2px;padding-top:2px}
 .battle-page .quit-btn{--btn-bg:rgba(22,35,63,.92);padding:4px 18px;min-height:32px;font-size:.92rem}
@@ -4154,11 +4155,14 @@ var CHARACTERS = [
    storyEn:"The main rival and final boss. His smile is a challenge — beat him if you dare."},
   {id:"kenzo", name:"Kenzo", desc:"Hoodie hitam, gamer",           descEn:"Black hoodie, gamer",          skill:"Extra Life",   skillEn:"Extra Life",      skillDesc:"1x per battle: serangan fatal ditahan, sisa 15 HP", skillDescEn:"Once per battle: lethal damage is held, 15 HP remain",
    story:"Anak gamer yang pendiam, tangannya tidak pernah lepas dari konsol. Di dalam battle, fokusnya penuh.",
-   storyEn:"The quiet gamer — his hands never leave the console. In battle, his focus is absolute."}
+   storyEn:"The quiet gamer — his hands never leave the console. In battle, his focus is absolute."},
+  {id:"dera",  name:"Dera",  desc:"Seragam OSIS, rambut panjang",  descEn:"Student council uniform, long hair", skill:"Beku Waktu",   skillEn:"Time Freeze",    skillDesc:"1x per battle: timer soal berhenti 5 detik saat sisa 5 detik", skillDescEn:"Once per battle: the question timer freezes for 5 seconds at 5 seconds left",
+   story:"Pengurus OSIS yang rapi dan tenang. Di detik-detik terakhir, dia selalu punya waktu buat mikir jernih.",
+   storyEn:"The neat, calm student council member. In the final seconds, she always finds time to think clearly."}
 ];
 /* Harga buka karakter: Gani 500 Coin, Kenzo 10000 Coin, Raja 25 Berlian.
    7 karakter lain gratis dari awal. */
-var CHAR_PRICES={gani:{coin:500},kenzo:{coin:10000},raja:{gem:25}};
+var CHAR_PRICES={gani:{coin:500},kenzo:{coin:10000},raja:{gem:25},dera:{coin:5000}};
 /* SEMUA karakter berbayar DIBUKA (perintah user 2026-12-11 09:01):
    Gani 500 Coin, Kenzo 10000 Coin, Raja 25 Berlian.
    Dulu Raja + Kenzo sempat dikunci 2026-12-10 23:40 (refund sekali
@@ -4199,7 +4203,7 @@ function refundLockedChars(acc){
   });
   return changed;
 }
-var NEW_CHAR_IDS=["anya","rian","nisa","gani","raja","kenzo"];
+var NEW_CHAR_IDS=["anya","rian","nisa","gani","raja","kenzo","dera"];
 var FREE_CHAR_IDS=["arka","bima","kirana","nara","anya","rian","nisa"];
 
 /* ================= BAHASA / LANGUAGE (ID / EN) =================
@@ -4359,7 +4363,7 @@ id:{
   tokoShopCard:"Semua karakter + skin full body di ruang ganti — pilih karakter, lihat cerita, beli yang terkunci.",
   tokoOpen:"BUKA TOKO",
   tokoTapHint:"Ketuk panggung: Ekspresi",
-  tokoCharCount:"Karakter: {n} / 10",
+  tokoCharCount:"Karakter: {n} / {total}",
   tokoActivate:"KARAKTER AKTIF",
   tokoMakeActive:"JADIKAN AKTIF",
   tokoSkinUsed:"SKIN DIPAKAI",
@@ -4706,7 +4710,7 @@ en:{
   tokoShopCard:"All characters + full-body skins in the dressing room — pick a character, read the story, buy the locked ones.",
   tokoOpen:"OPEN SHOP",
   tokoTapHint:"Tap the stage: Expression",
-  tokoCharCount:"Character: {n} / 10",
+  tokoCharCount:"Character: {n} / {total}",
   tokoActivate:"ACTIVE CHARACTER",
   tokoMakeActive:"SET ACTIVE",
   tokoSkinUsed:"SKIN EQUIPPED",
@@ -4975,7 +4979,7 @@ function setLanguage(next){
 function charImg(c, expr){ var f=skinFilter(c.id);
   return '<img loading="eager" decoding="async" src="'+(skinImg(c.id)||"assets/"+c.id+"-"+expr+".webp")+'" alt="'+c.name+'"'
     +(f?' style="filter:'+f+'"':"")+'>'; }
-var CHAR_COLORS=["#e63946","#1d7af2","#ffd60a","#159947"];
+var CHAR_COLORS=["#e63946","#1d7af2","#ffd60a","#159947","#ef7fa5","#ff7a1a","#f2a7c3","#2f6fb2","#b91c2e","#7c3aed","#3a86c8"];
 function sidePanel(i){
   var c=CHARACTERS[setup.chars[i]];
   return '<div class="side-panel" style="background:'+CHAR_COLORS[setup.chars[i]]+'">'
@@ -5106,7 +5110,10 @@ var SKINS=[
   {id:"nisa-casual",charId:"nisa",name:"Kasual Anggun",nameEn:"Graceful Casual",premium:false,price:2000,level:1,color:"#c9a689",img:"nisa-skin-casual.webp",filter:""},
   {id:"gani-casual",charId:"gani",name:"Flanel Kasual",nameEn:"Casual Flannel",premium:false,price:2000,level:1,color:"#b03030",img:"gani-skin-casual.webp",filter:""},
   {id:"raja-casual",charId:"raja",name:"Kasual Karisma",nameEn:"Charisma Casual",premium:false,price:2000,level:1,color:"#1f6f6b",img:"raja-skin-casual.webp",filter:""},
-  {id:"kenzo-casual",charId:"kenzo",name:"Hoodie Kasual",nameEn:"Casual Hoodie",premium:false,price:2000,level:1,color:"#2c3e63",img:"kenzo-skin-casual.webp",filter:""}
+  {id:"kenzo-casual",charId:"kenzo",name:"Hoodie Kasual",nameEn:"Casual Hoodie",premium:false,price:2000,level:1,color:"#2c3e63",img:"kenzo-skin-casual.webp",filter:""},
+  {id:"dera-casual",charId:"dera",name:"Kasual Mint",nameEn:"Mint Casual",premium:false,price:2000,level:1,color:"#7fb5ad",img:"dera-skin-casual.webp",filter:""},
+  {id:"dera-denim",charId:"dera",name:"Jaket Denim",nameEn:"Denim Jacket",premium:false,price:2000,level:1,color:"#4a7db5",img:"dera-skin-denim.webp",filter:""},
+  {id:"dera-bintang",charId:"dera",name:"Bintang Astral",nameEn:"Astral Star",premium:true,price:5,level:3,color:"#2b3a8f",img:"dera-skin-bintang.webp",filter:""}
 ];
 var CHECKIN_REWARDS=[{coins:50,gems:0},{coins:60,gems:0},{coins:70,gems:0},{coins:80,gems:0},
   {coins:90,gems:0},{coins:100,gems:0},{coins:150,gems:1}];
@@ -8122,7 +8129,7 @@ function renderVisual(){
   $("visual-coins").innerHTML='<span class="coin-pill">🪙 '+fmtNum(account.coins)+'</span><span class="gem-pill">💎 '+fmtNum(account.gems)+'</span>';
   /* Grid karakter Toko (5 kolom): terpilih = border kuning, aktif = ✓ hijau,
      terkunci = abu-abu + gembok. */
-  $("toko-count").textContent=t("tokoCharCount",{n:("0"+(visualCharIdx+1)).slice(-2)});
+  $("toko-count").textContent=t("tokoCharCount",{n:("0"+(visualCharIdx+1)).slice(-2),total:CHARACTERS.length});
   $("toko-grid").innerHTML=CHARACTERS.map(function(ch,i){
     var owned=isCharOwned(ch.id);
     var src=NEW_CHAR_IDS.indexOf(ch.id)>=0?("assets/"+ch.id+"-grid.webp"):("assets/"+ch.id+"-determined.webp");
@@ -10114,7 +10121,7 @@ function startMatch(onlineInfo){
     skins:[account.equipped[c0.id]||"",onlineInfo?(onlineInfo.opp.skinAktif||""):""],
     hp:[c0.id==="raja"?125:100,c1.id==="raja"?125:100],
     maxHp:[c0.id==="raja"?125:100,c1.id==="raja"?125:100],
-    anyaPending:[false,false],rianArmed:[false,false],
+    anyaPending:[false,false],rianArmed:[false,false],deraFreezeUntil:0,
     combo:[0,0],correctCount:[0,0],answered:[0,0],skillUsed:[false,false],
     fastCount:0,maxCombo:0,
     turn:0,pool:onlineInfo?[]:buildPool([]),usedKeys:[],current:null,locked:true,timeLeft:TIME_LIMIT,tick:null,over:false,qStart:0,lastTickSec:TIME_LIMIT,bonusCoins:0,subjectsAnswered:[],
@@ -10322,7 +10329,7 @@ function showQuestion(){
   recentQuestions.push(q.key);
   if(recentQuestions.length>48)recentQuestions.splice(0,recentQuestions.length-48);
   game.current={q:q,options:options,correctIndex:options.indexOf(q.correct)};
-  game.locked=false;game.feedbackPending=false;game.timeLeft=TIME_LIMIT;game.lastTickSec=TIME_LIMIT;game.qStart=Date.now();
+  game.locked=false;game.feedbackPending=false;game.timeLeft=TIME_LIMIT;game.lastTickSec=TIME_LIMIT;game.qStart=Date.now();game.deraFreezeUntil=0;
   if(game.mode==="online"){
     /* Timer soal dari jam giliran room (server), bukan jam lokal:
        kedua HP sepakat sisa waktunya walau render-nya beda tipis. */
@@ -10426,13 +10433,29 @@ function startTimer(){
         game.skillUsed[0]=true;showSkillToast();
         onlineExtendTurn(10000);
       }
+      /* Dera Beku Waktu (online, giliranku): jam room +5 dtk dan
+         tampilan timer lokal dibekukan di 5 detik selama 5 detik. */
+      if(game.turn===0&&game.timeLeft<=5&&game.chars[0].id==="dera"&&!game.skillUsed[0]){
+        game.skillUsed[0]=true;game.deraFreezeUntil=Date.now()+5000;showSkillToast();
+        onlineExtendTurn(5000);
+      }
+      if(game.deraFreezeUntil&&Date.now()<game.deraFreezeUntil)game.timeLeft=5;
     }else{
+      /* Dera Beku Waktu: selama beku, timer soal tidak berkurang. */
+      if(game.deraFreezeUntil&&Date.now()<game.deraFreezeUntil){
+        renderTimer();return;
+      }
       game.timeLeft-=.1;
       if(game.timeLeft<=0){game.timeLeft=0;renderTimer();answer(-1);return;}
       /* Kirana: auto +10s when 5s remain and no answer yet */
       if(game.timeLeft<=5&&game.chars[game.turn].id==="kirana"&&!game.skillUsed[game.turn]){
         game.skillUsed[game.turn]=true;game.timeLeft+=10;showSkillToast();
         game.lastTickSec=Math.ceil(game.timeLeft);
+      }
+      /* Dera: sisa 5 detik pertama kali -> beku 5 detik, lalu lanjut
+         dari 5 detik. Sekali per battle, sisi yang sedang menjawab. */
+      if(game.timeLeft<=5&&game.chars[game.turn].id==="dera"&&!game.skillUsed[game.turn]){
+        game.skillUsed[game.turn]=true;game.deraFreezeUntil=Date.now()+5000;showSkillToast();
       }
     }
     /* Suara mundur: tick tiap detik berganti, mendesak di 5 detik akhir */
@@ -10448,7 +10471,9 @@ function stopTimer(){if(game&&game.tick){clearInterval(game.tick);game.tick=null
 function renderTimer(){
   var fill=$("timer-fill");
   fill.style.width=Math.max(0,Math.min(100,game.timeLeft/TIME_LIMIT*100))+"%";
-  fill.classList.toggle("low",game.timeLeft<=5);
+  var frozen=!!(game.deraFreezeUntil&&Date.now()<game.deraFreezeUntil);
+  fill.classList.toggle("frozen",frozen);
+  fill.classList.toggle("low",game.timeLeft<=5&&!frozen);
 }
 /* Timer match 120 detik: jalan terus bersamaan dengan timer soal
    (termasuk saat feedback jawaban, bot berpikir, dan serah HP di
