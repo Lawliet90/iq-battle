@@ -1999,7 +1999,7 @@ body.reduce-motion .reveal-char,body.reduce-motion .reveal-frame{transform:trans
 #page-toko .sub{font-size:.92rem;margin-bottom:2px}
 #page-toko .visual-tabs{margin:2px 0 6px}
 #page-toko .visual-tab{padding:7px 0}
-#page-toko .visual-stage{flex:1;min-height:clamp(180px,30dvh,400px);display:flex;align-items:flex-end;justify-content:center;padding:10px 14px;position:relative;overflow:hidden}
+#page-toko .visual-stage{flex:1;min-height:120px;display:flex;align-items:flex-end;justify-content:center;padding:10px 14px;position:relative;overflow:hidden}
 #page-toko .visual-stage::before{content:"";position:absolute;inset:12px 16px;background:url("assets/bg-ruang-ganti.webp") center bottom/cover no-repeat #dfe9ee;border:3px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink)}
 #page-toko .visual-stage.premium::before{background-image:url("assets/bg-panggung-premium.webp")}
 #page-toko .visual-stage.premium-baru::before{background-image:url("assets/bg-panggung-premium-baru.webp")}
@@ -2238,7 +2238,7 @@ body.reduce-motion #page-toko .visual-light,body.reduce-motion #page-toko .visua
 #page-toko .toko-count{font-family:var(--hand);font-weight:700;text-align:right;font-size:.9rem;margin:0 4px}
 #page-toko .toko-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:4px 0 8px}
 #page-toko .toko-card{background:#fff;border:3px solid var(--ink);border-radius:10px;overflow:hidden;padding:0;cursor:pointer;box-shadow:3px 3px 0 var(--ink);position:relative}
-#page-toko .toko-card img{width:100%;aspect-ratio:1/1;height:auto;object-fit:cover;object-position:50% 10%;display:block}
+#page-toko .toko-card img{width:100%;aspect-ratio:5/4;height:auto;object-fit:cover;object-position:50% 10%;display:block}
 #page-toko .toko-card .nm{display:block;font-family:var(--display);font-size:.68rem;letter-spacing:.02em;text-align:center;padding:2px 0;background:#fff;border-top:2px solid var(--ink)}
 #page-toko .toko-card.on{outline:3px solid #ffd21f;transform:translateY(-2px)}
 #page-toko .toko-card.on .nm{background:#ffd21f}
@@ -2253,10 +2253,13 @@ body.reduce-motion #page-toko .visual-light,body.reduce-motion #page-toko .visua
 #page-toko .toko-activate.buy{background:var(--yellow)}
 #page-toko .toko-activate:disabled{opacity:.75;cursor:default}
 @media(max-height:700px){
-  #page-toko .visual-stage{min-height:clamp(150px,26dvh,480px)}
+  #page-toko .visual-stage{min-height:110px}
+  #page-toko .visual-story{-webkit-line-clamp:1}
+  #page-toko .visual-buy{padding:8px 0}
+  #page-toko .toko-activate{padding:8px 0}
 }
 @media(max-height:600px){
-  #page-toko .visual-stage{min-height:130px}
+  #page-toko .visual-stage{min-height:100px}
 }
 /* Kartu masuk Visuals di dalam sheet Shop (grid skin diganti). */
 .visual-entry{display:flex;gap:12px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:10px;margin:12px 0}
@@ -7869,7 +7872,7 @@ function tokoPickHtml(){
   return '<p>'+t("tokoPickIntro")+'</p>'
     +'<div class="koleksi-pick">'
     +'<button type="button" class="koleksi-pick-btn" data-act="toko-view" data-view="chars">'
-    +'<img src="'+fullBodySrc(cid,eq)+'" alt="">'
+    +'<img src="'+fullBodyTSrc(cid,eq)+'" alt="">'
     +'<div class="kp-nm">'+t("koleksiChars")+'</div>'
     +'<div class="kp-desc">'+t("tokoCharsDesc")+'</div></button>'
     +'<button type="button" class="koleksi-pick-btn" data-act="toko-view" data-view="frames">'
@@ -7919,7 +7922,7 @@ function koleksiPickHtml(){
   return '<p>'+t("koleksiPickIntro")+'</p>'
     +'<div class="koleksi-pick">'
     +'<button type="button" class="koleksi-pick-btn" data-act="koleksi-view" data-view="chars">'
-    +'<img src="'+fullBodySrc(cid,eq)+'" alt="">'
+    +'<img src="'+fullBodyTSrc(cid,eq)+'" alt="">'
     +'<div class="kp-nm">'+t("koleksiChars")+'</div>'
     +'<div class="kp-desc">'+t("koleksiCharsDesc",{n:nChars,total:CHARACTERS.length})+'</div></button>'
     +'<button type="button" class="koleksi-pick-btn" data-act="koleksi-view" data-view="frames">'
