@@ -11,7 +11,14 @@
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://www.gstatic.com">
 <link rel="preconnect" href="https://iq-battle-f341a-default-rtdb.asia-southeast1.firebasedatabase.app">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/icon-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1e4b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IQ Battle">
 <title>IQ Battle</title>
 <!-- Font komik ditanam lokal (assets/fonts) supaya selalu tampil:
      kalau Google Fonts gagal dimuat di HP, fallback generik "cursive"
@@ -32,6 +39,20 @@
 <link rel="preload" as="image" href="assets/wajah-loading-4.webp?v=20261214-1">
 <link rel="preload" as="image" href="assets/bg-battle.webp?v=20261214-1" fetchpriority="low">
 <style>
+/* Splash pembuka: wajah Julientius sebagai logo, tampil sebelum loading
+   screen komik (menggantikan layar biru bawaan browser/PWA). */
+#splash{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 38%,#1d3f8f,#0b1e4b 72%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  transition:opacity .45s ease}
+#splash.hide{opacity:0;pointer-events:none}
+#splash img{width:min(46vw,210px);height:min(46vw,210px);object-fit:cover;border-radius:50%;
+  border:5px solid #141414;box-shadow:7px 7px 0 rgba(0,0,0,.45);background:#a8d8ff;
+  animation:splashPop .5s ease both}
+#splash .splash-title{font-family:Bangers,cursive;font-size:3rem;letter-spacing:.05em;color:#fff;
+  text-shadow:3px 3px 0 #141414;line-height:1}
+#splash .splash-sub{font-family:"Patrick Hand",cursive;font-size:1.05rem;color:#ffe27a}
+@keyframes splashPop{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){#splash img{animation:none}#splash{transition:none}}
 @font-face{font-family:"Bangers";font-style:normal;font-weight:400;font-display:swap;
   src:url(assets/fonts/bangers-latin.woff2?v=20261214-1) format("woff2");
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -2571,6 +2592,8 @@ body.tema-natal .home .profile{position:relative}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><img src="assets/logo-julientius.webp" alt=""><div class="splash-title">IQ BATTLE</div><div class="splash-sub">Pikir Cepat, Jawab Tepat!</div></div>
+<script>setTimeout(function(){var sp=document.getElementById("splash");if(sp){sp.classList.add("hide");setTimeout(function(){sp.remove();},500);}},1600);</script>
 <main class="wrap">
 
 <!-- 0: Loading screen -->
