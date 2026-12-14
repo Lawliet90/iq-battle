@@ -1573,8 +1573,11 @@ button.currency{border:none;background:none;padding:0;cursor:pointer;font:inheri
 .convert-lock{display:flex;align-items:center;gap:7px;font-family:var(--hand);font-size:1.02rem;margin:5px 0 0}
 .convert-lock svg{width:18px;height:18px;flex:none}
 .convert-entry{width:100%;margin:2px 0 10px;font-size:1.05rem;padding:10px}
-.lb-tabs{display:flex;gap:8px;margin:10px 0 4px}
-.lb-tabs .btn-alt{flex:1;font-size:.95rem;padding:9px 4px}
+.lb-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.lb-tabs .btn-alt{flex:1 1 30%;font-size:.92rem;padding:9px 4px}
+/* Banner rival peringkat: posisi sendiri + XP untuk menyalip di atasnya */
+.lb-rival{background:var(--green);color:#fff;border:3px solid var(--ink);padding:9px 12px;font-family:var(--hand);font-size:1.08rem;line-height:1.3;margin:10px 0 2px;text-align:center}
+.lb-kelas-head{font-family:var(--display);letter-spacing:.04em;text-align:center;margin:10px 0 0;font-size:1.05rem}
 .lb-tabs .btn-alt[aria-pressed="true"]{--btn-bg:var(--yellow);--btn-fg:var(--ink)}
 /* Tab S-Point terkunci untuk akun publik: abu-abu, tidak bisa diklik */
 .lb-tabs .btn-alt.lb-locked{--btn-bg:#d8d8d8;--btn-fg:#555;cursor:not-allowed}
@@ -4347,6 +4350,14 @@ id:{
   claimedGemMsg:"+1 Berlian!",
   lbXp:"XP",lbCoin:"Total Coin",lbSPoint:"S-Point Minggu Ini",lbBulan:"XP Bulan Ini",youLabel:"Kamu",botLabel:"Bot",
   lbBulanBadge:"+{n} S-Point",
+  lbKelas:"Per Kelas",
+  lbKelasHead:"Peringkat Kelas {kelas} — XP {bulan}",
+  lbRivalKelas:"Kamu peringkat #{rank} di kelasmu — {n} XP lagi menyalip {nama}!",
+  lbRivalKelasTop:"Kamu peringkat #1 di kelasmu — pertahankan, jangan sampai disalip!",
+  lbRivalBulan:"Kamu peringkat #{rank} bulan ini — {n} XP lagi menyalip {nama}!",
+  lbRivalBulanTop:"Kamu peringkat #1 bulan ini — pertahankan, jangan sampai disalip!",
+  lbKelasEmpty:"Belum ada teman sekelasmu di peringkat bulan ini — menangkan battle dan jadi yang pertama!",
+  lbKelasNote:"Peringkat per kelas memakai XP bulan ini. Bonus S-Point tetap dari peringkat bulanan semua siswa.",
   lbBulanEmpty:"Belum ada XP bulan ini — menangkan battle untuk masuk peringkat!",
   lbBulanNote:"Juara 1–3 bulan {bulan} dapat bonus S-Point dari guru (juara 1 +5, juara 2 +3, juara 3 +2). Bonus masuk setelah guru memberi di Dashboard.",
   studentOnly:"Hanya siswa",
@@ -4672,6 +4683,14 @@ en:{
   claimedGemMsg:"+1 Gem!",
   lbXp:"XP",lbCoin:"Total Coins",lbSPoint:"S-Point This Week",lbBulan:"This Month's XP",youLabel:"You",botLabel:"Bot",
   lbBulanBadge:"+{n} S-Point",
+  lbKelas:"My Class",
+  lbKelasHead:"Class {kelas} Ranking — {bulan} XP",
+  lbRivalKelas:"You are #{rank} in your class — {n} more XP to overtake {nama}!",
+  lbRivalKelasTop:"You are #1 in your class — hold your spot, do not get overtaken!",
+  lbRivalBulan:"You are #{rank} this month — {n} more XP to overtake {nama}!",
+  lbRivalBulanTop:"You are #1 this month — hold your spot, do not get overtaken!",
+  lbKelasEmpty:"No classmates on this month's ranking yet — win a battle and be the first!",
+  lbKelasNote:"Class ranking uses this month's XP. S-Point bonuses still come from the all-student monthly ranking.",
   lbBulanEmpty:"No XP yet this month — win battles to climb the ranking!",
   lbBulanNote:"Top 3 of {bulan} earn S-Point bonuses from your teacher (1st +5, 2nd +3, 3rd +2). Bonuses apply after your teacher awards them in the Dashboard.",
   studentOnly:"Students only",
@@ -8404,6 +8423,11 @@ function normalizeStudentLbRows(dir){
     var hasScore=e.lbXp!=null||e.lbCoin!=null||e.lbXpBulan!=null;
     var level=Math.max(1,cleanNum(e.level,1));
     var row={key:key,nama:nama,hasScore:hasScore,
+      /* Kelas untuk tab Per Kelas: field directory yang sudah
+         diterbitkan sejak lama; entri lama tanpa field kelas
+         diambil dari segmen kunci siswa:<kelas>:<nama>. */
+      kelas:(typeof e.kelas==="string"&&e.kelas.trim())?e.kelas.trim()
+        :(isNew?String(nodeKey).split(":")[1]||"":""),
       xp:e.lbXp!=null?cleanNum(e.lbXp,0):(level-1)*100,
       coin:e.lbCoin!=null?cleanNum(e.lbCoin,0):0,
       xpBulan:e.lbXpBulan!=null?cleanNum(e.lbXpBulan,0):0,
@@ -8462,9 +8486,9 @@ function fetchPublicLeaderboard(){
 }
 function leaderboardTabsHtml(){
   return '<div class="lb-tabs">'
-    +[["xp","lbXp"],["coin","lbCoin"],["sp","lbSPoint"],["bulan","lbBulan"]].map(function(tab){
-      /* Tab S-Point + Bulanan terkunci untuk akun publik (khusus siswa). */
-      if((tab[0]==="sp"||tab[0]==="bulan")&&!isStudent())
+    +[["xp","lbXp"],["coin","lbCoin"],["sp","lbSPoint"],["bulan","lbBulan"],["kelas","lbKelas"]].map(function(tab){
+      /* Tab S-Point + Bulanan + Per Kelas terkunci untuk akun publik (khusus siswa). */
+      if((tab[0]==="sp"||tab[0]==="bulan"||tab[0]==="kelas")&&!isStudent())
         return '<button type="button" class="btn-alt lb-locked" disabled aria-disabled="true">'
           +t(tab[1])+'<span class="lb-lock-note">'+lockIconSvg()+t("studentOnly")+'</span></button>';
       return '<button type="button" class="btn-alt" data-act="lb-tab" data-tab="'+tab[0]+'" aria-pressed="'
@@ -8490,7 +8514,7 @@ function leaderboardHtml(){
       +'<span class="lb-score">'+fmtNum(account.sWeek)+' S-Point</span></div>'
       +'<p>'+t("sheetLeaderboardNote")+'</p>';
   }
-  if((lbTab==="sp"||lbTab==="bulan")&&!isStudent())lbTab="xp";
+  if((lbTab==="sp"||lbTab==="bulan"||lbTab==="kelas")&&!isStudent())lbTab="xp";
   if(publicLb.status==="idle")fetchPublicLeaderboard();
   if(typeof refreshDirectoryAvatars==="function")refreshDirectoryAvatars();
   var body;
@@ -8507,10 +8531,13 @@ function leaderboardHtml(){
     var myKey=typeof myAccountKey==="function"?myAccountKey():null;
     var selfListed=false;
     var list;
-    if(lbTab==="bulan"){
+    if(lbTab==="bulan"||lbTab==="kelas"){
       /* Tab Bulanan: hanya siswa (publik sudah dipaksa ke "xp" di
          atas), urut XP bulan ini; baris sendiri pakai monthlyXp
-         lokal terbaru. */
+         lokal terbaru. Tab Per Kelas sama, tapi hanya teman
+         sekelas sendiri (kelas dari directory; cocokkan ternormalisasi
+         supaya "X AK" vs "x ak" tetap sama). */
+      var myKelasNorm=isStudent()?normalizeSegment(session.kelas||""):"";
       list=[];
       (publicLb.students||[]).forEach(function(r){
         var you=!!(myKey&&r.key===myKey);
@@ -8519,6 +8546,8 @@ function leaderboardHtml(){
            lalu / versi lama (tanpa lbBulan) tidak masuk peringkat
            bulan ini. Baris sendiri selalu pakai monthlyXp lokal. */
         if(!you&&r.bulan!==monthKey())return;
+        if(lbTab==="kelas"&&!you
+          &&normalizeSegment(r.kelas||"")!==myKelasNorm)return;
         list.push({nama:you?account.name:r.nama,key:r.key,you:you,
           score:you?monthlyXp():(r.xpBulan||0)});
       });
@@ -8542,7 +8571,28 @@ function leaderboardHtml(){
     list.sort(function(a,b){
       return b.score-a.score
         ||String(a.nama).localeCompare(String(b.nama));});
-    body=list.length?list.map(function(r,i){
+    /* Banner rival (tab Bulanan + Per Kelas): posisi sendiri dan
+       berapa XP lagi untuk menyalip nama tepat di atasnya
+       (selisih + 1, karena harus melewati, bukan menyamai). */
+    var rivalHtml="";
+    if(lbTab==="bulan"||lbTab==="kelas"){
+      var myIdx=-1;
+      list.forEach(function(r,i){if(r.you)myIdx=i;});
+      if(myIdx===0)
+        rivalHtml='<div class="lb-rival">'+esc(t(lbTab==="kelas"
+          ?"lbRivalKelasTop":"lbRivalBulanTop"))+'</div>';
+      else if(myIdx>0)
+        rivalHtml='<div class="lb-rival">'+esc(t(lbTab==="kelas"
+          ?"lbRivalKelas":"lbRivalBulan",
+          {rank:myIdx+1,n:fmtNum(list[myIdx-1].score-list[myIdx].score+1),
+           nama:list[myIdx-1].nama}))+'</div>';
+      if(lbTab==="kelas")
+        rivalHtml='<p class="lb-kelas-head">'+esc(t("lbKelasHead",
+          {kelas:(session&&session.kelas)||"-",
+           bulan:monthLabel(monthKey())}))+'</p>'+rivalHtml
+          +(list.length===1?'<p class="lb-state">'+t("lbKelasEmpty")+'</p>':"");
+    }
+    body=rivalHtml+(list.length?list.map(function(r,i){
       var dirInfo=r.key?{avatar:directoryAvatarMap[r.key],frameId:directoryFrameMap[r.key]}
         :directoryNameMap[String(r.nama).trim().toLowerCase()];
       var lbPhoto=r.you?avatarSrc():((dirInfo&&validAvatarSrc(dirInfo.avatar))||DEFAULT_AVATAR);
@@ -8556,10 +8606,11 @@ function leaderboardHtml(){
         +'<span class="lb-score">'+fmtNum(r.score)+unit
         +(lbTab==="bulan"&&i<3&&r.score>0?' \u2022 '+t("lbBulanBadge",{n:BONUS_BULANAN[i]}):"")
         +' <span class="lb-chev" aria-hidden="true">›</span></span></button>';
-    }).join(""):'<p class="lb-state">'+t(lbTab==="bulan"?"lbBulanEmpty":"lbEmpty")+'</p>';
+    }).join(""):'<p class="lb-state">'+t(lbTab==="bulan"?"lbBulanEmpty":"lbEmpty")+'</p>');
   }
   return leaderboardTabsHtml()+body
     +(lbTab==="bulan"?'<p>'+t("lbBulanNote",{bulan:monthLabel(monthKey())})+'</p>':"")
+    +(lbTab==="kelas"?'<p>'+t("lbKelasNote")+'</p>':"")
     +(publicLb.status==="ok"&&publicLb.partial
       ?'<p>'+t("lbPartial")+'</p>':"")
     +(publicLb.status==="ok"?'<p>'+t("lbViewHint")+'</p>':"")
@@ -8728,7 +8779,7 @@ function bindSheetActions(){
       }
       if(act==="lb-tab"){
         var nextTab=btn.getAttribute("data-tab");
-        if((nextTab==="sp"||nextTab==="bulan")&&!isStudent())return;
+        if((nextTab==="sp"||nextTab==="bulan"||nextTab==="kelas")&&!isStudent())return;
         lbTab=nextTab;openSheet(currentSheet,true);return;
       }
       if(act==="view-profile"){
