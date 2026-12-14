@@ -2252,6 +2252,24 @@ body.reduce-motion .searching-dots::after{animation:none;content:"..."}
 .invite-title{font-family:var(--display);font-size:1.6rem;letter-spacing:.04em;line-height:1.15;margin:10px 0 4px}
 .invite-sub{font-family:var(--hand);font-size:1.05rem;color:var(--muted);margin:0 0 14px}
 .invite-btns{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+/* ===== tutorial pemain baru (popup komik, sekali untuk akun baru) ===== */
+.tut-overlay{position:fixed;inset:0;z-index:69;display:flex;align-items:center;justify-content:center;
+  background:rgba(10,18,40,.6);padding:16px}
+.tut-panel{width:min(100%,390px);max-height:92dvh;overflow-y:auto;background:#fff8e6;border:4px solid var(--ink);
+  border-radius:18px;box-shadow:7px 7px 0 rgba(20,20,20,.5);padding:16px 18px;text-align:center}
+.tut-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tut-count{font-family:var(--display);font-size:.95rem;letter-spacing:.06em;background:var(--yellow);
+  border:3px solid var(--ink);border-radius:999px;padding:2px 12px}
+.tut-skip{font-family:var(--display);font-size:.95rem;letter-spacing:.05em;background:#fff;color:var(--ink);
+  border:3px solid var(--ink);border-radius:999px;padding:3px 14px;cursor:pointer;text-transform:uppercase}
+.tut-img{height:190px;max-width:100%;object-fit:contain;margin:8px auto 2px;display:block}
+.tut-title{font-family:var(--display);font-size:1.65rem;letter-spacing:.04em;line-height:1.12;margin:6px 0 6px}
+.tut-body{font-family:var(--hand);font-size:1.08rem;line-height:1.35;color:var(--ink);margin:0 0 12px}
+.tut-dots{display:flex;gap:7px;justify-content:center;margin:0 0 13px}
+.tut-dot{width:11px;height:11px;border-radius:50%;border:2.5px solid var(--ink);background:#fff}
+.tut-dot.on{background:var(--red)}
+.tut-btns{display:grid;grid-template-columns:1fr 1.4fr;gap:11px}
+.tut-btns .btn-alt:disabled{opacity:.45}
 /* ===== chat 1:1 antar teman (sheet bawah + toast notifikasi) =====
    Overlay fixed supaya bisa dibuka dari toast di halaman mana pun,
    bukan cuma beranda. Scroll HANYA di area pesan; halaman tetap
@@ -2982,6 +3000,22 @@ body.tema-natal .home .profile{position:relative}
     <div class="invite-btns">
       <button type="button" class="btn-alt" id="push-prompt-no"></button>
       <button type="button" class="btn-main" id="push-prompt-yes"></button>
+    </div>
+  </div>
+</div>
+<!-- Tutorial pemain baru: muncul sekali untuk akun yang belum pernah battle,
+     bisa dilewati, dibuka lagi dari Settings > Cara Main. -->
+<div class="tut-overlay hidden" id="tut-overlay" role="dialog" aria-modal="true" aria-labelledby="tut-title">
+  <div class="tut-panel">
+    <div class="tut-top"><span class="tut-count" id="tut-count"></span>
+      <button type="button" class="tut-skip" id="tut-skip"></button></div>
+    <img class="tut-img" id="tut-img" alt="">
+    <div class="tut-title" id="tut-title"></div>
+    <p class="tut-body" id="tut-body"></p>
+    <div class="tut-dots" id="tut-dots"></div>
+    <div class="tut-btns">
+      <button type="button" class="btn-alt" id="tut-back"></button>
+      <button type="button" class="btn-main" id="tut-next"></button>
     </div>
   </div>
 </div>
@@ -4487,7 +4521,21 @@ id:{
   pushUnsupported:"Tidak didukung di browser ini",
   pushPromptTitle:"Aktifkan notifikasi?",
   pushPromptBody:"Biar kamu tahu saat teman mengirim pesan atau mengajak mabar, walau game sedang tidak dibuka.",
-  pushLater:"Nanti"
+  pushLater:"Nanti",
+  howToPlay:"Cara Main",tutSkip:"Lewati",tutNext:"Lanjut",tutBack:"Kembali",tutDone:"Mulai Main!",
+  tutCount:"Langkah {n} dari {total}",
+  tut1t:"Pilih Mode Dulu!",
+  tut1b:"Ketuk MAIN, lalu pilih mode. Buat pemula, Lawan Bot tingkat Santai paling pas — botnya pelan dan sering salah, jadi kamu bisa menang sambil belajar.",
+  tut2t:"Karakter & Mapel",
+  tut2b:"Pilih karakter favoritmu — tiap karakter punya skill otomatis. Terus pilih mata pelajaran yang mau kamu lawan. Siswa bisa pilih mapel kelasnya sendiri!",
+  tut3t:"Jawab Cepat & Benar!",
+  tut3b:"Satu battle 120 detik, tiap soal 20 detik. Jawaban benar menyerang HP lawan — makin cepat, makin sakit. Salah atau kehabisan waktu, HP-mu yang berkurang!",
+  tut4t:"Menang = Coin & XP",
+  tut4b:"Menang battle dapat Coin dan XP buat naik level. Jangan lupa Misi Harian dan Login Harian di beranda — hadiah gratis tiap hari!",
+  tut5t:"Toko & Koleksi",
+  tut5b:"Coin bisa ditukar skin karakter dan bingkai avatar di Toko. Skin yang sudah kamu punya bisa diganti kapan saja di Koleksi. Makin keren, makin pede!",
+  tut6t:"Naik Peringkat!",
+  tut6b:"XP bulan ini menentukan peringkatmu — cek tab Per Kelas buat lihat posisi di kelasmu dan berapa XP lagi buat menyalip teman di atasmu. Siswa peringkat teratas tiap bulan dapat Bonus S-Point dari guru!"
 },
 en:{
   loadingAria:"Loading IQ Battle",loadBarAria:"Loading game",loadingSub:"A comic-style battle of brains",
@@ -4821,7 +4869,21 @@ en:{
   pushUnsupported:"Not supported in this browser",
   pushPromptTitle:"Turn on notifications?",
   pushPromptBody:"So you know when a friend sends a message or invites you to play, even when the game is closed.",
-  pushLater:"Later"
+  pushLater:"Later",
+  howToPlay:"How to Play",tutSkip:"Skip",tutNext:"Next",tutBack:"Back",tutDone:"Start Playing!",
+  tutCount:"Step {n} of {total}",
+  tut1t:"Pick a Mode First!",
+  tut1b:"Tap PLAY, then pick a mode. New players should start with Vs Bot on Relaxed — the bot is slow and often wrong, so you can win while you learn.",
+  tut2t:"Character & Subject",
+  tut2b:"Pick your favorite character — each one has an automatic skill. Then choose the subject you want to battle on. Students can pick their own class subjects!",
+  tut3t:"Answer Fast & Right!",
+  tut3b:"One battle lasts 120 seconds, 20 seconds per question. Correct answers damage your opponent's HP — the faster, the harder. Wrong or too slow, and your HP drops!",
+  tut4t:"Win = Coins & XP",
+  tut4b:"Winning battles earns Coins and XP to level up. Don't forget Daily Missions and Daily Login on the home screen — free rewards every day!",
+  tut5t:"Shop & Collection",
+  tut5b:"Spend Coins on character skins and avatar frames in the Shop. Skins you own can be swapped anytime in your Collection. Look cool, feel confident!",
+  tut6t:"Climb the Ranking!",
+  tut6b:"This month's XP decides your rank — check the My Class tab to see your place in class and how much XP you need to overtake the friend above you. Top students each month earn Bonus S-Points from the teacher!"
 }};
 function t(key,vars){
   var str=(I18N[lang]&&I18N[lang][key])||I18N.id[key]||key;
@@ -9472,6 +9534,8 @@ function showPage(id){
   if(id==="page-home")renderProfile();
   if(id==="page-home"&&typeof pushMaybePrompt==="function")
     setTimeout(pushMaybePrompt,700);
+  if(id==="page-home"&&typeof tutorialMaybeShow==="function")
+    setTimeout(tutorialMaybeShow,450);
   if(id==="page-online"&&typeof renderOnlinePage==="function"){
     /* Masuk halaman Mabar Online = auto-cari lawan nyala lagi
        (jeda dari pembatalan sebelumnya direset). */
@@ -9780,6 +9844,7 @@ var SHEETS={
     +'<div class="set-row"><label>'+t("languageLabel")+'</label></div>'
     +'<p class="set-btns"><button type="button" class="btn-alt lang-opt" data-lang-set="id" aria-pressed="'+(lang==="id")+'">ID — Bahasa Indonesia</button><button type="button" class="btn-alt lang-opt" data-lang-set="en" aria-pressed="'+(lang==="en")+'">EN — English</button></p>'
     +pushSettingsHtml()
+    +'<p><button type="button" class="btn-alt" id="btn-howto" style="width:100%">'+t("howToPlay")+'</button></p>'
     /* Kredit lisensi VOICEVOX (suara Raja) — dipindah dari layar loading
        ke Settings atas permintaan user 2026-12-12; lisensi gratisnya
        mewajibkan kredit ini tetap ditampilkan selama klipnya dipakai. */
@@ -9852,6 +9917,8 @@ function openSheet(key,silent){
       mb.textContent=t("motionLabel")+": "+(motionOn?"ON":"OFF");
       if(motionOn)renderProfile();
     });}
+  var hb=$("btn-howto");
+  if(hb)hb.addEventListener("click",function(){playSfx("click");openTutorial();});
   var pb=$("btn-push-enable");
   if(pb)pb.addEventListener("click",function(){
     playSfx("click");
@@ -13095,6 +13162,9 @@ function pushOnLogin(){
    "Aktifkan") mencatat timestamp, ditanya lagi paling cepat 7 hari. */
 function pushMaybePrompt(){
   if(pushPromptShown||!pushSupported()||!session)return;
+  /* Jangan tumpuk di atas tutorial pemain baru; dicoba lagi kunjungan berikut. */
+  var tut=$("tut-overlay");
+  if(tut&&!tut.classList.contains("hidden"))return;
   if(Notification.permission!=="default")return;
   if(game&&!game.over)return;
   var home=$("page-home");
@@ -13137,6 +13207,74 @@ function pushSettingsHtml(){
   return '<div class="set-row" id="push-row"><label><span>'
     +t("pushLabel")+"</span>"+state+"</label></div>";
 }
+/* ---------- tutorial pemain baru ----------
+   Muncul SEKALI hanya untuk akun yang belum pernah battle sama sekali
+   (account.battles===0) dan belum pernah melihatnya di perangkat ini.
+   Akun lama yang sudah main tidak pernah dipaksa — flag langsung
+   dicatat diam-diam. Flag per akun (accountKey) di localStorage.
+   Bisa dibuka lagi kapan pun dari Settings > Cara Main. */
+var TUT_STEPS=[
+  {img:"assets/anya-pose-mode.webp",t:"tut1t",b:"tut1b"},
+  {img:"assets/anya-pose-subject.webp",t:"tut2t",b:"tut2b"},
+  {img:"assets/anya-determined.webp",t:"tut3t",b:"tut3b"},
+  {img:"assets/anya-win.webp",t:"tut4t",b:"tut4b"},
+  {img:"assets/anya-skin-pastel.webp",t:"tut5t",b:"tut5b"},
+  {img:"assets/anya-pose-level.webp",t:"tut6t",b:"tut6b"}
+];
+var tutStep=0,tutAutoShown=false;
+function tutFlagKey(){
+  var k="";
+  try{k=(typeof myAccountKey==="function"&&myAccountKey())||"";}catch(e){}
+  if(!k&&session)k=(session.type||"")+":"+(session.serverName||session.name||"");
+  return "iq-battle-tutorial-v1:"+(k||"anon");
+}
+function tutSeen(){try{return !!localStorage.getItem(tutFlagKey());}catch(e){return true;}}
+function tutMarkSeen(){try{localStorage.setItem(tutFlagKey(),"1");}catch(e){}}
+function tutorialMaybeShow(){
+  if(tutAutoShown||!session)return;
+  var home=$("page-home");
+  if(!home||!home.classList.contains("active"))return;
+  if(game&&!game.over)return;
+  if(tutSeen())return;
+  /* Sudah pernah battle = bukan pemain baru: catat flag, jangan ganggu. */
+  if(account&&account.battles>0){tutMarkSeen();return;}
+  tutAutoShown=true;
+  openTutorial();
+}
+function openTutorial(){
+  tutStep=0;
+  renderTutorial();
+  $("tut-overlay").classList.remove("hidden");
+}
+function closeTutorial(){
+  tutMarkSeen();
+  $("tut-overlay").classList.add("hidden");
+}
+function renderTutorial(){
+  var st=TUT_STEPS[tutStep];
+  $("tut-count").textContent=t("tutCount",{n:tutStep+1,total:TUT_STEPS.length});
+  $("tut-skip").textContent=t("tutSkip");
+  $("tut-img").src=st.img;
+  $("tut-title").textContent=t(st.t);
+  $("tut-body").textContent=t(st.b);
+  $("tut-dots").innerHTML=TUT_STEPS.map(function(_,i){
+    return '<span class="tut-dot'+(i===tutStep?" on":"")+'"></span>';}).join("");
+  var back=$("tut-back"),next=$("tut-next");
+  back.textContent=t("tutBack");back.disabled=tutStep===0;
+  next.textContent=tutStep===TUT_STEPS.length-1?t("tutDone"):t("tutNext");
+}
+(function bindTutorial(){
+  var skip=$("tut-skip"),back=$("tut-back"),next=$("tut-next");
+  if(!skip)return;
+  skip.addEventListener("click",function(){playSfx("click");closeTutorial();});
+  back.addEventListener("click",function(){
+    if(tutStep>0){playSfx("click");tutStep--;renderTutorial();}});
+  next.addEventListener("click",function(){
+    playSfx("click");
+    if(tutStep<TUT_STEPS.length-1){tutStep++;renderTutorial();}
+    else closeTutorial();
+  });
+})();
 /* Kirim push ke semua perangkat target (maks 5) lewat Worker.
    Fire-and-forget: tidak memblokir UI, semua error ditelan.
    Subscription mati (404/410) dibersihkan best-effort. */
