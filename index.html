@@ -4268,10 +4268,16 @@ id:{
   statsLine:"{wins} menang dari {battles} battle",
   coinLabel:"Coin",gemLabel:"Berlian",sPointsLabel:"S-Points",
   ownedLabel:"Dimiliki",shopBtn:"Toko",inventoryBtn:"Koleksi",convertBtn:"Tukar",checkinBtn:"Check-in",
-  dailyIntro:"Selesaikan 3 misi hari ini untuk bonus 1 Berlian. Misi reset tiap hari.",
+  dailyIntro:"3 misi hari ini dipilih dari pool misi — bisa beda tiap hari dan tiap akun. Selesaikan semua untuk bonus 1 Berlian. Misi reset tiap hari.",
   missionWin:"Menang 1 battle",missionCorrect:"Jawab 10 benar",missionSubjects:"Main 2 mapel beda",
+  missionWinDraw:"Menang atau seri 1 battle",missionCorrect5:"Jawab 5 benar",
+  missionCorrect15:"Jawab 15 benar",missionSubjects3:"Main 3 mapel beda",
+  missionBattles:"Selesaikan 2 battle",missionAnswered:"Jawab 15 soal",
+  missionFast:"Jawab benar di bawah 5 detik 3x",missionCombo:"Capai combo x3",
+  missionEvent:"Main 1 battle mapel event minggu ini",
   missionBonus:"Selesai 3 misi",claimBtn:"Klaim",claimedBtn:"Sudah diklaim",notYetBtn:"Belum",
-  checkinTitle:"Login Harian",checkinIntro:"Check-in tiap hari, jangan sampai bolos — streak reset kalau bolos.",
+  checkinTitle:"Login Harian",checkinIntro:"Check-in tiap hari. Bolos 1 hari streak tetap aman; bolos lebih lama streak turun pelan-pelan, tidak langsung reset.",
+  checkinGrace:"Kemarin bolos, tapi streak kamu tetap aman. Klaim hari ini biar lanjut!",
   dayLabel:"Hari {n}",checkinClaim:"Klaim Hari {n}",checkinClaimedToday:"Sudah check-in hari ini. Balik lagi besok!",
   streakText:"Streak: {n} hari",
   rewardsIntro:"Hadiah naik level, misi, check-in, dan event tampil di sini.",
@@ -4587,10 +4593,16 @@ en:{
   statsLine:"{wins} wins in {battles} battles",
   coinLabel:"Coins",gemLabel:"Gems",sPointsLabel:"S-Points",
   ownedLabel:"Owned",shopBtn:"Shop",inventoryBtn:"Inventory",convertBtn:"Convert",checkinBtn:"Check-in",
-  dailyIntro:"Finish today's 3 missions for a bonus 1 Gem. Missions reset daily.",
+  dailyIntro:"Today's 3 missions are picked from the mission pool — they can differ each day and each account. Finish all of them for a bonus 1 Gem. Missions reset daily.",
   missionWin:"Win 1 battle",missionCorrect:"Answer 10 correct",missionSubjects:"Play 2 different subjects",
+  missionWinDraw:"Win or draw 1 battle",missionCorrect5:"Answer 5 correct",
+  missionCorrect15:"Answer 15 correct",missionSubjects3:"Play 3 different subjects",
+  missionBattles:"Finish 2 battles",missionAnswered:"Answer 15 questions",
+  missionFast:"Answer correctly in under 5 seconds 3x",missionCombo:"Reach a x3 combo",
+  missionEvent:"Play 1 battle in this week's event subject",
   missionBonus:"Finish 3 missions",claimBtn:"Claim",claimedBtn:"Claimed",notYetBtn:"Not yet",
-  checkinTitle:"Daily Login",checkinIntro:"Check in every day — miss a day and your streak resets.",
+  checkinTitle:"Daily Login",checkinIntro:"Check in every day. Missing 1 day keeps your streak safe; missing longer lowers it slowly instead of resetting it.",
+  checkinGrace:"You missed yesterday, but your streak is still safe. Claim today to keep it going!",
   dayLabel:"Day {n}",checkinClaim:"Claim Day {n}",checkinClaimedToday:"Checked in today. Come back tomorrow!",
   streakText:"Streak: {n} days",
   rewardsIntro:"Level-up, mission, check-in, and event rewards show up here.",
@@ -4994,11 +5006,107 @@ var SKINS=[
 ];
 var CHECKIN_REWARDS=[{coins:50,gems:0},{coins:60,gems:0},{coins:70,gems:0},{coins:80,gems:0},
   {coins:90,gems:0},{coins:100,gems:0},{coins:150,gems:1}];
+/* Pool misi harian (2026-12-14): 12 misi, tiap hari 3 dipilih
+   deterministik dari tanggal + kunci akun (tanpa server baru), jadi
+   beda hari/akun bisa beda misi tapi stabil sepanjang hari itu.
+   Semua bisa diselesaikan siswa baru lawan bot Santai / mabar 2P /
+   online — tidak ada yang wajib menang online atau belanja Berlian.
+   Rata-rata hadiah pool 43,3 Coin -> 3 misi = 130 Coin, setara
+   misi lama (50+40+40); bonus semua selesai tetap 1 Berlian.
+   family = kelompok counter yang sama; rotasi tidak mengambil 2
+   misi se-family dalam sehari (mis. Jawab 5 + Jawab 10 benar). */
 var MISSIONS=[
-  {id:"win",nameKey:"missionWin",max:1,coins:50},
-  {id:"correct",nameKey:"missionCorrect",max:10,coins:40},
-  {id:"subjects",nameKey:"missionSubjects",max:2,coins:40}
+  {id:"win",nameKey:"missionWin",max:1,coins:50,counter:"wins",family:"win"},
+  {id:"windraw",nameKey:"missionWinDraw",max:1,coins:40,counter:"winDraw",family:"win"},
+  {id:"correct5",nameKey:"missionCorrect5",max:5,coins:30,counter:"correct",family:"correct"},
+  {id:"correct",nameKey:"missionCorrect",max:10,coins:40,counter:"correct",family:"correct"},
+  {id:"correct15",nameKey:"missionCorrect15",max:15,coins:50,counter:"correct",family:"correct"},
+  {id:"subjects",nameKey:"missionSubjects",max:2,coins:40,counter:"subjects",family:"subjects"},
+  {id:"subjects3",nameKey:"missionSubjects3",max:3,coins:50,counter:"subjects",family:"subjects"},
+  {id:"battles",nameKey:"missionBattles",max:2,coins:40,counter:"battles",family:"battles"},
+  {id:"answered",nameKey:"missionAnswered",max:15,coins:40,counter:"answered",family:"answered"},
+  {id:"fast",nameKey:"missionFast",max:3,coins:40,counter:"fast",family:"fast"},
+  {id:"combo",nameKey:"missionCombo",max:3,coins:50,counter:"maxCombo",family:"combo"},
+  {id:"event",nameKey:"missionEvent",max:1,coins:50,counter:"eventBattles",family:"event"}
 ];
+/* 3 misi format lama: dipakai khusus hari transisi update ini kalau
+   progress/klaim misi lama hari ini sudah ada, supaya tidak hilang. */
+var LEGACY_MISSION_IDS=["win","correct","subjects"];
+function missionById(id){
+  return MISSIONS.filter(function(m){return m.id===id;})[0]||null;
+}
+function validMissionPick(picked){
+  if(!Array.isArray(picked)||picked.length!==3)return false;
+  var seen={};
+  for(var i=0;i<picked.length;i++){
+    if(!missionById(picked[i])||seen[picked[i]])return false;
+    seen[picked[i]]=true;
+  }
+  return true;
+}
+/* Kunci akun buat seed rotasi: kunci ledger check-in (nama server
+   publik / kelas+nama siswa, stabil walau ganti nama tampil). */
+function missionSeedKey(){
+  if(typeof session!=="undefined"&&session
+     &&typeof checkinLedgerKey==="function"){
+    var key=checkinLedgerKey(session);
+    if(key)return key;
+  }
+  return "akun:"+String((typeof account!=="undefined"&&account&&account.name)||"tamu")
+    .trim().toLowerCase();
+}
+/* Pilihan 3 misi murni dari tanggal + kunci akun: hash FNV-1a ->
+   PRNG mulberry32 -> acak pool -> ambil 3 pertama yang family-nya
+   beda. Fungsi murni: hasil sama di HP mana pun untuk akun+tanggal
+   yang sama, tanpa server dan tanpa Math.random. */
+function missionPickFor(dateStr,seedKey){
+  var str=dateStr+"|"+seedKey,h=2166136261,i;
+  for(i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
+  var seed=h>>>0;
+  function rnd(){
+    seed=(seed+0x6D2B79F5)>>>0;
+    var t=seed;
+    t=Math.imul(t^(t>>>15),t|1);
+    t^=t+Math.imul(t^(t>>>7),t|61);
+    return ((t^(t>>>14))>>>0)/4294967296;
+  }
+  var pool=MISSIONS.slice();
+  for(i=pool.length-1;i>0;i--){
+    var j=Math.floor(rnd()*(i+1)),tmp=pool[i];pool[i]=pool[j];pool[j]=tmp;
+  }
+  var picked=[],families={};
+  for(i=0;i<pool.length&&picked.length<3;i++){
+    if(families[pool[i].family])continue;
+    families[pool[i].family]=true;
+    picked.push(pool[i].id);
+  }
+  return picked;
+}
+/* Kunci pilihan misi hari ini ke akun (missions.picked) supaya tidak
+   berubah di tengah hari. Hari transisi: kalau progress/klaim misi
+   lama hari ini sudah ada, hari ini tetap 3 misi lama; rotasi pool
+   mulai besok. Tanpa sesi login pilihan tidak dikunci (seed belum
+   tentu akun yang benar) — dailyMissions menghitung sementara. */
+function ensureMissionPick(){
+  var ms=account.missions;
+  if(!ms||ms.date!==todayKey()||validMissionPick(ms.picked))return false;
+  var claimed=ms.claimed||{};
+  var legacyToday=ms.wins>0||ms.correct>0
+    ||(Array.isArray(ms.subjects)&&ms.subjects.length>0)
+    ||LEGACY_MISSION_IDS.some(function(id){return claimed[id];})
+    ||ms.bonusClaimed===true;
+  if(legacyToday){ms.picked=LEGACY_MISSION_IDS.slice();return true;}
+  if(typeof session==="undefined"||!session)return false;
+  ms.picked=missionPickFor(ms.date,missionSeedKey());
+  return true;
+}
+function dailyMissions(){
+  if(ensureMissionPick())saveAccount();
+  var picked=validMissionPick(account.missions.picked)
+    ?account.missions.picked
+    :missionPickFor(account.missions.date,missionSeedKey());
+  return picked.map(missionById);
+}
 var EVENT_TIERS=[
   {points:10,labelKey:"participant",coins:50,gems:0},
   {points:60,labelKey:"champion3",coins:200,gems:1},
@@ -5127,7 +5235,9 @@ function defaultAccount(){
     ownedFrames:["calon-siswa"],frameId:"calon-siswa",
     ownedChars:FREE_CHAR_IDS.slice(),
     checkin:{lastDate:"",streak:0},
-    missions:{date:todayKey(),wins:0,correct:0,subjects:[],claimed:{},bonusClaimed:false},
+    missions:{date:todayKey(),picked:null,wins:0,winDraw:0,correct:0,subjects:[],
+      battles:0,answered:0,fast:0,maxCombo:0,eventBattles:0,
+      claimed:{},bonusClaimed:false},
     event:{weekId:weekId(),points:0,claimedTier:0},
     /* Hukuman keluar battle: offenses = jumlah pelanggaran keluar
        battle online, until = akhir masa tahan (epoch ms, 0 = tidak ditahan). */
@@ -5216,10 +5326,23 @@ function normalizeAccount(saved){
     if(typeof saved.email==="string")acc.email=saved.email.trim().slice(0,64);
     if(saved.missions&&typeof saved.missions==="object"){
       acc.missions.date=typeof saved.missions.date==="string"?saved.missions.date:todayKey();
+      /* Pilihan 3 misi hari itu ikut dimuat; tidak valid = null dan
+         ensureMissionPick yang menentukan (legacy/rotasi). */
+      acc.missions.picked=validMissionPick(saved.missions.picked)
+        ?saved.missions.picked.slice():null;
       acc.missions.wins=cleanNum(saved.missions.wins,0);
+      acc.missions.winDraw=cleanNum(saved.missions.winDraw,0);
       acc.missions.correct=cleanNum(saved.missions.correct,0);
       if(Array.isArray(saved.missions.subjects))acc.missions.subjects=saved.missions.subjects;
-      if(saved.missions.claimed&&typeof saved.missions.claimed==="object")acc.missions.claimed=saved.missions.claimed;
+      acc.missions.battles=cleanNum(saved.missions.battles,0);
+      acc.missions.answered=cleanNum(saved.missions.answered,0);
+      acc.missions.fast=cleanNum(saved.missions.fast,0);
+      acc.missions.maxCombo=cleanNum(saved.missions.maxCombo,0);
+      acc.missions.eventBattles=cleanNum(saved.missions.eventBattles,0);
+      if(saved.missions.claimed&&typeof saved.missions.claimed==="object"){
+        acc.missions.claimed={};
+        Object.keys(saved.missions.claimed).forEach(function(id){
+          if(missionById(id)&&saved.missions.claimed[id])acc.missions.claimed[id]=true;});}
       acc.missions.bonusClaimed=saved.missions.bonusClaimed===true;}
     if(saved.event&&typeof saved.event==="object"){
       acc.event.weekId=typeof saved.event.weekId==="string"?saved.event.weekId:weekId();
@@ -5260,9 +5383,13 @@ function saveAccount(){
 function refreshPeriods(){
   var changed=false,today=todayKey(),wk=weekId();
   if(account.missions.date!==today){
-    account.missions={date:today,wins:0,correct:0,subjects:[],claimed:{},bonusClaimed:false};
+    account.missions={date:today,picked:null,wins:0,winDraw:0,correct:0,subjects:[],
+      battles:0,answered:0,fast:0,maxCombo:0,eventBattles:0,
+      claimed:{},bonusClaimed:false};
     changed=true;
   }
+  /* Kunci 3 misi hari ini (rotasi pool / legacy transisi). */
+  if(ensureMissionPick())changed=true;
   if(account.event.weekId!==wk){
     account.event={weekId:wk,points:0,claimedTier:0};changed=true;
   }
@@ -6785,10 +6912,20 @@ function checkinState(){
   var today=todayKey(),ci=account.checkin;
   /* lastDate hari ini (atau sesudahnya) = sudah claim, tidak bisa
      claim lagi hari ini. */
-  var claimedToday=ci.lastDate>=today;
-  var streak=claimedToday?ci.streak:(ci.lastDate===addDaysKey(today,-1)?ci.streak:0);
+  var claimedToday=!!ci.lastDate&&ci.lastDate>=today;
+  /* Streak aman (2026-12-14): bolos 1 hari (gap 2) streak tetap
+     lanjut; bolos lebih lama streak turun 1 per hari bolos ekstra
+     (gap 3 = -1, gap 4 = -2, dst, lantai 0), tidak langsung reset
+     ke hari 1. Hadiah 7 hari tidak berubah. */
+  var gap=ci.lastDate
+    ?Math.round((keyToDate(today)-keyToDate(ci.lastDate))/86400000)
+    :999;
+  var streak;
+  if(claimedToday||gap<=2)streak=ci.streak;
+  else streak=Math.max(0,ci.streak-(gap-2));
   var nextDay=claimedToday?ci.streak:(streak>=7?1:streak+1);
-  return {claimedToday:claimedToday,streak:streak,nextDay:nextDay};
+  return {claimedToday:claimedToday,streak:streak,nextDay:nextDay,
+    graceUsed:!claimedToday&&gap===2&&ci.streak>0,missedDays:Math.max(0,gap-1)};
 }
 function claimCheckin(){
   refreshPeriods();
@@ -6806,13 +6943,14 @@ function claimCheckin(){
     :{key:"claimedCoinsMsg",vars:{coins:reward.coins}};
 }
 function missionProgress(m){
-  if(m.id==="win")return Math.min(m.max,account.missions.wins);
-  if(m.id==="correct")return Math.min(m.max,account.missions.correct);
-  return Math.min(m.max,account.missions.subjects.length);
+  var ms=account.missions;
+  var value=m.counter==="subjects"?(ms.subjects||[]).length:(ms[m.counter]||0);
+  return Math.min(m.max,value);
 }
 function claimMission(id){
   refreshPeriods();
-  var m=MISSIONS.filter(function(x){return x.id===id;})[0];
+  /* Hanya 3 misi hari ini yang bisa diklaim (bukan seluruh pool). */
+  var m=dailyMissions().filter(function(x){return x.id===id;})[0];
   if(!m||account.missions.claimed[id]||missionProgress(m)<m.max)return null;
   account.missions.claimed[id]=true;
   addCoins(m.coins);
@@ -6822,7 +6960,7 @@ function claimMission(id){
 }
 function claimMissionBonus(){
   refreshPeriods();
-  var all=MISSIONS.every(function(m){return account.missions.claimed[m.id];});
+  var all=dailyMissions().every(function(m){return account.missions.claimed[m.id];});
   if(!all||account.missions.bonusClaimed)return null;
   account.missions.bonusClaimed=true;
   addGems(1);
@@ -7301,6 +7439,14 @@ function awardBattle(winner){
   if(winner===0){account.wins++;account.missions.wins++;}
   else if(winner===1)account.losses=(account.losses||0)+1;
   var frameJustUnlocked=grantWinFrame(account);
+  /* Counter pool misi harian: semua mode battle dihitung (bot/duo/
+     online), progress Pemain 1 saja seperti misi lama. */
+  account.missions.battles++;
+  if(winner!==1)account.missions.winDraw++;
+  account.missions.answered+=game.answered[0]||0;
+  account.missions.fast+=game.fastCount||0;
+  account.missions.maxCombo=Math.max(account.missions.maxCombo||0,game.maxCombo||0);
+  if(isEvent)account.missions.eventBattles++;
   account.missions.correct+=game.correctCount[0];
   (game.subjectsAnswered||[]).forEach(function(name){
     if(account.missions.subjects.indexOf(name)<0)account.missions.subjects.push(name);
@@ -7324,9 +7470,9 @@ function updateHomeBadges(){
     el.textContent=n>1?String(n):"!";
     el.classList.toggle("hidden",n<=0);
   }
-  var daily=MISSIONS.filter(function(m){
+  var daily=dailyMissions().filter(function(m){
     return !account.missions.claimed[m.id]&&missionProgress(m)>=m.max;}).length;
-  if(MISSIONS.every(function(m){return account.missions.claimed[m.id];})
+  if(dailyMissions().every(function(m){return account.missions.claimed[m.id];})
     &&!account.missions.bonusClaimed)daily++;
   setBadge("badge-daily",daily);
   var rewards=account.rewards.filter(function(r){return r.type==="level"&&!r.claimed;}).length;
@@ -7477,7 +7623,7 @@ function sheetNavHtml(keys){
   }).join("")+'</div>';
 }
 function missionRowsHtml(){
-  var html=MISSIONS.map(function(m){
+  var html=dailyMissions().map(function(m){
     var prog=missionProgress(m),claimed=!!account.missions.claimed[m.id],done=prog>=m.max;
     return '<div class="mission-row'+(done?" done":"")+'"><div class="mission-main">'
       +'<div class="mission-name">'+t(m.nameKey)+'</div>'
@@ -7486,7 +7632,7 @@ function missionRowsHtml(){
       +'<button type="button" class="claim-btn'+(claimed?" claimed":"")+'" data-act="claim-mission" data-m="'+m.id+'"'
       +(claimed||!done?" disabled":"")+'>'+t(claimed?"claimedBtn":"claimBtn")+'</button></div>';
   }).join("");
-  var allClaimed=MISSIONS.every(function(m){return account.missions.claimed[m.id];});
+  var allClaimed=dailyMissions().every(function(m){return account.missions.claimed[m.id];});
   html+='<div class="mission-row'+(allClaimed?" done":"")+'"><div class="mission-main">'
     +'<div class="mission-name">'+t("missionBonus")+'</div>'
     +'<div class="mission-reward">+1 '+t("gemLabel")+'</div></div>'
@@ -7505,6 +7651,7 @@ function checkinHtml(){
       +'<div class="cr">'+r.coins+' '+t("coinLabel")+(r.gems?'<br>+1 '+t("gemLabel"):"")+'</div></div>';
   }).join("");
   return '<p>'+t("checkinIntro")+'</p><p><strong>'+t("streakText",{n:st.streak})+'</strong></p>'
+    +(st.graceUsed?'<p><strong>'+t("checkinGrace")+'</strong></p>':"")
     +'<div class="check-grid">'+cells+'</div>'
     +(st.claimedToday?'<p><strong>'+t("checkinClaimedToday")+'</strong></p>'
       :'<button type="button" class="claim-btn big-claim" data-act="claim-checkin">'
@@ -7533,7 +7680,7 @@ function rewardsHtml(){
       +rewardAmount(CHECKIN_REWARDS[checkinState().nextDay-1])+'</div></div>'
       +'<button type="button" class="claim-btn" data-act="claim-checkin">'+t("claimBtn")+'</button></div>';
   }
-  MISSIONS.forEach(function(m){
+  dailyMissions().forEach(function(m){
     if(!account.missions.claimed[m.id]&&missionProgress(m)>=m.max){
       pending+='<div class="reward-row"><div class="rm"><div class="rn">'
         +t("rewardMission",{name:t(m.nameKey)})+'</div><div class="rd">+'+m.coins+' '+t("coinLabel")+'</div></div>'
@@ -9828,6 +9975,7 @@ function startMatch(onlineInfo){
     maxHp:[c0.id==="raja"?125:100,c1.id==="raja"?125:100],
     anyaPending:[false,false],rianArmed:[false,false],
     combo:[0,0],correctCount:[0,0],answered:[0,0],skillUsed:[false,false],
+    fastCount:0,maxCombo:0,
     turn:0,pool:onlineInfo?[]:buildPool([]),usedKeys:[],current:null,locked:true,timeLeft:TIME_LIMIT,tick:null,over:false,qStart:0,lastTickSec:TIME_LIMIT,bonusCoins:0,subjectsAnswered:[],
     matchLeft:MATCH_TIME,matchTick:null,matchDeadline:0,timeUp:false,feedbackPending:false,readyTimer:null,
     online:onlineInfo?{roomId:onlineInfo.roomId,oppKey:onlineInfo.oppKey,seed:onlineInfo.seed,
@@ -10308,8 +10456,9 @@ function applyTurnResult(q,result){
   if(correct){
     game.correctCount[me]++;game.combo[me]++;
     if(me===0){
-      if(result.timeMs<5000)game.bonusCoins+=10;
+      if(result.timeMs<5000){game.bonusCoins+=10;game.fastCount=(game.fastCount||0)+1;}
       if(game.combo[me]%3===0)game.bonusCoins+=20;
+      game.maxCombo=Math.max(game.maxCombo||0,game.combo[me]);
     }
     /* Anya: jawaban benar pertama mengunci +5 detik buat soal berikut
        yang dia jawab. Rian: streak 3 mengunci damage 2x berikutnya. */
