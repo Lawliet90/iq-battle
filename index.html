@@ -1805,8 +1805,45 @@ body.reduce-motion .reveal-char,body.reduce-motion .reveal-frame{transform:trans
 /* ===== Online PVP (Firebase): ikon teman, counter online, sub menu teman,
    halaman Mabar Online, pop-up undangan ===== */
 .mode-opt[data-mode="online"]{background-color:var(--blue);color:#fff}
-#page-mode .stack .opt{min-height:88px}
-#page-mode .stack .opt .big{font-size:1.65rem}
+#page-mode .stack .opt{min-height:76px}
+#page-mode .stack .opt{padding:10px 16px}
+#page-mode .stack .opt .big{font-size:1.26rem;letter-spacing:.01em}
+/* Panel kesulitan mengambil ~100px di bawah menu: karakter mode
+   dipendekkan secukupnya supaya bubble tidak naik menutupi subjudul
+   di layar pendek (360x640). Di layar tinggi cap 189cqw yang menang,
+   tampilan tidak berubah. */
+#page-mode .side-char.full .full-img{height:min(52dvh,189cqw,calc(100dvh - 335px))}
+#page-mode .stack .opt .small{font-size:.92rem}
+/* Pilihan tingkat kesulitan bot (2026-12-14): panel full-width di bawah
+   kartu mode, cuma tampil saat mode Lawan Bot. Tiga tombol sejajar:
+   nama tingkat + akurasi + hadiah menang, jadi trade-off-nya kelihatan
+   sebelum main. Tinggi panel diimbangi kartu mode yang lebih ramping
+   di atas, layar mode tetap satu layar tanpa scroll. */
+.bot-diff{margin-top:12px;background:#fff;border:var(--border);border-radius:16px;
+  padding:9px 11px 11px;box-shadow:var(--shadow)}
+.bot-diff-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.bot-diff-title{font-family:var(--display);text-transform:uppercase;letter-spacing:.05em;font-size:1.02rem;line-height:1.1}
+.bot-diff-hint{font-family:var(--hand);font-size:.88rem;color:var(--muted);text-align:right;line-height:1.15}
+.bot-diff-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.bot-diff-opt{position:relative;border:2.5px solid var(--ink);border-radius:12px;padding:7px 4px 6px;
+  display:flex;flex-direction:column;align-items:center;gap:1px;background:#fff;color:var(--ink);
+  box-shadow:3px 3px 0 var(--ink);transition:transform .12s ease,box-shadow .12s ease;min-height:52px}
+.bot-diff-opt .bd-name{font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;font-size:1.02rem;line-height:1.1}
+.bot-diff-opt .bd-meta{font-family:var(--hand);font-size:.82rem;line-height:1.15;opacity:.9;white-space:nowrap}
+.bot-diff-opt[data-bot-diff="santai"]{background-color:#dff3e4}
+.bot-diff-opt[data-bot-diff="pintar"]{background-color:#fff3c4}
+.bot-diff-opt[data-bot-diff="genius"]{background-color:#ffd9d9}
+.bot-diff-opt[aria-pressed="true"]{background-color:var(--yellow);transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.bot-diff-opt[aria-pressed="true"]::after{content:"★";position:absolute;top:-11px;right:-7px;z-index:2;
+  width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;
+  border:2.5px solid var(--ink);font-size:.75rem;line-height:1;transform:rotate(10deg)}
+.bot-diff-opt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+@media(max-height:640px){
+  #page-mode .stack .opt{min-height:66px;padding:8px 13px}
+  #page-mode .stack .opt .big{font-size:1.28rem}
+  .bot-diff{margin-top:9px;padding:7px 9px 9px}
+  .bot-diff-opt{min-height:46px;padding:5px 3px}
+}
 .home .wallet{gap:1.2cqw}
 .friends-btn{position:relative;width:7.4cqw;height:7.4cqw;min-height:0;padding:0;background:none;border:none;
   filter:drop-shadow(2px 2px 0 rgba(20,20,20,.6));transition:transform .15s ease}
@@ -2662,6 +2699,14 @@ body.tema-natal .home .profile{position:relative}
       <button type="button" class="opt mode-opt" data-mode="duo" aria-pressed="false"><span class="big" data-i18n="modeDuo">Mabar 2 Pemain</span><span class="small" data-i18n="modeDuoSmall">P2P — satu HP, gantian menjawab</span></button>
       <button type="button" class="opt mode-opt" data-mode="online" aria-pressed="false"><span class="big" data-i18n="modeOnline">Mabar Online</span><span class="small" data-i18n="modeOnlineSmall">PVP online — lawan siswa &amp; publik dari HP lain</span></button>
     </div></div>
+  </div>
+  <div class="bot-diff" id="bot-diff">
+    <div class="bot-diff-head"><span class="bot-diff-title" data-i18n="botDiffTitle">Tingkat Kesulitan Bot</span><span class="bot-diff-hint" data-i18n="botDiffHint">Hadiah Coin ikut tingkatnya</span></div>
+    <div class="bot-diff-row" role="group" data-i18n-aria="botDiffAria" aria-label="Pilih tingkat kesulitan bot">
+      <button type="button" class="bot-diff-opt" data-bot-diff="santai" aria-pressed="true"><span class="bd-name" data-i18n="botDiffSantai">Santai</span><span class="bd-meta">45% · +60 Coin</span></button>
+      <button type="button" class="bot-diff-opt" data-bot-diff="pintar" aria-pressed="false"><span class="bd-name" data-i18n="botDiffPintar">Pintar</span><span class="bd-meta">65% · +100 Coin</span></button>
+      <button type="button" class="bot-diff-opt" data-bot-diff="genius" aria-pressed="false"><span class="bd-name" data-i18n="botDiffGenius">Genius</span><span class="bd-meta">85% · +150 Coin</span></button>
+    </div>
   </div>
   <div class="nav">
     <button type="button" class="btn-back" id="back-mode"><span data-i18n="homeBtn">Beranda</span></button>
@@ -4124,6 +4169,8 @@ id:{
   homeBtn:"Beranda",nextBtn:"Lanjut",backBtn:"Kembali",
   modeTitle:"Pilih Mode",modeSub:"Lawan bot, mabar berdua di satu HP, atau PVP online?",modeGroupAria:"Pilih mode",
   modeBot:"Lawan Bot",modeBotSmall:"PVS BOT — karakter lawan dipilih acak",
+  botDiffTitle:"Tingkat Kesulitan Bot",botDiffHint:"Hadiah Coin ikut tingkatnya",botDiffAria:"Pilih tingkat kesulitan bot",
+  botDiffSantai:"Santai",botDiffPintar:"Pintar",botDiffGenius:"Genius",
   modeDuo:"Mabar 2 Pemain",modeDuoSmall:"P2P — satu HP, gantian menjawab",
   modeOnline:"Mabar Online",modeOnlineSmall:"PVP online — lawan siswa & publik dari HP lain",
   char2Title:"Karakter Pemain 2",char2Sub:"Serahkan HP ke Pemain 2 untuk memilih.",
@@ -4441,6 +4488,8 @@ en:{
   homeBtn:"Home",nextBtn:"Next",backBtn:"Back",
   modeTitle:"Choose Mode",modeSub:"Battle the bot, play together on one phone, or online PVP?",modeGroupAria:"Choose mode",
   modeBot:"Vs Bot",modeBotSmall:"PVS BOT — opponent picked at random",
+  botDiffTitle:"Bot Difficulty",botDiffHint:"Coin reward scales with it",botDiffAria:"Choose bot difficulty",
+  botDiffSantai:"Relaxed",botDiffPintar:"Smart",botDiffGenius:"Genius",
   modeDuo:"2 Players",modeDuoSmall:"P2P — one phone, take turns answering",
   modeOnline:"Online PVP",modeOnlineSmall:"Online PVP — battle students & public players on other phones",
   char2Title:"Player 2 Character",char2Sub:"Pass the phone to Player 2 to choose.",
@@ -7219,7 +7268,8 @@ function requestSPoint(){
   return {key:"requestSubmitted",vars:{}};
 }
 /* Hadiah battle untuk akun (Pemain 1): coin sesuai mode — lawan bot
-   selalu Genius (menang 150 / seri 75 / kalah 15), bonus jawaban
+   ikut tingkat kesulitan yang dipilih (Santai 60/30/6, Pintar
+   100/50/10, Genius 150/75/15), bonus jawaban
    cepat + combo, XP menang > seri > kalah, event
    mapel minggu ini menggandakan XP & Coin. Progress misi harian
    dan poin event dicatat di sini, lalu semua tersimpan. */
@@ -7227,13 +7277,14 @@ function awardBattle(winner){
   refreshPeriods();
   var isEvent=setup.subject===eventSubject();
   var base;
+  var botCfg=BOT_LEVELS[game.botDifficulty]||BOT_LEVELS.santai;
   if(game.mode==="duo"||game.mode==="online")base=winner===0?100:(winner===-1?50:20);
-  else if(winner===0)base=150;
-  else if(winner===-1)base=75;
-  else base=15;
+  else if(winner===0)base=botCfg.win;
+  else if(winner===-1)base=botCfg.draw;
+  else base=botCfg.lose;
   var bonus=game.bonusCoins||0;
   var coinGain=(base+bonus)*(isEvent?2:1);
-  var xpGain=(winner===-1?10:(winner===0?(game.mode==="bot"?24:18):8))*(isEvent?2:1);
+  var xpGain=(winner===-1?10:(winner===0?(game.mode==="bot"?botCfg.xpWin:18):8))*(isEvent?2:1);
   addCoins(coinGain);
   account.totalXp+=xpGain;
   /* XP bulanan ikut bertambah (periode sudah dipastikan bulan
@@ -9157,7 +9208,35 @@ var MATCH_TIME=120,TIME_LIMIT=20;
 /* Online giliran: jeda feedback (ms) antara hasil satu giliran dan
    soal giliran berikut — kedua HP tampilkan feedback yang sama. */
 var ONLINE_REVEAL_MS=1200;
-var setup={mode:"bot",practice:false,subject:"Random",chars:[0,1],
+/* Tingkat kesulitan bot (2026-12-14): akurasi + kecepatan jawab +
+   hadiah Coin/XP bertingkat. Default Santai (ramah pemula — bot
+   Genius 85% bikin siswa baru kalah terus), pilihan tersimpan di
+   localStorage. Genius = tarif lama persis (85%, 1.4-2.8 dtk,
+   menang 150 / seri 75 / kalah 15, XP menang 24). */
+var BOT_DIFF_KEY="iq-battle-bot-difficulty-v1";
+var BOT_LEVELS={
+  santai:{accuracy:.45,delayMin:3200,delayMax:5600,win:60,draw:30,lose:6,xpWin:12},
+  pintar:{accuracy:.65,delayMin:2200,delayMax:4000,win:100,draw:50,lose:10,xpWin:18},
+  genius:{accuracy:.85,delayMin:1400,delayMax:2800,win:150,draw:75,lose:15,xpWin:24}
+};
+function savedBotDifficulty(){
+  try{var v=window.localStorage.getItem(BOT_DIFF_KEY);
+    return BOT_LEVELS[v]?v:"santai";}catch(e){return "santai";}
+}
+function botCfgOf(key){return BOT_LEVELS[key]||BOT_LEVELS.santai;}
+function botDelayMs(){
+  var cfg=botCfgOf(game?game.botDifficulty:setup.botDifficulty);
+  return cfg.delayMin+Math.random()*(cfg.delayMax-cfg.delayMin);
+}
+/* Sinkronkan panel kesulitan di layar mode: tampil cuma saat mode
+   Lawan Bot, tombol terpilih ikut setup.botDifficulty. */
+function renderBotDiff(){
+  var panel=$("bot-diff");if(!panel)return;
+  panel.classList.toggle("hidden",setup.mode!=="bot");
+  Array.prototype.forEach.call(panel.querySelectorAll(".bot-diff-opt"),function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-bot-diff")===setup.botDifficulty?"true":"false");});
+}
+var setup={mode:"bot",botDifficulty:savedBotDifficulty(),practice:false,subject:"Random",chars:[0,1],
   votes:[null,null],voteTurn:0,banned:[],banTurn:0,pickedVia:"",pickedBack:"page-subject"};
 setup.chars[0]=Math.max(0,CHARACTERS.map(function(c){return c.id;}).indexOf(account.charId));
 var game=null,timers=[],skillToastTimer=null;
@@ -9419,8 +9498,8 @@ function renderSubjectPage(){
 }
 function enterSubjectFresh(){
   setup.votes=[null,null];setup.voteTurn=0;setup.banned=[];
-  /* Tanpa pilih level, lawan bot alurnya 3 langkah (mode ->
-     karakter -> mapel); duo tetap 4 (ada pilih karakter P2). */
+  /* Kesulitan bot dipilih di layar mode, jadi alur lawan bot tetap
+     3 langkah (mode -> karakter -> mapel); duo 4 (karakter P2). */
   var stepKey=setup.mode==="bot"?"step3":"step4";
   ["page-subject","page-tie","page-ban","page-picked"].forEach(function(pid){
     var st=document.querySelector("#"+pid+" .step");
@@ -9615,7 +9694,12 @@ function bindHome(){
   $("home-sheet").addEventListener("click",function(ev){if(ev.target===this)closeSheet();});
 }
 function bindSetup(){
-  bindChoice(".mode-opt","data-mode",function(v){setup.mode=v;});
+  bindChoice(".mode-opt","data-mode",function(v){setup.mode=v;renderBotDiff();});
+  bindChoice(".bot-diff-opt","data-bot-diff",function(v){
+    setup.botDifficulty=botCfgOf(v)===BOT_LEVELS[v]?v:"santai";
+    try{window.localStorage.setItem(BOT_DIFF_KEY,setup.botDifficulty);}catch(e){}
+  });
+  renderBotDiff();
   /* Urutan (user 2026-12-12): MAIN -> pilih MODE dulu, baru karakter,
      baru mapel (bot/duo). Online tidak berubah: mode online -> menu
      cari/undang teman -> pilih karakter di room -> main. */
@@ -9633,8 +9717,8 @@ function bindSetup(){
   $("next-char1").addEventListener("click",function(){
     if(setup.mode==="online"){showPage("page-online");return;}
     if(setup.mode==="duo"){showPage("page-char2");return;}
-    /* Lawan bot TIDAK pilih level lagi: bot selalu Genius (tapi
-       tetap bisa salah), jadi habis karakter langsung pilih mapel. */
+    /* Tingkat kesulitan bot dipilih di layar mode (panel di bawah
+        kartu mode), jadi habis karakter langsung pilih mapel. */
     enterSubjectFresh();
   });
   $("back-char2").addEventListener("click",function(){showPage("page-char1");});
@@ -9733,9 +9817,9 @@ function startMatch(onlineInfo){
     c1=others[Math.floor(Math.random()*others.length)];
   }else c1=CHARACTERS[setup.chars[1]];
   var names=onlineInfo?[session?session.name:c0.name,onlineInfo.opp.nama||c1.name]
-    :[c0.name,setup.mode==="bot"?c1.name+" (Bot)":c1.name];
+    :[c0.name,setup.mode==="bot"?c1.name+" (Bot "+t("botDiff"+setup.botDifficulty.charAt(0).toUpperCase()+setup.botDifficulty.slice(1))+")":c1.name];
   if(!onlineInfo&&setup.mode==="duo"&&c0===c1)names=[c0.name+" (P1)",c1.name+" (P2)"];
-  game={mode:onlineInfo?"online":setup.mode,chars:[c0,c1],names:names,
+  game={mode:onlineInfo?"online":setup.mode,botDifficulty:setup.botDifficulty,chars:[c0,c1],names:names,
     skins:[account.equipped[c0.id]||"",onlineInfo?(onlineInfo.opp.skinAktif||""):""],
     hp:[c0.id==="raja"?125:100,c1.id==="raja"?125:100],
     maxHp:[c0.id==="raja"?125:100,c1.id==="raja"?125:100],
@@ -9990,9 +10074,9 @@ function showQuestion(){
   }
   startTimer();
   if(isBotTurn()){
-    /* Bot selalu Genius: jawab 1.4-2.8 detik. */
-    var delay=1400+Math.random()*1400;
-    scheduleBotAnswer(delay);
+    /* Kecepatan bot ikut tingkat: Santai 3.2-5.6 dtk, Pintar
+       2.2-4.0 dtk, Genius 1.4-2.8 dtk. */
+    scheduleBotAnswer(botDelayMs());
   }
 }
 /* Skills are automatic (1x per battle): nothing to tap while answering,
@@ -10008,8 +10092,8 @@ function showSkillToast(silent){
 function scheduleBotAnswer(delay){
   later(function(){
     if(!game||game.over||game.locked||!isBotTurn())return;
-    /* Bot selalu Genius: 85% benar, 15% salah — jago tapi tidak sempurna. */
-    var accuracy=.85;
+    /* Akurasi bot ikut tingkat: Santai 45%, Pintar 65%, Genius 85%. */
+    var accuracy=botCfgOf(game.botDifficulty).accuracy;
     var available=[0,1,2,3].filter(function(i){
       var btn=$("answers").querySelector('.ans[data-i="'+i+'"]');
       return btn&&!btn.classList.contains("eliminated")&&!btn.classList.contains("wrong");
@@ -10152,7 +10236,7 @@ function answer(pick){
     playSfx("wrong",{volMul:.85});
     playVoice(game.chars[me].id,"sad");
     showSkillToast(true);
-    if(isBotTurn())scheduleBotAnswer(1100+Math.random()*1100);
+    if(isBotTurn())scheduleBotAnswer(Math.round(botDelayMs()*.7));
     return;
   }
   /* Hitung hasil (damage/recoil) — diterapkan + ditampilkan lewat
