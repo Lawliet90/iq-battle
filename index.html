@@ -7059,7 +7059,10 @@ function showSkinReveal(sk,mode){
        menggambar ikon play hitam raksasa di atas video (laporan
        user 2026-12-13) — dengan video opacity 0 + controls
        disembunyikan CSS, ikon itu tidak pernah kelihatan. */
-    img.classList.remove("hidden");
+    /* Langsung scene animasi video (user 2026-12-14): gambar diam
+       generik TIDAK tampil dulu — itu terbaca sebagai scene kebeli
+       sebelum animasi. Gambar hanya fallback kalau autoplay ditolak. */
+    img.classList.add("hidden");
     img.src=fullBodyTSrc(sk.charId,sk.id);
     img.alt=t("fullBodyAlt",{name:c?c.name:sk.charId,skin:skinName(sk)});
     vid.classList.remove("hidden");
@@ -7092,8 +7095,9 @@ function showSkinReveal(sk,mode){
       var tryPlay=function(){
         var pr=vid.play();
         if(pr&&pr.catch)pr.catch(function(){
-          /* Ditolak autoplay: coba lagi sesudah sentuhan pertama.
-             Gambar karakter tetap tampil, scene tidak kosong. */
+          /* Ditolak autoplay: tampilkan gambar fallback + coba lagi
+             sesudah sentuhan pertama, scene tidak kosong. */
+          img.classList.remove("hidden");
           var retry=function(){document.removeEventListener("pointerdown",retry,true);
             vid.muted=true;var p2=vid.play();if(p2&&p2.catch)p2.catch(function(){});};
           document.addEventListener("pointerdown",retry,true);
@@ -7152,8 +7156,8 @@ function equipSkin(id){
   /* Scene DIPAKAI (SKIN DIPILIH) hanya saat skin dipakai/diganti;
      scene KEBELI hanya saat beli di Toko — jangan ketuker
      (koreksi user 2026-12-13 sore, dua scene tetap ada). */
-  if(REVEAL_VIDEO[sk.id]&&typeof showSkinReveal==="function")showSkinReveal(sk,"selected");
-  return {key:"skinEquipped",vars:{name:skinName(sk)},reveal:REVEAL_VIDEO[sk.id]?sk.id:null};
+  if(typeof showSkinReveal==="function")showSkinReveal(sk,"selected");
+  return {key:"skinEquipped",vars:{name:skinName(sk)},reveal:sk.id};
 }
 function equipDefault(charId){
   delete account.equipped[charId];saveAccount();
@@ -7759,8 +7763,10 @@ function openSkinPreview(skinId){
   overlay.onkeydown=function(ev){if(ev.key==="Escape")closeSkinPreview();};
   var closeBtn=$("preview-close");
   if(closeBtn)closeBtn.focus();
-  /* Tap kartu/preview = memilih skin: scene DIPAKAI, bukan kebeli. */
-  if(REVEAL_VIDEO[sk.id])showSkinReveal(sk,"selected");
+  /* Tap kartu/preview cuma membuka preview, BUKAN equip — scene
+     hanya saat benar-benar pindah skin (Pakai) atau beli berhasil.
+     Dulu di sini scene jalan lalu jalan lagi saat Pakai = dobel
+     berurutan yang dikeluhkan user 2026-12-14. */
 }
 function openDefaultPreview(charId){
   var c=CHARACTERS.filter(function(x){return x.id===charId;})[0];
@@ -7996,9 +8002,8 @@ function bindVisual(){
       if(list.length<2)return;
       visualSkinIdx=(visualSkinIdx+pair[1]+list.length)%list.length;
       visualMsg=null;renderVisual();
-      /* Geser panah ke skin = memilih: scene DIPAKAI, bukan kebeli. */
-      var landed=skinById(list[visualSkinIdx].id);
-      if(landed&&REVEAL_VIDEO[landed.id])showSkinReveal(landed,"selected");
+      /* Geser panah cuma browsing skin, BUKAN equip — scene hanya
+         saat Pakai/beli, supaya tidak dobel (user 2026-12-14). */
     });
   });
   $("toko-back").addEventListener("click",function(){
