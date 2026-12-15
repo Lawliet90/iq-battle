@@ -2463,6 +2463,32 @@ button.lb-row{width:100%;text-align:left;cursor:pointer;font-family:var(--displa
     40% calc(100% - 2px),46% calc(100% - 11px),52% calc(100% - 5px),58% calc(100% - 10px),
     64% calc(100% - 3px),70% calc(100% - 11px),76% calc(100% - 5px),82% calc(100% - 8px),
     88% calc(100% - 3px),94% calc(100% - 10px),100% calc(100% - 4px),100% 0)}
+
+/* Popup ganti skin + Toko layar pendek (2026-12-15): popup 4 skin
+   muat tanpa scroll di 360x640, tombol Pakai sejajar (kartu bawaan
+   tidak punya baris tag/harga), panggung Toko lebih besar. */
+.koleksi-popup .skin-card{display:flex;flex-direction:column}
+.koleksi-popup .skin-card .claim-btn{margin-top:auto}
+.koleksi-popup .skin-card .skin-price{margin-bottom:7px}
+@media(max-height:700px){
+  .koleksi-popup{padding:10px}
+  .koleksi-popup-panel{padding:10px 12px;max-height:96dvh}
+  .koleksi-popup .preview-title{font-size:1.35rem}
+  .koleksi-popup .preview-sub{font-size:.88rem;line-height:1.2}
+  .koleksi-popup .skin-grid{gap:8px;margin-top:8px}
+  .koleksi-popup .skin-card{padding:6px}
+  .koleksi-popup .skin-card img{height:92px}
+  .koleksi-popup .skin-card .nm{font-size:.95rem;margin-top:4px;line-height:1.1}
+  .koleksi-popup .skin-card .skin-tag{font-size:.68rem;padding:0 8px}
+  .koleksi-popup .skin-card .skin-price{font-size:.9rem;margin:2px 0 5px}
+  .koleksi-popup .skin-card .soon{font-size:.9rem}
+  .koleksi-popup .skin-card .claim-btn{padding:6px 4px;font-size:.9rem}
+  #page-toko{position:relative}
+  #page-toko .toko-count{position:absolute;right:16px;top:34px;margin:0;z-index:5}
+  #page-toko .toko-grid{gap:5px;margin:2px 0 6px}
+  #page-toko .toko-card img{aspect-ratio:3/2;object-position:50% 12%}
+  #page-toko .toko-card .nm{font-size:.62rem;padding:1px 0}
+}
 </style>
 <style id="tema-natal-css">
 /* ===== TEMA NATAL (musiman, gampang dicabut) =====
