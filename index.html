@@ -4197,7 +4197,7 @@ function parseKelas(kelas){
     else if(tok==="XI"||tok==="11")grade=11;
     else if(tok==="X"||tok==="10")grade=10;
     else if(tok==="AK"||tok==="AKL"||tok==="AKUNTANSI")major="AK";
-    else if(tok==="DKV")major="DKV";
+    else if(tok==="DKV"||tok==="DESAIN")major="DKV";
   });
   return {grade:grade,major:major};
 }
@@ -11913,6 +11913,14 @@ function resolveOnlineSubject(aInfo,bInfo,ca,cb){
     if(isSmkSubject(ca)!==isSmkSubject(cb)){
       var generalChoice=isSmkSubject(ca)?cb:ca;
       return isGeneralSubject(generalChoice)?generalChoice:"Random";
+    }
+    /* Siswa vs siswa tanpa pilihan mapel eksplisit (belum pilih /
+       Random / cooldown habis sebelum sempat pilih): pakai mapel
+       kelas bersama, bukan Campuran umum — XII AK vs XII AK = PKWU.
+       Pilihan mapel umum eksplisit tetap dihormati. */
+    if((!ca||ca==="Random")&&(!cb||cb==="Random")){
+      var smkDefault=resolveSmkSubject(aInfo,bInfo,null,null);
+      if(smkDefault)return smkDefault;
     }
     return resolveSubject(ca,cb);
   }
