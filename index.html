@@ -5175,7 +5175,7 @@ function queueAllImages(){
     CHARACTERS.forEach(function(c){list.push("assets/"+c.id+"-pose-"+p+".webp");});
   });
   ["determined","thinking","happy","sad","win","lose"].forEach(function(e){
-    CHARACTERS.forEach(function(c){list.push("assets/"+c.id+"-"+e+"-cut7.webp");});
+    CHARACTERS.forEach(function(c){list.push("assets/"+c.id+"-"+e+"-cut7.webp"+charAssetVer(c.id));});
   });
   SKINS.forEach(function(sk){if(sk.img)list.push(skinFileImg(sk));});
   list.forEach(function(src){preloadImg(src);});
@@ -7256,6 +7256,7 @@ function skinFilter(charId){
    ~kotak), jadi di panel battle dia tampil jauh lebih kecil dari
    lawan. Keenam pose-nya dibingkai ulang jadi kotak 560x560
    berpusat di wajah (file -cut8) supaya ukurannya setara. */
+function charAssetVer(id){return id==="raja"?"?v=raja2":"";}
 function skinImg(charId,expr){
   var sk=equippedSkin(charId);
   if(!sk||!sk.img)return "";
@@ -8290,7 +8291,7 @@ function renderVisual(){
   $("toko-count").textContent=t("tokoCharCount",{n:("0"+(visualCharIdx+1)).slice(-2),total:CHARACTERS.length});
   $("toko-grid").innerHTML=CHARACTERS.map(function(ch,i){
     var owned=isCharOwned(ch.id);
-    var src=NEW_CHAR_IDS.indexOf(ch.id)>=0?("assets/"+ch.id+"-grid.webp"):("assets/"+ch.id+"-determined.webp");
+    var src=NEW_CHAR_IDS.indexOf(ch.id)>=0?("assets/"+ch.id+"-grid.webp"+charAssetVer(ch.id)):("assets/"+ch.id+"-determined.webp"+charAssetVer(ch.id));
     return '<button type="button" class="toko-card'+(i===visualCharIdx?" on":"")+(owned?"":" locked")+(ch.id===account.charId?" active":"")+'" data-char="'+ch.id+'" aria-label="'+esc(ch.name)+'">'
       +'<img src="'+src+'" alt="'+esc(ch.name)+'">'
       +(owned&&ch.id===account.charId?'<span class="own">✓</span>':"")
@@ -10307,16 +10308,16 @@ function startMatch(onlineInfo){
   /* HUD: nama karakter (lokal) / nama pemain (online), tidak pernah kepotong */
   $("hud-name-0").textContent=onlineInfo?names[0]:(c0===c1?c0.name+" (P1)":c0.name);
   $("hud-name-1").textContent=onlineInfo?names[1]:(c0===c1?c1.name+" (P2)":c1.name);
-  $("hud-avatar-0").src=skinImg(c0.id)||("assets/"+c0.id+"-determined.webp");
+  $("hud-avatar-0").src=skinImg(c0.id)||("assets/"+c0.id+"-determined.webp"+charAssetVer(c0.id));
   $("hud-avatar-1").src=(onlineInfo&&skinImgById(game.skins[1],c1.id))
-    ||("assets/"+c1.id+"-determined.webp");
+    ||("assets/"+c1.id+"-determined.webp"+charAssetVer(c1.id));
   $("hud-avatar-0").style.filter=skinFilter(c0.id)||"";
   updateHUD();showPage("page-battle");
   /* Preload cutout scene final (win/lose/determined) juga, biar layar
      hasil tidak loading; ekspresi battle di-preload buildFighter. */
   [c0,c1].forEach(function(c){
     ["determined","thinking","happy","sad","win","lose"].forEach(function(e){
-      preloadImg("assets/"+c.id+"-"+e+"-cut7.webp",true);
+      preloadImg("assets/"+c.id+"-"+e+"-cut7.webp"+charAssetVer(c.id),true);
     });
     /* Varian ekspresi skin pemain (win/lose buat scene final;
        ekspresi battle-nya di-load buildFighter). Online: skin lawan juga. */
@@ -10388,7 +10389,7 @@ function buildFighter(i){
     +BATTLE_EXPRS.map(function(e){
       var skinSrc=i===0?skinImg(c.id,e):skinImgById(game.skins&&game.skins[1],c.id,e);
       return '<img class="expr-img" data-expr="'+e+'" loading="eager" decoding="async"'
-        +' src="'+(skinSrc||"assets/"+c.id+"-"+e+"-cut7.webp")+'" alt="'+c.name+'"'
+        +' src="'+(skinSrc||"assets/"+c.id+"-"+e+"-cut7.webp"+charAssetVer(c.id))+'" alt="'+c.name+'"'
         +(i===0&&skinFilter(c.id)?' style="filter:'+skinFilter(c.id)+' drop-shadow(4px 4px 0 rgba(20,20,20,.4))"':"")+'>';
     }).join("")
     +'<div class="fighter-label" id="fighter-label-'+i+'"></div>';
@@ -10914,7 +10915,7 @@ function endMatch(){
   heroes.classList.remove("two");loserImg.classList.add("hidden");
   function heroImg(c,expr,idx){
     var src=idx===0?skinImg(c.id,expr):skinImgById(game.skins&&game.skins[1],c.id,expr);
-    return '<img class="final-hero" src="'+(src||"assets/"+c.id+"-"+expr+"-cut7.webp")+'" alt="'+c.name+'">';
+    return '<img class="final-hero" src="'+(src||"assets/"+c.id+"-"+expr+"-cut7.webp"+charAssetVer(c.id))+'" alt="'+c.name+'">';
   }
   if(winner===-1){
     page.classList.add("is-draw");
@@ -10942,7 +10943,7 @@ function endMatch(){
     $("final-name").textContent=game.names[big];
     loserImg.src=(small===0?skinImg(game.chars[small].id,playerLost?"win":"lose")
       :skinImgById(game.skins&&game.skins[1],game.chars[small].id,playerLost?"win":"lose"))
-      ||("assets/"+game.chars[small].id+(playerLost?"-win-cut7.webp":"-lose-cut7.webp"));
+      ||("assets/"+game.chars[small].id+(playerLost?"-win-cut7.webp":"-lose-cut7.webp")+charAssetVer(game.chars[small].id));
     loserImg.alt=game.names[small];
     loserImg.classList.remove("hidden");
     /* Stinger hasil, lalu suara karakternya: yang menang bersuara
@@ -12337,7 +12338,7 @@ function renderRoomChars(){
   var box=$("room-chars");if(!box)return;
   box.innerHTML=CHARACTERS.map(function(c){
     var owned=isCharOwned(c.id);
-    var src=skinImg(c.id)||("assets/"+c.id+"-determined.webp");
+    var src=skinImg(c.id)||("assets/"+c.id+"-determined.webp"+charAssetVer(c.id));
     return '<button type="button" class="room-char'+(lobbyMyPick===c.id?" sel":"")+(owned?"":" locked")+'" data-char="'+c.id+'">'
       +'<img src="'+esc(src)+'" alt="'+esc(c.name)+'"><span class="nm">'+esc(c.name)+(owned?"":" 🔒")+'</span></button>';
   }).join("");
@@ -12348,8 +12349,8 @@ function renderRoomChars(){
 function renderRoomCard(el,info,isMe){
   if(!el)return;
   var c=CHARACTERS.filter(function(x){return x.id===info.karakter;})[0]||CHARACTERS[0];
-  var src=isMe?(skinImg(c.id)||("assets/"+c.id+"-determined.webp"))
-    :((info.skinAktif&&skinImgById(info.skinAktif,c.id))||("assets/"+c.id+"-determined.webp"));
+  var src=isMe?(skinImg(c.id)||("assets/"+c.id+"-determined.webp"+charAssetVer(c.id)))
+    :((info.skinAktif&&skinImgById(info.skinAktif,c.id))||("assets/"+c.id+"-determined.webp"+charAssetVer(c.id)));
   el.innerHTML='<img src="'+esc(src)+'" alt="'+esc(c.name)+'">'
     +'<div class="nm">'+esc(isMe?t("roomYou"):(info.nama||"Pemain"))+'</div>'
     +'<div class="ch">'+esc(c.name)+(info.level?" • Lv."+info.level:"")+'</div>'
@@ -12637,7 +12638,7 @@ function showInvitePopup(){
   if(!currentInvite)return;
   var inv=currentInvite;
   var charId=CHARACTERS.some(function(c){return c.id===inv.karakter;})?inv.karakter:"arka";
-  var img=skinImgById(inv.skinAktif,charId)||("assets/"+charId+"-determined.webp");
+  var img=skinImgById(inv.skinAktif,charId)||("assets/"+charId+"-determined.webp"+charAssetVer(charId));
   /* Mapel yang ditampilkan = mapel final hasil resolusi (mis.
      undangan PKWU XII ke siswa XI tampil sebagai PKWU XI). */
   var finalSubject=resolveOnlineSubject(
@@ -12750,7 +12751,7 @@ function friendRowHtml(key,info,actionHtml){
   var charId=(presence&&presence.karakter)||info.karakter||"arka";
   if(!CHARACTERS.some(function(c){return c.id===charId;}))charId="arka";
   var skinId=(presence&&presence.skinAktif)||info.skinAktif||"";
-  var img=skinImgById(skinId,charId)||("assets/"+charId+"-determined.webp");
+  var img=skinImgById(skinId,charId)||("assets/"+charId+"-determined.webp"+charAssetVer(charId));
   var level=(presence&&presence.level)||info.level||1;
   var nama=(presence&&presence.nama)||info.nama||"";
   var kelas=(presence&&presence.kelas)||info.kelas||"";
@@ -13085,7 +13086,7 @@ function chatAvatarFor(key){
   var charId=(presence&&presence.karakter)||info.karakter||"arka";
   if(!CHARACTERS.some(function(c){return c.id===charId;}))charId="arka";
   var skinId=(presence&&presence.skinAktif)||info.skinAktif||"";
-  return skinImgById(skinId,charId)||("assets/"+charId+"-determined.webp");
+  return skinImgById(skinId,charId)||("assets/"+charId+"-determined.webp"+charAssetVer(charId));
 }
 function chatTimeLabel(ts){
   if(!ts)return "";
@@ -13733,7 +13734,7 @@ else if(publicSyncReady())fetchPublicProfil().catch(function(){});
     preloadImg("assets/bg-beranda.webp?v=20261214-1",true),
     preloadImg("assets/hero-julientius.webp?v=20261214-1",true),
   ].concat(CHARACTERS.map(function(c){
-    return preloadImg("assets/"+c.id+"-determined.webp",true);
+    return preloadImg("assets/"+c.id+"-determined.webp"+charAssetVer(c.id),true);
   })).concat(CHARACTERS.map(function(c){
     /* Hero Toko: preload default tiap karakter + background panggung,
        prioritas rendah (belakang antrean) supaya buka Toko langsung
