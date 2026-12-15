@@ -2075,6 +2075,10 @@ body.reduce-motion .preview-img-wrap.premium::after{animation:none;opacity:.3}
 .framed-av.frame-anim-dewan-ilmuwan::before{width:190%;height:190%;background:radial-gradient(circle,rgba(74,222,128,.55) 0%,rgba(34,197,94,.34) 42%,rgba(20,184,166,.16) 62%,transparent 74%);animation:frameGlowPulse 3.2s ease-in-out infinite}
 .framed-av.frame-anim-jenius-abadi::before{background:radial-gradient(circle,rgba(170,80,255,.55) 0%,rgba(60,120,255,.3) 45%,transparent 70%)}
 .framed-av.frame-anim-mahaguru-iq::before{background:radial-gradient(circle,rgba(255,210,31,.65) 0%,rgba(255,170,0,.32) 45%,transparent 72%)}
+.framed-av.frame-anim-natal::before{background:radial-gradient(circle,rgba(255,90,90,.5) 0%,rgba(46,204,113,.34) 45%,transparent 72%);animation:frameGlowPulse 2.4s ease-in-out infinite}
+.reward-row.natal-claim{background:linear-gradient(160deg,#0b3d24,#7a1020);color:#fff;border-color:var(--ink)}
+.reward-row.natal-claim .rd{color:#ffe9a8}
+.reward-row.natal-claim .framed-av{--av:52px;margin:16px 22px 16px 26px;flex:none}
 @keyframes frameGlowPulse{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
 @keyframes frameGlowSpin{0%{opacity:.7;transform:translate(-50%,-50%) rotate(0deg) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) rotate(180deg) scale(1.06)}100%{opacity:.7;transform:translate(-50%,-50%) rotate(360deg) scale(1)}}
 @keyframes frameGlowFlicker{0%,100%{opacity:.5}25%{opacity:1}50%{opacity:.65}75%{opacity:.95}}
@@ -4450,7 +4454,7 @@ id:{
   lockedLevel:"Buka di Lv. {level}",regularLabel:"Reguler",premiumLabel:"Premium",
   forChar:"untuk {name}",notEnoughCoin:"Coin tidak cukup!",notEnoughGem:"Berlian tidak cukup!",
   skinBought:"Skin {name} terbeli dan dipakai!",skinEquipped:"Skin {name} dipakai!",
-  revealPremium:"SKIN PREMIUM",revealRegular:"SKIN BARU",revealFrame:"BINGKAI BARU",revealBought:"BERHASIL DIBELI!",revealSelected:"SKIN DIPILIH!",revealTap:"Ketuk untuk lanjut",
+  revealPremium:"SKIN PREMIUM",revealRegular:"SKIN BARU",revealFrame:"BINGKAI BARU",revealBought:"BERHASIL DIBELI!",revealSelected:"SKIN DIPILIH!",revealClaimed:"BERHASIL DIKLAIM!",revealTap:"Ketuk untuk lanjut",
   noOwnedSkin:"Belum punya skin. Beli di Toko!",
   convertTitle:"Tukar Coin & Berlian",
   convertIntro:"Coin → Berlian → S-Points, satu arah, tidak bisa dibalik. 500 Coin = 1 Berlian, 10 Berlian = 1 S-Point.",
@@ -4585,6 +4589,10 @@ id:{
   skinCollection:"Koleksi Skin",skinCount:"{n}/{total} skin",charCount:"{n}/{total} karakter",
   framesTitle:"Bingkai Avatar",framesIntro:"Bingkai membungkus foto profilmu di beranda, teman, chat, peringkat, dan profil yang diintip pemain lain.",
   frameFree:"Gratis untuk semua akun",frameWinFree:"Gratis di 100x menang battle (kamu: {n}x)",
+  frameClaimFree:"Klaim gratis di menu Hadiah",frameClaimGift:"Klaim di Hadiah",
+  frameClaimOnly:"Bingkai ini hanya bisa diklaim gratis di menu Hadiah.",
+  frameClaimed:"Bingkai {name} terklaim dan langsung dipakai!",
+  natalFrameDesc:"Bingkai spesial Natal dengan lampu warna-warni berkedip. Gratis, sekali klaim jadi milikmu selamanya!",
   frameBought:"Bingkai {name} terbeli dan langsung dipakai!",frameEquipped:"Bingkai {name} dipakai!",
   frameUnlockedWin:"Selamat! Bingkai {name} terbuka gratis karena kamu sudah menang 100x battle!",
    framesIntroKoleksi:"Bingkai yang kamu punya. Ketuk Pakai untuk mengganti bingkai foto profilmu.",frameSeeShop:"Lihat di Toko",
@@ -4797,7 +4805,7 @@ en:{
   lockedLevel:"Unlocks at Lv. {level}",regularLabel:"Regular",premiumLabel:"Premium",
   forChar:"for {name}",notEnoughCoin:"Not enough Coins!",notEnoughGem:"Not enough Gems!",
   skinBought:"{name} skin bought and equipped!",skinEquipped:"{name} skin equipped!",
-  revealPremium:"PREMIUM SKIN",revealRegular:"NEW SKIN",revealFrame:"NEW FRAME",revealBought:"PURCHASED!",revealSelected:"SKIN SELECTED!",revealTap:"Tap to continue",
+  revealPremium:"PREMIUM SKIN",revealRegular:"NEW SKIN",revealFrame:"NEW FRAME",revealBought:"PURCHASED!",revealSelected:"SKIN SELECTED!",revealClaimed:"CLAIMED!",revealTap:"Tap to continue",
   noOwnedSkin:"No skins yet. Buy one in the Shop!",
   convertTitle:"Convert Coins & Gems",
   convertIntro:"Coins → Gems → S-Points, one way only. 500 Coins = 1 Gem, 10 Gems = 1 S-Point.",
@@ -4933,6 +4941,10 @@ en:{
   skinCollection:"Skin Collection",skinCount:"{n}/{total} skins",charCount:"{n}/{total} characters",
   framesTitle:"Avatar Frames",framesIntro:"Frames wrap your profile photo on the home screen, friends, chat, leaderboard, and the profile other players peek at.",
   frameFree:"Free for every account",frameWinFree:"Free at 100 battle wins (you: {n})",
+  frameClaimFree:"Free claim in the Rewards menu",frameClaimGift:"Claim in Rewards",
+  frameClaimOnly:"This frame can only be claimed for free in the Rewards menu.",
+  frameClaimed:"{name} frame claimed and equipped!",
+  natalFrameDesc:"Special Christmas frame with blinking colorful lights. Free — claim once, yours forever!",
   frameBought:"{name} frame bought and equipped!",frameEquipped:"{name} frame equipped!",
   frameUnlockedWin:"Congrats! The {name} frame is unlocked for free — 100 battle wins!",
    framesIntroKoleksi:"Frames you own. Tap Equip to change your profile photo frame.",frameSeeShop:"See in Shop",
@@ -5334,7 +5346,11 @@ var FRAMES=[
   {id:"master-olimpiade",color:"#ff8c1a",name:"Master Olimpiade",nameEn:"Olympiad Master",tier:"Master",coin:5000,gem:0,level:7,anim:true},
   {id:"dewan-ilmuwan",color:"#2ee66b",name:"Dewan Ilmuwan",nameEn:"Council of Scientists",tier:"Grandmaster",coin:2500,gem:5,level:10,anim:true},
   {id:"jenius-abadi",color:"#a855f7",name:"Jenius Abadi",nameEn:"Eternal Genius",tier:"Legendary",coin:2500,gem:5,level:10,anim:true},
-  {id:"mahaguru-iq",color:"#ffd21f",name:"Mahaguru IQ",nameEn:"IQ Grandmaster",tier:"Mythic/Supreme",coin:2500,gem:5,level:10,anim:true,winUnlock:100}
+  {id:"mahaguru-iq",color:"#ffd21f",name:"Mahaguru IQ",nameEn:"IQ Grandmaster",tier:"Mythic/Supreme",coin:2500,gem:5,level:10,anim:true,winUnlock:100},
+  /* Bingkai Natal (user 2026-12-15): klaim GRATIS di menu Hadiah,
+     tidak dijual Coin/Berlian. Lampu chase animated WebP loop
+     periodik (transisi tidak terputus). */
+  {id:"natal",color:"#e63946",name:"Bingkai Natal",nameEn:"Christmas Frame",tier:"Spesial Natal",coin:0,gem:0,level:1,anim:true,claimOnly:true}
 ];
 function frameById(id){return FRAMES.filter(function(f){return f.id===id;})[0]||null;}
 function frameName(f){return f?(lang==="en"?f.nameEn:f.name):"";}
@@ -7217,6 +7233,7 @@ function buyFrame(id){
   var f=frameById(id);
   if(!f)return null;
   if(account.ownedFrames.indexOf(id)>=0)return equipFrame(id);
+  if(f.claimOnly)return {error:"frameClaimOnly",vars:{}};
   if(account.level<f.level)return {error:"lockedLevel",vars:{level:f.level}};
   if(account.coins<f.coin)return {error:"notEnoughCoin",vars:{}};
   if(account.gems<f.gem)return {error:"notEnoughGem",vars:{}};
@@ -7227,6 +7244,18 @@ function buyFrame(id){
   if(typeof showFrameReveal==="function")showFrameReveal(f);
   return {key:"frameBought",vars:{name:frameName(f)},reveal:f.id};
 }
+/* Klaim bingkai Natal gratis di menu Hadiah: sekali klaim masuk
+   ownedFrames + langsung dipakai + scene reveal. Sudah punya =
+   equip biasa (tombol tampil Sudah diklaim/Pakai). */
+function claimNatalFrame(){
+  var f=frameById("natal");
+  if(!f)return null;
+  if(account.ownedFrames.indexOf("natal")>=0)return equipFrame("natal");
+  account.ownedFrames.push("natal");account.frameId="natal";
+  saveAccount();renderProfile();
+  if(typeof showFrameReveal==="function")showFrameReveal(f,"claimed");
+  return {key:"frameClaimed",vars:{name:frameName(f)},reveal:f.id};
+}
 function equipFrame(id){
   var f=frameById(id);
   if(!f||account.ownedFrames.indexOf(id)<0)return null;
@@ -7234,6 +7263,7 @@ function equipFrame(id){
   return {key:"frameEquipped",vars:{name:frameName(f)}};
 }
 function framePriceText(f){
+  if(f.claimOnly)return t("frameClaimFree");
   if(!f.coin&&!f.gem)return t("frameFree");
   var parts=[];
   if(f.coin)parts.push(fmtNum(f.coin)+" "+t("coinLabel"));
@@ -7257,6 +7287,8 @@ function framesSectionHtml(mode){
       btn='<button type="button" class="claim-btn claimed" disabled>'+t("equippedBtn")+'</button>';
     else if(owned)
       btn='<button type="button" class="claim-btn" data-act="equip-frame" data-frame="'+f.id+'">'+t("equipBtn")+'</button>';
+    else if(f.claimOnly)
+      btn='<button type="button" class="claim-btn" data-act="open" data-target="rewards">'+t("frameClaimGift")+'</button>';
     else if(mode==="inventory")
       btn='<button type="button" class="claim-btn" data-act="open" data-target="shop" data-scroll="frames">'+t("frameSeeShop")+'</button>';
     else
@@ -7364,7 +7396,7 @@ function closeSkinReveal(){
 function showRevealCommon(neon,mode,durMs,opts){
   var ov=$("skin-reveal");if(!ov)return false;
   ov.style.setProperty("--reveal-neon",revealNeonColor(neon));
-  $("reveal-bought").textContent=t(mode==="selected"?"revealSelected":"revealBought");
+  $("reveal-bought").textContent=t(mode==="selected"?"revealSelected":mode==="claimed"?"revealClaimed":"revealBought");
   $("reveal-hint").textContent=t("revealTap");
   var sparks="";
   for(var i=0;i<26;i++){
@@ -7473,7 +7505,7 @@ function showSkinReveal(sk,mode){
    tengah (animasi elemen Master ke atas jalan, hawa hijau Dewan).
    Tanpa voice karakter — fanfare saja. Overlay hanya menimpa, jadi
    sesudah tutup pemain tetap di sheet Toko bagian Bingkai. */
-function showFrameReveal(f){
+function showFrameReveal(f,mode){
   var ov=$("skin-reveal");if(!ov||!f)return;
   var rv=$("reveal-video");if(rv){rv.classList.add("hidden");rv.classList.remove("playing");try{rv.pause();}catch(e){}}
   $("reveal-char").classList.add("hidden");
@@ -7482,7 +7514,7 @@ function showFrameReveal(f){
   box.classList.remove("hidden");
   $("reveal-tier").textContent=t("revealFrame");
   $("reveal-name").textContent=frameName(f)+" \u2022 "+f.tier;
-  showRevealCommon(f.color);
+  showRevealCommon(f.color,mode);
 }
 function buySkin(id){
   var sk=skinById(id);
@@ -7842,6 +7874,25 @@ function rewardAmount(r){
 function rewardsHtml(){
   var html='<p>'+t("rewardsIntro")+'</p>'+balanceHtml();
   var pending="";
+  /* Kartu klaim Bingkai Natal gratis (user 2026-12-15) selalu di
+     atas: belum klaim = tombol Klaim, sudah = Sudah diklaim
+     (+ Pakai kalau sedang tidak dipakai). */
+  var natalF=frameById("natal");
+  if(natalF){
+    var natalOwned=account.ownedFrames.indexOf("natal")>=0;
+    var natalBtn;
+    if(!natalOwned)
+      natalBtn='<button type="button" class="claim-btn" data-act="claim-frame-natal">'+t("claimBtn")+'</button>';
+    else if(account.frameId==="natal")
+      natalBtn='<button type="button" class="claim-btn claimed" disabled>'+t("claimedBtn")+'</button>';
+    else
+      natalBtn='<button type="button" class="claim-btn" data-act="equip-frame" data-frame="natal">'+t("equipBtn")+'</button>';
+    pending+='<div class="reward-row natal-claim">'
+      +framedAvatarHtml(avatarSrc(),"natal",frameName(natalF))
+      +'<div class="rm"><div class="rn">'+esc(frameName(natalF))+'</div>'
+      +'<div class="rd">'+esc(t("natalFrameDesc"))+'</div></div>'
+      +natalBtn+'</div>';
+  }
   if(!checkinState().claimedToday){
     pending+='<div class="reward-row"><div class="rm"><div class="rn">'
       +t("rewardCheckin",{n:checkinState().nextDay})+'</div><div class="rd">'
@@ -8956,6 +9007,7 @@ function bindSheetActions(){
       else if(act==="claim-level")result=claimLevelReward(btn.getAttribute("data-id"));
       else if(act==="claim-event")result=claimEvent();
       else if(act==="buy-skin")result=buySkin(btn.getAttribute("data-skin"));
+      else if(act==="claim-frame-natal")result=claimNatalFrame();
       else if(act==="buy-frame")result=buyFrame(btn.getAttribute("data-frame"));
       else if(act==="equip-frame")result=equipFrame(btn.getAttribute("data-frame"));
       else if(act==="equip-skin")result=equipSkin(btn.getAttribute("data-skin"));
