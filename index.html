@@ -1983,6 +1983,56 @@ body.reduce-motion .reveal-char,body.reduce-motion .reveal-frame{transform:trans
   .room-found-title{font-size:2rem}
   .room-found-count{font-size:3.6rem}
 }
+/* Room 11 karakter: grid 6 kolom (2 baris) + kartu VS ramping supaya
+   tombol KUNCI + chips mapel + nav selalu kelihatan tanpa scroll. */
+#page-room h2.title{font-size:1.6rem;margin:6px 0 0}
+#page-room .sub{font-size:.98rem;margin-bottom:4px}
+.room-vs{margin-top:4px}
+.room-card{padding:6px 6px 5px}
+.room-card img{height:92px}
+.room-card .nm{font-size:.98rem}
+.room-card .ch{font-size:.86rem}
+.room-card .st{font-size:.9rem}
+.room-count-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px}
+.room-count{font-size:1.6rem;margin-top:0}
+.room-status{text-align:left}
+.room-status{font-size:.98rem;margin-top:2px}
+.room-chars{grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.room-char{padding:5px 1px 3px}
+.room-char img{height:62px}
+.room-char .nm{font-size:.72rem;display:block}
+.btn-room-lock{margin-top:8px;padding:10px 0}
+.room-subjects{margin-top:8px}
+.room-subject-label{margin-bottom:4px;font-size:.95rem}
+.room-subject-chip{padding:5px 9px;font-size:.88rem}
+.room-subject-note{margin-top:4px;font-size:.88rem}
+#page-room .nav{margin-top:auto;padding-top:10px}
+#page-room .room-vs{margin-top:auto;padding-top:6px}
+#page-room:has(#room-subjects.hidden) .room-card img{height:100px}
+#page-room:has(#room-subjects.hidden) .room-char img{height:66px}
+@media(max-height:700px){
+  #page-room h2.title{font-size:1.35rem;margin-top:2px}
+  #page-room .sub{font-size:.9rem;margin-bottom:2px}
+  .room-card img{height:52px}
+  #page-room:has(#room-subjects.hidden) .room-card img{height:68px}
+  #page-room:has(#room-subjects.hidden) .room-char img{height:48px}
+  .room-card .nm{font-size:.9rem}
+  .room-card .ch{font-size:.8rem}
+  .room-card .st{font-size:.84rem}
+  .room-count-row{margin-top:4px}
+  .room-count{font-size:1.3rem}
+  .room-status{font-size:.9rem}
+  .room-chars{gap:5px;margin-top:6px}
+  .room-char img{height:35px}
+  .room-char .nm{font-size:.66rem}
+  .btn-room-lock{padding:7px 0;font-size:1rem;margin-top:6px}
+  .room-subjects{margin-top:6px}
+  .room-subject-chips{gap:4px}
+  .room-subject-chip{padding:3px 6px;font-size:.8rem}
+  .room-subject-note{font-size:.8rem;margin-top:2px}
+  #page-room .nav{padding-top:8px}
+  #page-room .btn-back{padding-top:8px;padding-bottom:8px}
+}
 /* ---------- Layar Visuals (ganti grid Shop) ----------
    Tab karakter + panggung besar (ruang ganti Jepang untuk skin
    biasa/seragam, panggung sakura + efek untuk skin premium) +
@@ -2855,9 +2905,8 @@ body.tema-natal .home .profile{position:relative}
     <div class="room-vs-badge">VS</div>
     <div class="room-card" id="room-opp"></div>
   </div>
-  <div class="room-count"><span id="room-count-num">15</span></div>
-  <p class="room-status" id="room-status"></p>
-  <p class="sub" data-i18n="roomPickHint">Pilih karaktermu, lalu kunci pilihanmu</p>
+  <div class="room-count-row"><div class="room-count"><span id="room-count-num">15</span></div>
+  <p class="room-status" id="room-status"></p></div>
   <div class="room-chars" id="room-chars" role="group" aria-label="Pilih karakter"></div>
   <!-- Kunci pilihan: ketuk karakter saja TIDAK langsung siap lagi —
        battle mulai kalau kedua pemain sudah kunci, atau kalau
