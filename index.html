@@ -2104,7 +2104,7 @@ body.reduce-motion .preview-img-wrap.premium::after{animation:none;opacity:.3}
 .framed-av{overflow:visible}
 .framed-av[class*="frame-anim-"]>img.fa-frame{width:280%;height:auto}
 .framed-av[class*="frame-anim-"]>img.fa-photo{width:63%;height:63%}
-.frame-card .framed-av[class*="frame-anim-"]{--av:64px}
+.frame-card .framed-av[class*="frame-anim-"]{--av:56px}
 .koleksi-pick-btn .framed-av[class*="frame-anim-"]{--av:60px}
 .profile-head .framed-av[class*="frame-anim-"]{--av:80px}
 /* Bingkai animasi desain user (280% lebar avatar) di konteks daftar:
@@ -2218,7 +2218,7 @@ body.reduce-motion .framed-av .fa-smoke,body.reduce-motion .framed-av .fa-spark{
   background:#37c8e8;color:var(--ink);border:2px solid var(--ink);padding:0 7px;margin-top:4px}
 .frame-card .price{font-family:var(--hand);font-size:.92rem;color:var(--yellow);margin:4px 0 7px;line-height:1.25}
 .frame-card .claim-btn{width:100%}
-.frame-toast{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 8px);left:50%;transform:translateX(-50%);
+.frame-toast{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 8px);left:50%;transform:translateX(-50%);width:min(92vw,420px);
   z-index:90;display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--ink);
   box-shadow:4px 4px 0 var(--ink);padding:10px 14px 10px 22px;font-family:var(--hand);font-size:1.05rem;
   max-width:min(92vw,420px);animation:chatToastIn .25s ease}
@@ -4640,7 +4640,7 @@ id:{
   skinCollection:"Koleksi Skin",skinCount:"{n}/{total} skin",charCount:"{n}/{total} karakter",
   framesTitle:"Bingkai Avatar",framesIntro:"Bingkai membungkus foto profilmu di beranda, teman, chat, peringkat, dan profil yang diintip pemain lain.",
   frameFree:"Gratis untuk semua akun",frameWinFree:"Gratis di 100x menang battle (kamu: {n}x)",
-  frameClaimFree:"Klaim gratis di menu Hadiah",frameClaimGift:"Klaim di Hadiah",
+  frameClaimFree:"Klaim gratis di menu Hadiah",frameClaimGift:"Klaim Gratis",
   frameClaimOnly:"Bingkai ini hanya bisa diklaim gratis di menu Hadiah.",
   frameClaimed:"Bingkai {name} terklaim dan langsung dipakai!",
   natalFrameDesc:"Bingkai spesial Natal dengan lampu warna-warni berkedip. Gratis, sekali klaim jadi milikmu selamanya!",
@@ -4992,7 +4992,7 @@ en:{
   skinCollection:"Skin Collection",skinCount:"{n}/{total} skins",charCount:"{n}/{total} characters",
   framesTitle:"Avatar Frames",framesIntro:"Frames wrap your profile photo on the home screen, friends, chat, leaderboard, and the profile other players peek at.",
   frameFree:"Free for every account",frameWinFree:"Free at 100 battle wins (you: {n})",
-  frameClaimFree:"Free claim in the Rewards menu",frameClaimGift:"Claim in Rewards",
+  frameClaimFree:"Free claim in the Rewards menu",frameClaimGift:"Claim Free",
   frameClaimOnly:"This frame can only be claimed for free in the Rewards menu.",
   frameClaimed:"{name} frame claimed and equipped!",
   natalFrameDesc:"Special Christmas frame with blinking colorful lights. Free — claim once, yours forever!",
@@ -5412,7 +5412,7 @@ var FRAME_ELEMS={};
 function frameReduceMotion(){return document.body.classList.contains("reduce-motion")
   ||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);}
 function frameBaseSrc(id){var f=frameById(id);
-  return "assets/frame-"+id+((f&&f.anim&&!frameReduceMotion())?"-base.webp?v="+(id==="natal"?"natal2":"pingpong1"):".webp");}
+  return "assets/frame-"+id+((f&&f.anim&&!frameReduceMotion())?"-base.webp?v="+(id==="natal"?"natal3":"pingpong1"):".webp");}
 function frameLayersHtml(id){
   var els=FRAME_ELEMS[id];if(!els)return "";
   var h=els.map(function(e){
