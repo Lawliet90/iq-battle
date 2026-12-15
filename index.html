@@ -2126,9 +2126,11 @@ body.reduce-motion .preview-img-wrap.premium::after{animation:none;opacity:.3}
 .framed-av.frame-anim-jenius-abadi::before{background:radial-gradient(circle,rgba(170,80,255,.55) 0%,rgba(60,120,255,.3) 45%,transparent 70%)}
 .framed-av.frame-anim-mahaguru-iq::before{background:radial-gradient(circle,rgba(255,210,31,.65) 0%,rgba(255,170,0,.32) 45%,transparent 72%)}
 .framed-av.frame-anim-natal::before{background:radial-gradient(circle,rgba(255,90,90,.5) 0%,rgba(46,204,113,.34) 45%,transparent 72%);animation:frameGlowPulse 2.4s ease-in-out infinite}
-.reward-row.natal-claim{background:linear-gradient(160deg,#0b3d24,#7a1020);color:#fff;border-color:var(--ink)}
-.reward-row.natal-claim .rd{color:#ffe9a8}
-.reward-row.natal-claim .framed-av{--av:52px;margin:16px 22px 16px 26px;flex:none}
+.reward-row.natal-claim{background:linear-gradient(160deg,#0b3d24,#7a1020);color:#fff;border-color:var(--ink);padding:10px 14px}
+.reward-row.natal-claim .framed-av{--av:46px;margin:12px 20px 12px 24px;flex:none}
+.reward-row.natal-claim .rm{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.reward-row.natal-claim .rn{font-size:1.35rem;white-space:nowrap}
+.reward-row.natal-claim .claim-btn{padding:7px 18px;white-space:nowrap}
 @keyframes frameGlowPulse{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
 @keyframes frameGlowSpin{0%{opacity:.7;transform:translate(-50%,-50%) rotate(0deg) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) rotate(180deg) scale(1.06)}100%{opacity:.7;transform:translate(-50%,-50%) rotate(360deg) scale(1)}}
 @keyframes frameGlowFlicker{0%,100%{opacity:.5}25%{opacity:1}50%{opacity:.65}75%{opacity:.95}}
@@ -7939,8 +7941,7 @@ function rewardsHtml(){
     pending+='<div class="reward-row natal-claim">'
       +framedAvatarHtml(avatarSrc(),"natal",frameName(natalF))
       +'<div class="rm"><div class="rn">'+esc(frameName(natalF))+'</div>'
-      +'<div class="rd">'+esc(t("natalFrameDesc"))+'</div></div>'
-      +natalBtn+'</div>';
+      +natalBtn+'</div></div>';
   }
   if(!checkinState().claimedToday){
     pending+='<div class="reward-row"><div class="rm"><div class="rn">'
@@ -9070,7 +9071,17 @@ function bindSheetActions(){
       var keepScroll=pnKeep?pnKeep.scrollTop:0;
       renderProfile();
       openSheet(currentSheet,true);
-      if(pnKeep&&!(result&&result.error))pnKeep.scrollTop=keepScroll;
+      if(pnKeep&&!(result&&result.error)){
+        pnKeep.scrollTop=keepScroll;
+        /* Pesan kuning di paling atas sheet-body tidak boleh kepotong
+           tepi atas panel gara-gara scroll direstorasi (screenshot
+           user 2026-12-15): batasi scroll supaya pesan utuh terlihat. */
+        var msgEl=$("sheet-body").querySelector(".sheet-msg");
+        if(msgEl){
+          var msgR=msgEl.getBoundingClientRect(),pnR=pnKeep.getBoundingClientRect();
+          if(msgR.top<pnR.top+8)pnKeep.scrollTop=Math.max(0,pnKeep.scrollTop-(pnR.top+8-msgR.top));
+        }
+      }
     });
   });
   var acctNameInput=$("acct-name");
