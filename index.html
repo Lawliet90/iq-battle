@@ -53,6 +53,26 @@
 #splash .splash-sub{font-family:"Patrick Hand",cursive;font-size:1.05rem;color:#ffe27a}
 @keyframes splashPop{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){#splash img{animation:none}#splash{transition:none}}
+/* Intro video pembuka: landscape letterbox utuh di portrait, bg gelap komik */
+#intro{position:fixed;inset:0;z-index:210;background:radial-gradient(circle at 50% 42%,#1d3f8f,#070f2b 75%);
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+#intro.show{display:flex}
+#intro .intro-title{font-family:Bangers,cursive;font-size:2.2rem;letter-spacing:.05em;color:#fff;
+  text-shadow:3px 3px 0 #141414;line-height:1}
+#intro video{width:100%;max-height:62dvh;aspect-ratio:16/9;background:#000;object-fit:contain;
+  border-top:4px solid #141414;border-bottom:4px solid #141414;box-shadow:0 10px 0 rgba(0,0,0,.35)}
+#intro .intro-skip{position:absolute;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));
+  font-family:Bangers,cursive;font-size:1.35rem;letter-spacing:.06em;color:#141414;background:#ffd23f;
+  border:3px solid #141414;border-radius:12px;padding:10px 26px;box-shadow:4px 4px 0 #141414;cursor:pointer}
+#intro .intro-skip:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #141414}
+#intro .intro-sound{position:absolute;left:16px;bottom:calc(20px + env(safe-area-inset-bottom));
+  font-family:Bangers,cursive;font-size:1.1rem;letter-spacing:.05em;color:#fff;background:#e63946;
+  border:3px solid #141414;border-radius:12px;padding:9px 18px;box-shadow:4px 4px 0 #141414;cursor:pointer}
+#intro .intro-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:84px;height:84px;border-radius:50%;border:4px solid #141414;background:#ffd23f;color:#141414;
+  font-size:2rem;box-shadow:5px 5px 0 #141414;cursor:pointer;display:none}
+#intro.needtap .intro-play{display:block}
+
 @font-face{font-family:"Bangers";font-style:normal;font-weight:400;font-display:swap;
   src:url(assets/fonts/bangers-latin.woff2?v=20261214-1) format("woff2");
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -2711,6 +2731,73 @@ body.tema-natal .home .profile{position:relative}
 <body>
 <div id="splash" aria-hidden="true"><img src="assets/logo-julientius.webp" alt=""><div class="splash-title">IQ BATTLE</div><div class="splash-sub">Pikir Cepat, Jawab Tepat!</div></div>
 <script>setTimeout(function(){var sp=document.getElementById("splash");if(sp){sp.classList.add("hide");setTimeout(function(){sp.remove();},500);}},1600);</script>
+<div id="intro" role="dialog" aria-label="Intro IQ Battle">
+  <div class="intro-title">IQ BATTLE</div>
+  <video id="intro-video" playsinline webkit-playsinline muted preload="none"></video>
+  <button type="button" class="intro-play" id="intro-play" aria-label="Putar intro">&#9654;</button>
+  <button type="button" class="intro-sound" id="intro-sound">SUARA</button>
+  <button type="button" class="intro-skip" id="intro-skip">SKIP &#9654;&#9654;</button>
+</div>
+<script>
+/* Intro: hanya pertama kali (flag iq-battle-intro-v1). Video baru dimuat
+   saat intro memang diputar (src dipasang di showIntro), jadi pemain lama
+   tidak kena beban 1,86MB. Urutan: splash -> intro -> loading/Klik. */
+(function(){
+  var KEY="iq-battle-intro-v1",seen=false;
+  try{seen=localStorage.getItem(KEY)==="1";}catch(e){}
+  var box=document.getElementById("intro"),vid=document.getElementById("intro-video"),
+      skip=document.getElementById("intro-skip"),snd=document.getElementById("intro-sound"),
+      play=document.getElementById("intro-play"),replay=false,finished=false,watchdog=null;
+  function langEn(){try{return localStorage.getItem("iq-battle-language-v1")==="en";}catch(e){return false;}}
+  function labelSnd(){snd.textContent=(vid.muted?(langEn()?"SOUND ON":"SUARA"):(langEn()?"MUTE":"BISU"));}
+  function finish(){
+    if(finished)return;finished=true;
+    if(watchdog){clearTimeout(watchdog);watchdog=null;}
+    try{vid.pause();}catch(e){}
+    box.classList.remove("show");box.classList.remove("needtap");
+    try{localStorage.setItem(KEY,"1");}catch(e){}
+    window.__iqIntroPending=false;
+    if(replay)return; /* nonton ulang dari Settings: balik ke sheet */
+    /* Alur awal: kalau loading sudah siap, langsung masuk; kalau belum,
+       layar loading yang tampil dan alurnya jalan seperti biasa. */
+    var st=window.__iqLoadState;
+    if(st&&st.ready()&&!st.done())st.enter();
+  }
+  function tryPlay(){
+    var p;
+    try{p=vid.play();}catch(e){p=null;}
+    if(p&&p.catch)p.catch(function(){box.classList.add("needtap");});
+  }
+  window.showIntro=function(isReplay){
+    replay=!!isReplay;finished=false;
+    vid.muted=true;labelSnd();
+    if(!vid.getAttribute("src"))vid.src="assets/intro-iq-battle.mp4";
+    box.classList.add("show");
+    try{vid.currentTime=0;}catch(e){}
+    tryPlay();
+    /* Gagal load / macet sebelum mulai: lewati, jangan blokir game. */
+    if(watchdog)clearTimeout(watchdog);
+    watchdog=setTimeout(function(){
+      if(!finished&&vid.readyState<2&&vid.paused&&!box.classList.contains("needtap"))finish();
+    },12000);
+  };
+  vid.addEventListener("playing",function(){box.classList.remove("needtap");});
+  vid.addEventListener("ended",finish);
+  vid.addEventListener("error",finish);
+  skip.addEventListener("click",finish);
+  play.addEventListener("click",function(){box.classList.remove("needtap");tryPlay();});
+  snd.addEventListener("click",function(){
+    vid.muted=!vid.muted;labelSnd();
+    if(vid.paused)tryPlay();
+  });
+  if(!seen){
+    window.__iqIntroPending=true;
+    /* Sesudah splash Julientius (1,6 dtk) baru intro tampil. */
+    setTimeout(function(){if(window.__iqIntroPending)window.showIntro(false);},1650);
+  }
+})();
+</script>
+
 <main class="wrap">
 
 <!-- 0: Loading screen -->
@@ -4669,7 +4756,7 @@ id:{
   pushPromptTitle:"Aktifkan notifikasi?",
   pushPromptBody:"Biar kamu tahu saat teman mengirim pesan atau mengajak mabar, walau game sedang tidak dibuka.",
   pushLater:"Nanti",
-  howToPlay:"Cara Main",tutSkip:"Lewati",tutNext:"Lanjut",tutBack:"Kembali",tutDone:"Mulai Main!",
+  howToPlay:"Cara Main",watchIntro:"Nonton Intro",tutSkip:"Lewati",tutNext:"Lanjut",tutBack:"Kembali",tutDone:"Mulai Main!",
   tutCount:"Langkah {n} dari {total}",
   tut1t:"Pilih Mode Dulu!",
   tut1b:"Ketuk MAIN, lalu pilih mode. Buat pemula, Lawan Bot tingkat Santai paling pas — botnya pelan dan sering salah, jadi kamu bisa menang sambil belajar.",
@@ -5021,7 +5108,7 @@ en:{
   pushPromptTitle:"Turn on notifications?",
   pushPromptBody:"So you know when a friend sends a message or invites you to play, even when the game is closed.",
   pushLater:"Later",
-  howToPlay:"How to Play",tutSkip:"Skip",tutNext:"Next",tutBack:"Back",tutDone:"Start Playing!",
+  howToPlay:"How to Play",watchIntro:"Watch Intro",tutSkip:"Skip",tutNext:"Next",tutBack:"Back",tutDone:"Start Playing!",
   tutCount:"Step {n} of {total}",
   tut1t:"Pick a Mode First!",
   tut1b:"Tap PLAY, then pick a mode. New players should start with Vs Bot on Relaxed — the bot is slow and often wrong, so you can win while you learn.",
@@ -10052,6 +10139,7 @@ var SHEETS={
     +'<p class="set-btns"><button type="button" class="btn-alt lang-opt" data-lang-set="id" aria-pressed="'+(lang==="id")+'">ID — Bahasa Indonesia</button><button type="button" class="btn-alt lang-opt" data-lang-set="en" aria-pressed="'+(lang==="en")+'">EN — English</button></p>'
     +pushSettingsHtml()
     +'<p><button type="button" class="btn-alt" id="btn-howto" style="width:100%">'+t("howToPlay")+'</button></p>'
+    +'<p><button type="button" class="btn-alt" id="btn-intro" style="width:100%">'+t("watchIntro")+'</button></p>'
     /* Kredit lisensi VOICEVOX (suara Raja) — dipindah dari layar loading
        ke Settings atas permintaan user 2026-12-12; lisensi gratisnya
        mewajibkan kredit ini tetap ditampilkan selama klipnya dipakai. */
@@ -10126,6 +10214,8 @@ function openSheet(key,silent){
     });}
   var hb=$("btn-howto");
   if(hb)hb.addEventListener("click",function(){playSfx("click");openTutorial();});
+  var ib=$("btn-intro");
+  if(ib)ib.addEventListener("click",function(){playSfx("click");if(window.showIntro)window.showIntro(true);});
   var pb=$("btn-push-enable");
   if(pb)pb.addEventListener("click",function(){
     playSfx("click");
@@ -13732,6 +13822,8 @@ else if(publicSyncReady())fetchPublicProfil().catch(function(){});
     $("load-sub").textContent=t("loadingReady");
   }
   $("page-loading").addEventListener("click",enterHome);
+  window.__iqLoadState={ready:function(){return loadReady;},
+    done:function(){return done;},enter:enterHome};
   /* Beranda baru ditampilkan setelah background + hero + avatar + wajah
      karakter selesai di-load & decode (min 2 detik seperti sebelumnya,
      maks 4,2 detik biar tidak menunggu selamanya di jaringan lambat).
@@ -13764,6 +13856,7 @@ else if(publicSyncReady())fetchPublicProfil().catch(function(){});
       var inApp=false;
       try{inApp=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());}catch(e){}
       if(inApp){showEnter();return;}
+      if(window.__iqIntroPending){showEnter();return;}
       if(audioCtx&&audioCtx.state==="running"){
         musicUnlocked=true;enterHome();
       }else showEnter();
