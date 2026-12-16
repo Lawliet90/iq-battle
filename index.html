@@ -59,18 +59,23 @@
 #intro.show{display:flex}
 #intro .intro-title{font-family:Bangers,cursive;font-size:2.2rem;letter-spacing:.05em;color:#fff;
   text-shadow:3px 3px 0 #141414;line-height:1}
-#intro video{width:100%;max-height:62dvh;aspect-ratio:16/9;background:#000;object-fit:contain;
-  border-top:4px solid #141414;border-bottom:4px solid #141414;box-shadow:0 10px 0 rgba(0,0,0,.35)}
+#intro video{width:100%;max-height:62dvh;aspect-ratio:16/9;background:#0b1e4b;object-fit:contain;
+  border-top:4px solid #141414;border-bottom:4px solid #141414;box-shadow:0 10px 0 rgba(0,0,0,.35);
+  opacity:0;transition:opacity .25s}
+/* Ikon play overlay WebView Android muncul selama video loading —
+   video disembunyikan sampai event playing (pola scene skin), yang
+   tampil background navy + judul + SKIP. */
+#intro.playing video{opacity:1}
+#intro video::-webkit-media-controls,#intro video::-webkit-media-controls-panel,
+#intro video::-webkit-media-controls-play-button,
+#intro video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
 #intro .intro-skip{position:absolute;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));
   font-family:Bangers,cursive;font-size:1.35rem;letter-spacing:.06em;color:#141414;background:#ffd23f;
   border:3px solid #141414;border-radius:12px;padding:10px 26px;box-shadow:4px 4px 0 #141414;cursor:pointer}
 #intro .intro-skip:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #141414}
-#intro .intro-sound{position:absolute;left:16px;bottom:calc(20px + env(safe-area-inset-bottom));
-  font-family:Bangers,cursive;font-size:1.1rem;letter-spacing:.05em;color:#fff;background:#e63946;
-  border:3px solid #141414;border-radius:12px;padding:9px 18px;box-shadow:4px 4px 0 #141414;cursor:pointer}
 #intro .intro-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:84px;height:84px;border-radius:50%;border:4px solid #141414;background:#ffd23f;color:#141414;
-  font-size:2rem;box-shadow:5px 5px 0 #141414;cursor:pointer;display:none}
+  font-family:Bangers,cursive;font-size:1.35rem;letter-spacing:.06em;color:#fff;text-align:center;
+  text-shadow:3px 3px 0 #141414;display:none;pointer-events:none;width:92%}
 #intro.needtap .intro-play{display:block}
 
 @font-face{font-family:"Bangers";font-style:normal;font-weight:400;font-display:swap;
@@ -2734,8 +2739,7 @@ body.tema-natal .home .profile{position:relative}
 <div id="intro" role="dialog" aria-label="Intro IQ Battle">
   <div class="intro-title">IQ BATTLE</div>
   <video id="intro-video" playsinline webkit-playsinline muted preload="none"></video>
-  <button type="button" class="intro-play" id="intro-play" aria-label="Putar intro">&#9654;</button>
-  <button type="button" class="intro-sound" id="intro-sound">SUARA</button>
+  <div class="intro-play" id="intro-play">KETUK DI MANA SAJA UNTUK MULAI</div>
   <button type="button" class="intro-skip" id="intro-skip">SKIP &#9654;&#9654;</button>
 </div>
 <script>
@@ -2746,10 +2750,9 @@ body.tema-natal .home .profile{position:relative}
   var KEY="iq-battle-intro-v1",seen=false;
   try{seen=localStorage.getItem(KEY)==="1";}catch(e){}
   var box=document.getElementById("intro"),vid=document.getElementById("intro-video"),
-      skip=document.getElementById("intro-skip"),snd=document.getElementById("intro-sound"),
+      skip=document.getElementById("intro-skip"),
       play=document.getElementById("intro-play"),replay=false,finished=false,watchdog=null;
   function langEn(){try{return localStorage.getItem("iq-battle-language-v1")==="en";}catch(e){return false;}}
-  function labelSnd(){snd.textContent=(vid.muted?(langEn()?"SOUND ON":"SUARA"):(langEn()?"MUTE":"BISU"));}
   function finish(){
     if(finished)return;finished=true;
     if(watchdog){clearTimeout(watchdog);watchdog=null;}
@@ -2757,7 +2760,18 @@ body.tema-natal .home .profile{position:relative}
     box.classList.remove("show");box.classList.remove("needtap");
     try{localStorage.setItem(KEY,"1");}catch(e){}
     window.__iqIntroPending=false;
-    if(replay)return; /* nonton ulang dari Settings: balik ke sheet */
+    window.__iqIntroActive=false;
+    box.classList.remove("playing");
+    if(replay){ /* nonton ulang dari Settings: musik menu balik */
+      try{
+        if(typeof refreshMusicVolume==="function")refreshMusicVolume(.45);
+        if(typeof setMusic==="function"&&typeof musicUnlocked!=="undefined"
+           &&musicUnlocked&&typeof musicDesired!=="undefined"&&musicDesired
+           &&typeof musicNodes!=="undefined"&&!musicNodes[musicDesired])
+          setMusic(musicDesired);
+      }catch(e){}
+      return;
+    }
     /* Alur awal: kalau loading sudah siap, langsung masuk; kalau belum,
        layar loading yang tampil dan alurnya jalan seperti biasa. */
     var st=window.__iqLoadState;
@@ -2770,7 +2784,16 @@ body.tema-natal .home .profile{position:relative}
   }
   window.showIntro=function(isReplay){
     replay=!!isReplay;finished=false;
-    vid.muted=true;labelSnd();
+    /* Selama intro tampil musik menu diam total (termasuk replay:
+       BGM yang lagi bunyi di-ramp ke 0); klik di intro tidak boleh
+       unlock BGM. Suara video langsung nyala (tanpa tombol suara);
+       kalau autoplay bersuara diblokir, tryPlay menampilkan overlay
+       KETUK UNTUK MULAI. */
+    window.__iqIntroActive=true;
+    box.classList.remove("playing");
+    try{if(typeof refreshMusicVolume==="function")refreshMusicVolume(.08);}catch(e){}
+    vid.muted=false;
+    play.textContent=langEn()?"TAP ANYWHERE TO START":"KETUK DI MANA SAJA UNTUK MULAI";
     if(!vid.getAttribute("src"))vid.src="assets/intro-iq-battle.mp4";
     box.classList.add("show");
     try{vid.currentTime=0;}catch(e){}
@@ -2781,19 +2804,33 @@ body.tema-natal .home .profile{position:relative}
       if(!finished&&vid.readyState<2&&vid.paused&&!box.classList.contains("needtap"))finish();
     },12000);
   };
-  vid.addEventListener("playing",function(){box.classList.remove("needtap");});
+  vid.addEventListener("playing",function(){box.classList.remove("needtap");box.classList.add("playing");});
   vid.addEventListener("ended",finish);
   vid.addEventListener("error",finish);
   skip.addEventListener("click",finish);
-  play.addEventListener("click",function(){box.classList.remove("needtap");tryPlay();});
-  snd.addEventListener("click",function(){
-    vid.muted=!vid.muted;labelSnd();
-    if(vid.paused)tryPlay();
+  box.addEventListener("click",function(ev){
+    if(ev.target===skip)return;
+    if(box.classList.contains("needtap")){
+      box.classList.remove("needtap");vid.muted=false;tryPlay();
+    }
   });
   if(!seen){
     window.__iqIntroPending=true;
-    /* Sesudah splash Julientius (1,6 dtk) baru intro tampil. */
-    setTimeout(function(){if(window.__iqIntroPending)window.showIntro(false);},1650);
+    window.__iqIntroActive=true;
+    /* Urutan: splash -> Klik Untuk Memulai -> intro BERSUARA.
+       Ketukan Klik/splash adalah gestur pembuka audio yang sah,
+       jadi intro langsung muter bersuara tanpa tombol suara.
+       Sesudah splash, tombol Klik ditampilkan di layar loading
+       (loading aset tetap jalan di belakang intro). */
+    var sp=document.getElementById("splash");
+    if(sp)sp.addEventListener("click",function(){
+      if(window.__iqIntroPending)window.showIntro(false);
+    });
+    setTimeout(function(){
+      if(!window.__iqIntroPending)return;
+      var pg=document.getElementById("page-loading");
+      if(pg)pg.classList.add("ready");
+    },1650);
   }
 })();
 </script>
@@ -9629,6 +9666,9 @@ var musicDesired="home",musicUnlocked=false;
 var musicBuffers={},musicLoading={},musicNodes={};
 var duckCount=0,duckReleaseTimer=null,resultDuckTimer=null;
 function musicTargetVol(name){
+  /* Selama intro tampil BGM diam total — suara intro tidak ketutup
+     musik menu/Natal. */
+  if(window.__iqIntroActive)return 0;
   /* Selama scene reveal BGM turun ke 12% (lebih keras dari duck
      voice 25%) supaya suara scene tidak ketutupan musik menu. */
   var f=(typeof revealDuck!=="undefined"&&revealDuck)?0.12
@@ -9713,9 +9753,11 @@ function fadeOutMusicNode(name){
 function setMusic(name){
   musicDesired=name;
   if(!name){Object.keys(musicNodes).forEach(fadeOutMusicNode);return;}
+  if(window.__iqIntroActive)return; /* intro tampil: BGM ditahan */
   if(!soundOn||!musicUnlocked)return;
   loadMusic(name).then(function(buffer){
-    if(!buffer||!soundOn||!musicUnlocked||musicDesired!==name)return;
+    if(!buffer||!soundOn||!musicUnlocked||musicDesired!==name
+       ||window.__iqIntroActive)return;
     try{
       ensureCtx();
       Object.keys(musicNodes).forEach(function(other){
@@ -9743,7 +9785,7 @@ function unlockAudio(){
   var first=!musicUnlocked;
   musicUnlocked=true;
   try{ensureCtx();}catch(e){}
-  if(first&&soundOn&&musicDesired)setMusic(musicDesired);
+  if(first&&soundOn&&musicDesired&&!window.__iqIntroActive)setMusic(musicDesired);
 }
 document.addEventListener("pointerdown",unlockAudio,{passive:true});
 document.addEventListener("keydown",unlockAudio);
@@ -13821,7 +13863,10 @@ else if(publicSyncReady())fetchPublicProfil().catch(function(){});
     $("page-loading").classList.add("ready");
     $("load-sub").textContent=t("loadingReady");
   }
-  $("page-loading").addEventListener("click",enterHome);
+  $("page-loading").addEventListener("click",function(){
+    if(window.__iqIntroPending&&window.showIntro){window.showIntro(false);return;}
+    enterHome();
+  });
   window.__iqLoadState={ready:function(){return loadReady;},
     done:function(){return done;},enter:enterHome};
   /* Beranda baru ditampilkan setelah background + hero + avatar + wajah
