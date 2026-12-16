@@ -2053,6 +2053,9 @@ body.reduce-motion .reveal-char,body.reduce-motion .reveal-frame{transform:trans
 #page-toko .visual-stage::before{content:"";position:absolute;inset:12px 16px;background:url("assets/bg-ruang-ganti.webp") center bottom/cover no-repeat #dfe9ee;border:3px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink)}
 #page-toko .visual-stage.premium::before{background-image:url("assets/bg-panggung-premium.webp")}
 #page-toko .visual-stage.premium-baru::before{background-image:url("assets/bg-panggung-premium-baru.webp")}
+/* Skin uniform (Anya Sailor + Kenzo Uniform): background kelas sekolah
+   (user 2026-12-16), menang atas premium-baru; holo/fx tetap. */
+#page-toko .visual-stage.kelas::before{background-image:url("assets/bg-panggung-kelas.webp");background-position:center}
 #page-toko .visual-floor-shadow{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);width:180px;height:24px;background:radial-gradient(ellipse at center,rgba(0,0,0,.38),rgba(0,0,0,0) 70%);z-index:1;pointer-events:none}
 #page-toko .visual-fx-back,#page-toko .visual-fx-front{position:absolute;inset:12px 16px;border-radius:16px;overflow:hidden;display:none;pointer-events:none}
 #page-toko .visual-stage.premium .visual-fx-back,#page-toko .visual-stage.premium .visual-fx-front,#page-toko .visual-stage.premium-baru .visual-fx-back,#page-toko .visual-stage.premium-baru .visual-fx-front{display:block}
@@ -8311,6 +8314,7 @@ function renderVisual(){
      baru) = background kota senja; keduanya + efek premium. */
   stage.classList.toggle("premium-baru",!!(sk.premium&&sk.coin));
   stage.classList.toggle("premium",!!(sk.premium&&!sk.coin));
+  stage.classList.toggle("kelas",sk.id==="anya-sailor"||sk.id==="kenzo-uniform");
   stage.style.setProperty("--accent",sk.color||"#ffd21f");
   var hero=$("visual-hero");
   hero.src=fullBodyTSrc(c.id,sk.id);
@@ -13742,7 +13746,7 @@ else if(publicSyncReady())fetchPublicProfil().catch(function(){});
        prioritas rendah (belakang antrean) supaya buka Toko langsung
        tampil tanpa fetch/decode dadakan. */
     return preloadImg(fullBodyTSrc(c.id,""),false);
-  })).concat([preloadImg("assets/bg-ruang-ganti.webp",false),preloadImg("assets/bg-panggung-premium.webp",false),preloadImg("assets/bg-panggung-premium-baru.webp",false)]));
+  })).concat([preloadImg("assets/bg-ruang-ganti.webp",false),preloadImg("assets/bg-panggung-premium.webp",false),preloadImg("assets/bg-panggung-premium-baru.webp",false),preloadImg("assets/bg-panggung-kelas.webp",false)]));
   queueAllImages();
   var minWait=new Promise(function(r){setTimeout(r,3000);});
   var capWait=new Promise(function(r){setTimeout(r,4200);});
