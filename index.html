@@ -2743,11 +2743,13 @@ body.tema-natal .home .profile{position:relative}
   <button type="button" class="intro-skip" id="intro-skip">SKIP &#9654;&#9654;</button>
 </div>
 <script>
-/* Intro: hanya pertama kali (flag iq-battle-intro-v1). Video baru dimuat
-   saat intro memang diputar (src dipasang di showIntro), jadi pemain lama
-   tidak kena beban 1,86MB. Urutan: splash -> intro -> loading/Klik. */
+/* Intro rangkaian: squad 6 karakter -> duel Raja vs Kenzo, satu intro,
+   hanya sekali (flag iq-battle-intro-rangkaian-v1; yang sudah lihat squad
+   versi lama kena rangkaian lengkap sekali supaya dapat duelnya). Video
+   baru dimuat saat intro memang diputar. SKIP melewati rangkaian.
+   Urutan: splash -> Klik Untuk Memulai -> intro bersuara -> loading/menu. */
 (function(){
-  var KEY="iq-battle-intro-v1",seen=false;
+  var KEY="iq-battle-intro-rangkaian-v1",seen=false,LIST=["assets/intro-iq-battle.mp4","assets/intro-duel-raja-kenzo.mp4"],idx=0;
   try{seen=localStorage.getItem(KEY)==="1";}catch(e){}
   var box=document.getElementById("intro"),vid=document.getElementById("intro-video"),
       skip=document.getElementById("intro-skip"),
@@ -2758,7 +2760,7 @@ body.tema-natal .home .profile{position:relative}
     if(watchdog){clearTimeout(watchdog);watchdog=null;}
     try{vid.pause();}catch(e){}
     box.classList.remove("show");box.classList.remove("needtap");
-    try{localStorage.setItem(KEY,"1");}catch(e){}
+    try{localStorage.setItem(KEY,"1");localStorage.setItem("iq-battle-intro-v1","1");}catch(e){}
     window.__iqIntroPending=false;
     window.__iqIntroActive=false;
     box.classList.remove("playing");
@@ -2777,13 +2779,30 @@ body.tema-natal .home .profile{position:relative}
     var st=window.__iqLoadState;
     if(st&&st.ready()&&!st.done())st.enter();
   }
+  function armWatchdog(){
+    if(watchdog)clearTimeout(watchdog);
+    watchdog=setTimeout(function(){
+      if(!finished&&vid.readyState<2&&vid.paused&&!box.classList.contains("needtap"))next();
+    },12000);
+  }
+  function next(){
+    if(finished)return;
+    if(idx<LIST.length-1){idx++;playIdx();return;}
+    finish();
+  }
+  function playIdx(){
+    vid.muted=false;
+    vid.src=LIST[idx];
+    try{vid.currentTime=0;}catch(e){}
+    tryPlay();armWatchdog();
+  }
   function tryPlay(){
     var p;
     try{p=vid.play();}catch(e){p=null;}
     if(p&&p.catch)p.catch(function(){box.classList.add("needtap");});
   }
   window.showIntro=function(isReplay){
-    replay=!!isReplay;finished=false;
+    replay=!!isReplay;finished=false;idx=0;
     /* Selama intro tampil musik menu diam total (termasuk replay:
        BGM yang lagi bunyi di-ramp ke 0); klik di intro tidak boleh
        unlock BGM. Suara video langsung nyala (tanpa tombol suara);
@@ -2794,19 +2813,17 @@ body.tema-natal .home .profile{position:relative}
     try{if(typeof refreshMusicVolume==="function")refreshMusicVolume(.08);}catch(e){}
     vid.muted=false;
     play.textContent=langEn()?"TAP ANYWHERE TO START":"KETUK DI MANA SAJA UNTUK MULAI";
-    if(!vid.getAttribute("src"))vid.src="assets/intro-iq-battle.mp4";
     box.classList.add("show");
-    try{vid.currentTime=0;}catch(e){}
-    tryPlay();
-    /* Gagal load / macet sebelum mulai: lewati, jangan blokir game. */
-    if(watchdog)clearTimeout(watchdog);
-    watchdog=setTimeout(function(){
-      if(!finished&&vid.readyState<2&&vid.paused&&!box.classList.contains("needtap"))finish();
-    },12000);
+    playIdx();
+    /* Gagal load / macet sebelum mulai: lanjut video berikutnya /
+       lewati, jangan blokir game (armWatchdog di playIdx). */
   };
-  vid.addEventListener("playing",function(){box.classList.remove("needtap");box.classList.add("playing");});
-  vid.addEventListener("ended",finish);
-  vid.addEventListener("error",finish);
+  vid.addEventListener("playing",function(){box.classList.remove("needtap");box.classList.add("playing");
+    if(idx===0&&!window.__iqDuelPre){window.__iqDuelPre=1;
+      var pv=document.createElement("video");pv.preload="auto";pv.muted=true;
+      pv.src=LIST[1];}});
+  vid.addEventListener("ended",next);
+  vid.addEventListener("error",next);
   skip.addEventListener("click",finish);
   box.addEventListener("click",function(ev){
     if(ev.target===skip)return;
