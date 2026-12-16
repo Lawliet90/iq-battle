@@ -2743,29 +2743,36 @@ body.tema-natal .home .profile{position:relative}
   <button type="button" class="intro-skip" id="intro-skip">SKIP &#9654;&#9654;</button>
 </div>
 <script>
-/* Intro rangkaian: squad 6 karakter -> duel Raja vs Kenzo, satu intro,
-   hanya sekali (flag iq-battle-intro-rangkaian-v1; yang sudah lihat squad
-   versi lama kena rangkaian lengkap sekali supaya dapat duelnya). Video
-   baru dimuat saat intro memang diputar. SKIP melewati rangkaian.
-   Urutan: splash -> Klik Untuk Memulai -> intro bersuara -> loading/menu. */
+/* Intro SATU file rangkaian squad 6 karakter -> duel Raja vs Kenzo
+   (digabung ffmpeg, satu elemen video satu play dari gestur Klik).
+   Sekali saja, flag iq-battle-intro-rangkaian-v2. Video di-preload
+   sejak splash tampil supaya pas Klik langsung jalan. MEMUAT hanya
+   kalau buffering >2 dtk; 6 dtk tidak playing -> lewati masuk game,
+   tidak pernah macet. SKIP selalu jalan. */
 (function(){
-  var KEY="iq-battle-intro-rangkaian-v1",seen=false,LIST=["assets/intro-iq-battle.mp4","assets/intro-duel-raja-kenzo.mp4"],idx=0;
+  var KEY="iq-battle-intro-rangkaian-v2",SRC="assets/intro-rangkaian.mp4",seen=false;
   try{seen=localStorage.getItem(KEY)==="1";}catch(e){}
   var box=document.getElementById("intro"),vid=document.getElementById("intro-video"),
       skip=document.getElementById("intro-skip"),
-      play=document.getElementById("intro-play"),replay=false,finished=false,watchdog=null,
-      unmuteTried=false,playAt=0,lastT=-1,lastMove=0; /* intro-duel-stuck */
+      play=document.getElementById("intro-play"),
+      replay=false,finished=false,everPlaying=false,
+      loadTimer=null,watchdog=null,stallTimer=null,lastT=-1,unmuteTried=false;
   function langEn(){try{return localStorage.getItem("iq-battle-language-v1")==="en";}catch(e){return false;}}
+  function clearTimers(){
+    [loadTimer,watchdog,stallTimer].forEach(function(t){if(t)clearTimeout(t);});
+    loadTimer=watchdog=stallTimer=null;
+  }
   function finish(){
-    if(finished)return;finished=true;
-    if(watchdog){clearTimeout(watchdog);watchdog=null;}
+    if(finished)return;finished=true;clearTimers();
     try{vid.pause();}catch(e){}
-    box.classList.remove("show");box.classList.remove("needtap");box.classList.remove("loading");
-    try{localStorage.setItem(KEY,"1");localStorage.setItem("iq-battle-intro-v1","1");}catch(e){}
+    box.classList.remove("show");box.classList.remove("needtap");
+    box.classList.remove("loading");box.classList.remove("playing");
+    try{localStorage.setItem(KEY,"1");
+        localStorage.setItem("iq-battle-intro-rangkaian-v1","1");
+        localStorage.setItem("iq-battle-intro-v1","1");}catch(e){}
     window.__iqIntroPending=false;
     window.__iqIntroActive=false;
-    box.classList.remove("playing");
-    if(replay){ /* nonton ulang dari Settings: musik menu balik */
+    if(replay){
       try{
         if(typeof refreshMusicVolume==="function")refreshMusicVolume(.45);
         if(typeof setMusic==="function"&&typeof musicUnlocked!=="undefined"
@@ -2775,40 +2782,8 @@ body.tema-natal .home .profile{position:relative}
       }catch(e){}
       return;
     }
-    /* Alur awal: kalau loading sudah siap, langsung masuk; kalau belum,
-       layar loading yang tampil dan alurnya jalan seperti biasa. */
     var st=window.__iqLoadState;
     if(st&&st.ready()&&!st.done())st.enter();
-  }
-  function armWatchdog(){
-    if(watchdog)clearTimeout(watchdog);
-    watchdog=setTimeout(function(){
-      if(finished)return;
-      var now=Date.now();
-      if(vid.paused){
-        if(box.classList.contains("needtap"))return; /* nunggu ketuk user */
-        if(vid.readyState<2){
-          if(now-playAt>12000){next();return;} /* load macet: lewati */
-        }else{tryPlay();} /* data siap tapi paused: play kepotong, coba lagi */
-      }else if(vid.currentTime!==lastT){lastT=vid.currentTime;lastMove=now;}
-      else if(now-lastMove>9000&&!vid.ended){next();return;} /* muter tapi beku */
-      armWatchdog();
-    },4000);
-  }
-  function next(){
-    if(finished)return;
-    if(idx<LIST.length-1){idx++;playIdx();return;}
-    finish();
-  }
-  function playIdx(){
-    unmuteTried=false;playAt=Date.now();lastT=-1;lastMove=playAt;
-    box.classList.remove("playing");box.classList.remove("needtap");
-    play.textContent=langEn()?"LOADING\u2026":"MEMUAT\u2026";
-    box.classList.add("loading");
-    vid.muted=false;
-    vid.src=LIST[idx];
-    try{vid.currentTime=0;}catch(e){}
-    tryPlay();armWatchdog();
   }
   function needTap(soundOnly){
     box.classList.remove("loading");
@@ -2818,46 +2793,58 @@ body.tema-natal .home .profile{position:relative}
     box.classList.add("needtap");
   }
   function tryPlay(){
-    var p;
-    try{p=vid.play();}catch(e){p=null;}
+    var p;try{p=vid.play();}catch(e){p=null;}
     if(p&&p.catch)p.catch(function(){
-      /* Play bersuara ditolak — di transisi squad->duel gestur Klik
-         sudah kedaluwarsa di WebView Android. Autoplay muted selalu
-         diizinkan: muter muted dulu, unmute sesudah event playing. */
-      if(finished)return;
-      vid.muted=true;
+      if(finished||everPlaying)return;
+      vid.muted=true; /* autoplay muted selalu diizinkan, unmute saat playing */
       var p2;try{p2=vid.play();}catch(e){p2=null;}
       if(p2&&p2.catch)p2.catch(function(){needTap(false);});
     });
   }
+  function armStall(){
+    if(stallTimer)clearTimeout(stallTimer);
+    stallTimer=setTimeout(function(){
+      if(finished||vid.ended)return;
+      if(!vid.paused&&vid.currentTime!==lastT){lastT=vid.currentTime;armStall();}
+      else if(everPlaying)finish(); /* muter tapi beku: masuk game */
+    },9000);
+  }
   window.showIntro=function(isReplay){
-    replay=!!isReplay;finished=false;idx=0;
-    /* Selama intro tampil musik menu diam total (termasuk replay:
-       BGM yang lagi bunyi di-ramp ke 0); klik di intro tidak boleh
-       unlock BGM. Suara video langsung nyala (tanpa tombol suara);
-       kalau autoplay bersuara diblokir, tryPlay menampilkan overlay
-       KETUK UNTUK MULAI. */
+    replay=!!isReplay;finished=false;everPlaying=false;unmuteTried=false;lastT=-1;
     window.__iqIntroActive=true;
-    box.classList.remove("playing");
+    box.classList.remove("playing");box.classList.remove("needtap");
+    box.classList.remove("loading");
     try{if(typeof refreshMusicVolume==="function")refreshMusicVolume(.08);}catch(e){}
+    if(!vid.getAttribute("src")){vid.preload="auto";vid.src=SRC;}
+    try{if(vid.ended||vid.currentTime>0.5)vid.currentTime=0;}catch(e){}
     vid.muted=false;
     box.classList.add("show");
-    playIdx();
-    /* Gagal load / macet sebelum mulai: lanjut video berikutnya /
-       lewati, jangan blokir game (armWatchdog di playIdx). */
+    /* MEMUAT hanya kalau 2 dtk belum playing (buffering beneran) */
+    loadTimer=setTimeout(function(){
+      if(finished||everPlaying||box.classList.contains("needtap"))return;
+      play.textContent=langEn()?"LOADING\u2026":"MEMUAT\u2026";
+      box.classList.add("loading");
+    },2000);
+    /* Watchdog keras: 6 dtk tidak playing -> lewati, jangan macet */
+    watchdog=setTimeout(function(){if(!finished&&!everPlaying)finish();},6000);
+    tryPlay();
   };
-  vid.addEventListener("playing",function(){box.classList.remove("needtap");box.classList.remove("loading");box.classList.add("playing");
+  vid.addEventListener("playing",function(){
+    everPlaying=true;
+    box.classList.remove("needtap");box.classList.remove("loading");
+    box.classList.add("playing");
+    if(loadTimer){clearTimeout(loadTimer);loadTimer=null;}
+    if(watchdog){clearTimeout(watchdog);watchdog=null;}
+    armStall();
     if(vid.muted&&!unmuteTried){unmuteTried=true;
       setTimeout(function(){if(finished||vid.paused)return;vid.muted=false;
-        setTimeout(function(){ /* WebView yang pause saat unmute: balik muted + hint suara */
+        setTimeout(function(){
           if(!finished&&vid.paused&&!vid.ended){vid.muted=true;tryPlay();needTap(true);}
         },400);
       },80);}
-    if(idx===0&&!window.__iqDuelPre){window.__iqDuelPre=1;
-      var pv=document.createElement("video");pv.preload="auto";pv.muted=true;
-      pv.src=LIST[1];}});
-  vid.addEventListener("ended",next);
-  vid.addEventListener("error",next);
+  });
+  vid.addEventListener("ended",finish);
+  vid.addEventListener("error",function(){if(!everPlaying)finish();});
   skip.addEventListener("click",finish);
   box.addEventListener("click",function(ev){
     if(ev.target===skip)return;
@@ -2869,11 +2856,8 @@ body.tema-natal .home .profile{position:relative}
   if(!seen){
     window.__iqIntroPending=true;
     window.__iqIntroActive=true;
-    /* Urutan: splash -> Klik Untuk Memulai -> intro BERSUARA.
-       Ketukan Klik/splash adalah gestur pembuka audio yang sah,
-       jadi intro langsung muter bersuara tanpa tombol suara.
-       Sesudah splash, tombol Klik ditampilkan di layar loading
-       (loading aset tetap jalan di belakang intro). */
+    /* Preload sejak splash: pas Klik video sudah siap jalan */
+    vid.preload="auto";vid.src=SRC;try{vid.load();}catch(e){}
     var sp=document.getElementById("splash");
     if(sp)sp.addEventListener("click",function(){
       if(window.__iqIntroPending)window.showIntro(false);
