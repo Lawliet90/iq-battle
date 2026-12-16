@@ -7625,7 +7625,7 @@ function showRevealCommon(neon,mode,durMs,opts){
   ov.onkeydown=function(ev){if(ev.key==="Escape"||ev.key==="Enter")closeSkinReveal();};
   return true;
 }
-var REVEAL_VIDEO={"anya-pastel":"assets/reveal-anya.mp4","kenzo-gamer":"assets/reveal-kenzo.mp4","gani-varsity":"assets/reveal-gani.mp4","rian-sporty":"assets/reveal-rian.mp4","raja-naga":"assets/reveal-raja.mp4","nisa-sakura":"assets/reveal-nisa.mp4","anya-casual":"assets/reveal-anya-casual.mp4","gani-casual":"assets/reveal-gani-casual.mp4","kenzo-casual":"assets/reveal-kenzo-casual.mp4","nisa-casual":"assets/reveal-nisa-casual.mp4","dera-bintang":"assets/reveal-dera-bintang.mp4"};
+var REVEAL_VIDEO={"anya-pastel":"assets/reveal-anya.mp4","kenzo-gamer":"assets/reveal-kenzo.mp4","gani-varsity":"assets/reveal-gani.mp4","rian-sporty":"assets/reveal-rian.mp4","raja-naga":"assets/reveal-raja.mp4","nisa-sakura":"assets/reveal-nisa.mp4","anya-casual":"assets/reveal-anya-casual.mp4","gani-casual":"assets/reveal-gani-casual.mp4","kenzo-casual":"assets/reveal-kenzo-casual.mp4","nisa-casual":"assets/reveal-nisa-casual.mp4","dera-bintang":"assets/reveal-dera-bintang.mp4","anya-sailor":"assets/reveal-anya-sailor.mp4","kenzo-uniform":"assets/reveal-kenzo-uniform.mp4"};
 function showSkinReveal(sk,mode){
   var ov=$("skin-reveal");if(!ov||!sk)return;
   var c=CHARACTERS.filter(function(x){return x.id===sk.charId;})[0];
@@ -7660,7 +7660,7 @@ function showSkinReveal(sk,mode){
     vid.volume=1;
     var voiceScheduled=false;
     vid.onplaying=function(){
-      if(sk.id!=="anya-pastel"&&sk.id!=="dera-bintang"&&sk.id.indexOf("-casual")<0&&!voiceScheduled){
+      if(sk.id!=="anya-pastel"&&sk.id!=="dera-bintang"&&sk.id!=="anya-sailor"&&sk.id!=="kenzo-uniform"&&sk.id.indexOf("-casual")<0&&!voiceScheduled){
         voiceScheduled=true;
         revealVoiceTimer=setTimeout(function(){
           revealVoiceTimer=null;
