@@ -76,7 +76,7 @@
 #intro .intro-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   font-family:Bangers,cursive;font-size:1.35rem;letter-spacing:.06em;color:#fff;text-align:center;
   text-shadow:3px 3px 0 #141414;display:none;pointer-events:none;width:92%}
-#intro.needtap .intro-play{display:block}
+#intro.needtap .intro-play,#intro.loading .intro-play{display:block}
 
 @font-face{font-family:"Bangers";font-style:normal;font-weight:400;font-display:swap;
   src:url(assets/fonts/bangers-latin.woff2?v=20261214-1) format("woff2");
@@ -2753,13 +2753,14 @@ body.tema-natal .home .profile{position:relative}
   try{seen=localStorage.getItem(KEY)==="1";}catch(e){}
   var box=document.getElementById("intro"),vid=document.getElementById("intro-video"),
       skip=document.getElementById("intro-skip"),
-      play=document.getElementById("intro-play"),replay=false,finished=false,watchdog=null;
+      play=document.getElementById("intro-play"),replay=false,finished=false,watchdog=null,
+      unmuteTried=false,playAt=0,lastT=-1,lastMove=0; /* intro-duel-stuck */
   function langEn(){try{return localStorage.getItem("iq-battle-language-v1")==="en";}catch(e){return false;}}
   function finish(){
     if(finished)return;finished=true;
     if(watchdog){clearTimeout(watchdog);watchdog=null;}
     try{vid.pause();}catch(e){}
-    box.classList.remove("show");box.classList.remove("needtap");
+    box.classList.remove("show");box.classList.remove("needtap");box.classList.remove("loading");
     try{localStorage.setItem(KEY,"1");localStorage.setItem("iq-battle-intro-v1","1");}catch(e){}
     window.__iqIntroPending=false;
     window.__iqIntroActive=false;
@@ -2782,8 +2783,17 @@ body.tema-natal .home .profile{position:relative}
   function armWatchdog(){
     if(watchdog)clearTimeout(watchdog);
     watchdog=setTimeout(function(){
-      if(!finished&&vid.readyState<2&&vid.paused&&!box.classList.contains("needtap"))next();
-    },12000);
+      if(finished)return;
+      var now=Date.now();
+      if(vid.paused){
+        if(box.classList.contains("needtap"))return; /* nunggu ketuk user */
+        if(vid.readyState<2){
+          if(now-playAt>12000){next();return;} /* load macet: lewati */
+        }else{tryPlay();} /* data siap tapi paused: play kepotong, coba lagi */
+      }else if(vid.currentTime!==lastT){lastT=vid.currentTime;lastMove=now;}
+      else if(now-lastMove>9000&&!vid.ended){next();return;} /* muter tapi beku */
+      armWatchdog();
+    },4000);
   }
   function next(){
     if(finished)return;
@@ -2791,15 +2801,34 @@ body.tema-natal .home .profile{position:relative}
     finish();
   }
   function playIdx(){
+    unmuteTried=false;playAt=Date.now();lastT=-1;lastMove=playAt;
+    box.classList.remove("playing");box.classList.remove("needtap");
+    play.textContent=langEn()?"LOADING\u2026":"MEMUAT\u2026";
+    box.classList.add("loading");
     vid.muted=false;
     vid.src=LIST[idx];
     try{vid.currentTime=0;}catch(e){}
     tryPlay();armWatchdog();
   }
+  function needTap(soundOnly){
+    box.classList.remove("loading");
+    play.textContent=soundOnly
+      ?(langEn()?"TAP FOR SOUND":"KETUK UNTUK SUARA")
+      :(langEn()?"TAP ANYWHERE TO START":"KETUK DI MANA SAJA UNTUK MULAI");
+    box.classList.add("needtap");
+  }
   function tryPlay(){
     var p;
     try{p=vid.play();}catch(e){p=null;}
-    if(p&&p.catch)p.catch(function(){box.classList.add("needtap");});
+    if(p&&p.catch)p.catch(function(){
+      /* Play bersuara ditolak — di transisi squad->duel gestur Klik
+         sudah kedaluwarsa di WebView Android. Autoplay muted selalu
+         diizinkan: muter muted dulu, unmute sesudah event playing. */
+      if(finished)return;
+      vid.muted=true;
+      var p2;try{p2=vid.play();}catch(e){p2=null;}
+      if(p2&&p2.catch)p2.catch(function(){needTap(false);});
+    });
   }
   window.showIntro=function(isReplay){
     replay=!!isReplay;finished=false;idx=0;
@@ -2812,13 +2841,18 @@ body.tema-natal .home .profile{position:relative}
     box.classList.remove("playing");
     try{if(typeof refreshMusicVolume==="function")refreshMusicVolume(.08);}catch(e){}
     vid.muted=false;
-    play.textContent=langEn()?"TAP ANYWHERE TO START":"KETUK DI MANA SAJA UNTUK MULAI";
     box.classList.add("show");
     playIdx();
     /* Gagal load / macet sebelum mulai: lanjut video berikutnya /
        lewati, jangan blokir game (armWatchdog di playIdx). */
   };
-  vid.addEventListener("playing",function(){box.classList.remove("needtap");box.classList.add("playing");
+  vid.addEventListener("playing",function(){box.classList.remove("needtap");box.classList.remove("loading");box.classList.add("playing");
+    if(vid.muted&&!unmuteTried){unmuteTried=true;
+      setTimeout(function(){if(finished||vid.paused)return;vid.muted=false;
+        setTimeout(function(){ /* WebView yang pause saat unmute: balik muted + hint suara */
+          if(!finished&&vid.paused&&!vid.ended){vid.muted=true;tryPlay();needTap(true);}
+        },400);
+      },80);}
     if(idx===0&&!window.__iqDuelPre){window.__iqDuelPre=1;
       var pv=document.createElement("video");pv.preload="auto";pv.muted=true;
       pv.src=LIST[1];}});
@@ -2828,7 +2862,8 @@ body.tema-natal .home .profile{position:relative}
   box.addEventListener("click",function(ev){
     if(ev.target===skip)return;
     if(box.classList.contains("needtap")){
-      box.classList.remove("needtap");vid.muted=false;tryPlay();
+      box.classList.remove("needtap");vid.muted=false;
+      if(vid.paused)tryPlay();
     }
   });
   if(!seen){
